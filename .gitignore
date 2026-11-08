@@ -1,0 +1,10 @@
+# 부서별 레포는 각자 따로 관리한다 (departments/dev, departments/design ...)
+departments/
+
+# 외부 게시물 캡처(원 게시자 저작물) — 참고용으로만 로컬에 둔다
+부서 이미지/
+
+# 파이썬 캐시, 오피스 임시 파일
+__pycache__/
+*.pyc
+~$*
