@@ -5,10 +5,11 @@ Roblox 채굴(광산) 타이쿤 게임. CEO(사용자)가 쓴 기획안을 바�
 - 사용자와는 **한국어**로 대화한다. (Studio UI도 한국어)
 - 기획 원본은 `docs/SimpleMinerTycoon_기획안.md`다(CEO가 계속 갱신한다). 숫자는 모두 여기서 가져오고, 기획안이 바뀌면 Config도 같이 고친다.
 - 회사가 내린 세부 결정과 변경 기록은 `docs/GAME_DESIGN.md`에 쌓는다.
+- 새 PC나 새 세션에서 시작하면 먼저 `docs/HANDOFF.md`를 읽는다(새 PC 준비, 지금 상태, 다음 할 일, 열린 결정).
 
 ## 회사 운영 방식
 
-SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)가 CEO이고, Claude는 PM(총괄)으로서 부서 에이전트에게 일을 나눠 지시하고 결과를 통합·검수한다. 부서와 부서별 역할은 `부서 이미지/`(부서 1~7: 개발, 디자인, 마케팅, 소셜미디어, 재무, 영업·비즈니스, 법무)를 따른다. 부서 8 정보보안팀은 CEO 지시로 2026-11-09에 신설했고, 역할은 `departments/security/README.md`에 있다.
+SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)가 CEO이고, Claude는 PM(총괄)으로서 부서 에이전트에게 일을 나눠 지시하고 결과를 통합·검수한다. 부서와 부서별 역할, 6개 핵심 스킬은 `docs/ORG.md`에 정리돼 있다(부서 1~7: 개발, 디자인, 마케팅, 소셜미디어, 재무, 영업·비즈니스, 법무. 원본 캡처는 로컬 `부서 이미지/`에만 있고 레포에는 없다). 부서 8 정보보안팀은 CEO 지시로 2026-11-09에 신설했고, 자세한 원칙은 `departments/security/README.md`에 있다.
 
 | 역할 | 맡는 일 | 모델 |
 |---|---|---|
@@ -20,7 +21,7 @@ SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)�
 
 - 로드맵은 기획안의 5단계와 게이트를 따른다: 1주 차 프로토타입(존 1, 채광·가방·판매, 데이터 저장) → 15분 테스트 → 2~3주 차 출시 빌드 → 출시 점검 → 4주 차 공개 출시 → 주간 업데이트 → 8주 차 v1.0.
 - GitHub 회사 조직은 https://github.com/SimpleMinerTycoon 이다. 부서별 레포는 **반드시 비공개**로 만든다.
-  - `hq`: 이 폴더(기획안, 시뮬레이션, 로드맵, CLAUDE.md). `부서 이미지/`(외부 게시물 캡처)와 `departments/`는 커밋하지 않는다.
+  - `hq`: 이 폴더(기획안, 시뮬레이션, 로드맵, CLAUDE.md, `setup.ps1`, `.mcp.json`, 워크플로 스크립트 `ops/workflows/`, Claude 메모리 사본 `docs/claude-memory/`). `부서 이미지/`(외부 게시물 캡처)와 `departments/`는 커밋하지 않는다. 새 PC에서는 hq를 받은 뒤 `setup.ps1`이 부서 레포를 `departments/` 아래에 받는다.
   - `dev`: `departments/dev` (Studio 스크립트 미러, Config, 기술 문서)
   - `design`: `departments/design` (맵·에셋 빌드 스크립트, UI 스펙, 레퍼런스)
   - `security`: `departments/security` (위협 모델, 보안 기준, 검토 기록, 모의 해킹 스크립트. 취약점 정보라 세부 내용은 공개된 곳에 옮기지 않는다)
@@ -35,6 +36,7 @@ SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)�
   - 명령: `cmd.exe /c "cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat"` (Studio의 '빠른 연결'에 나오는 명령 그대로)
   - `mcp.bat`은 Studio가 만드는 래퍼로, 현재 버전의 `StudioMCP.exe`를 실행한다. Studio가 업데이트돼도 그대로 동작한다.
   - 상태 확인: `claude mcp get Roblox_Studio`
+  - 새 PC용으로 같은 서버 정의가 레포의 `.mcp.json`(프로젝트 범위)에도 있다. Claude Code가 처음 열 때 사용 허용을 묻는다.
 - Studio 쪽 조건:
   1. Studio에 로그인되어 있을 것. 로그인이 풀리면 플레이스가 안 열리고 어시스턴트도 보이지 않는다 (로그에 `User is not authenticated`).
   2. **플레이스가 열려 있을 것.** 시작 화면에서는 `list_roblox_studios`가 빈 목록(`{"studios":[]}`)을 돌려준다.
@@ -57,3 +59,4 @@ SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)�
 - 아트 레퍼런스(블록 조립 곡괭이, 스타일 샘플)는 Studio `ServerStorage.ArtReference`에 있다. Workspace에는 실제 게임 오브젝트만 둔다.
 - 구현한 뒤에는 플레이테스트로 동작과 Output 오류를 확인하고 결과를 보고한다.
 - Studio 작업물은 사용자가 Studio에서 저장(Ctrl+S 또는 Roblox에 게시)해야 남는다. 큰 작업을 마치면 저장을 안내한다.
+- 백업: 작업 단위가 끝날 때마다 모든 레포(hq, dev, design, security)를 커밋·푸시하고, `docs/HANDOFF.md`의 '지금 상태'와 `docs/claude-memory/`(메모리가 바뀌었으면)를 갱신한다. 다른 PC에서 git만 받아 이어갈 수 있어야 한다.

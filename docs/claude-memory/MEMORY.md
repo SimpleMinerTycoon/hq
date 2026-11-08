@@ -1,0 +1,3 @@
+- [User profile](user-profile.md) — Korean speaker; wants step-by-step Studio UI guidance with exact on-screen labels
+- [SimpleMinerTycoon project](simpleminer-tycoon-project.md) — saved place IDs (2026-11-08) and how to diagnose Studio login/MCP problems
+- [Visual samples before decisions](visual-samples-before-decisions.md) — show Studio samples + screenshots when a look/style choice is open
