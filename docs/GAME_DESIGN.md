@@ -26,7 +26,7 @@
 ## 4. 기술 메모
 
 - 플레이스: 심플 마이너 타이쿤 (PlaceId 95514498463321, UniverseId 10775352099), 비공개
-- 서버는 Roblox가 무료로 제공한다. 서버당 인원은 5명이다(CEO 결정, 기획안 v0.3). 실제 플레이스 설정은 아직 60명이라 바꿔야 한다(Open Cloud 권한이 없어 CEO가 직접 설정).
+- 서버는 Roblox가 무료로 제공한다. 서버당 인원은 5명이다(CEO 결정, 기획안 v0.3). CEO가 크리에이터 허브(구성 > 플레이스)에서 바꿨고, Open Cloud로 serverSize 5를 확인했다(2026-11-09). Studio의 Players.MaxPlayers 값은 늦게 바뀔 수 있다.
 - 판정은 모두 서버가 한다. 저장은 ProfileStore를 쓴다. 기획안의 링크(ISFOR1/ProfileStore)는 포크라서, 원본인 MadStudioRoblox/ProfileStore(Apache-2.0)를 쓴다.
 
 ## 변경 기록
