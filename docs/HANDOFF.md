@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-09 (1주 차 설계 진행 중)
+마지막 갱신: 2026-11-09 01:50 (1주 차 설계 진행 중, 모든 레포 스냅샷 푸시)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -33,10 +33,17 @@
   - 디자인 설계: `departments/design/docs/zone1-level-design.md`, `ui-ux-spec.md`
   - 아트 레퍼런스: Studio `ServerStorage.ArtReference`(빌드 스크립트 `departments/design/build/reference/`)
   - 서버 최대 인원 5명 설정(크리에이터 허브), Studio API 서비스 접근 허용
-- 진행 중 (이 문서를 갱신할 때 결과를 반영한다)
-  - PM 통합 계획: `docs/plans/phase1-plan.md`
-  - 정보보안팀 위협 모델·보안 기준·모의 해킹 계획: `departments/security/`
-  - 존 1 아이디어 패키지: `docs/proposals/2026-11-09-zone1-ideas.md`
+  - 정보보안팀 1차 초안(독립 검토 전): `departments/security/requirements/security-baseline.md`, `threat-model/phase1-threat-model.md`, `redteam/phase1-redteam-plan.md`, `reviews/2026-11-09-config-review.md`
+- Studio: 마지막 저장 이후 바뀐 것이 없다(아트 레퍼런스를 복구한 뒤 CEO가 저장함).
+- 원래 PC에서 아직 돌고 있던 워크플로 3개 (스냅샷 시점 기준. 결과는 원래 PC에 저장되고, 끝나면 그 PC의 세션이 푸시한다)
+
+| 워크플로 (스크립트는 `ops/workflows/`) | 스냅샷 시점 상태 | 다른 PC에서 이어갈 때 |
+|---|---|---|
+| 1주 차 킥오프 `smt-kickoff-phase1-design-*` | 설계 5건과 부서 보고서 완료. PM 통합 계획(`docs/plans/phase1-plan.md`) 작성 중 → 독립 검토 → 수정이 남음 | 원래 PC의 결과가 푸시됐으면 `setup.ps1`로 받는다. 원래 PC를 쓸 수 없으면 스크립트의 Plan 단계(PM_SYNTH → CRITIC → PM_REVISE)만 다시 돌린다. 입력인 설계 5건은 dev, design 레포에 있다 |
+| 정보보안 킥오프 `smt-security-kickoff-*` | 1차 초안 완료, 독립 검토 중 → 수정 → 노션 보고서가 남음 | 같은 방식. 초안 4개는 security 레포에 있으니 CRITIC → REVISE → NOTION_REPORT만 다시 돌린다 |
+| 존 1 아이디어 `smt-zone1-ideas-*` | 5개 관점 중 2개 완료(결과는 워크플로 기록에만 있고 파일은 없음) → 4명 심사 → PM 종합이 남음 | 원래 PC의 결과(`docs/proposals/2026-11-09-zone1-ideas.md`)를 기다리거나 스크립트 전체를 다시 돌린다 |
+
+워크플로를 다시 돌릴 때는 스크립트 맨 위 `ROOT` 경로를 그 PC의 폴더로 바꾸고, Claude Code에 "ops/workflows의 ○○ 스크립트를 이 PC 경로로 고쳐서 남은 단계만 돌려 줘"라고 하면 된다. 워크플로의 이어서 실행(resume)은 같은 세션에서만 되므로 다른 PC에서는 남은 단계를 새로 돌린다.
 
 ## 3. 다음 할 일
 
