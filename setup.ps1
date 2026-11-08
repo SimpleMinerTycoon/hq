@@ -1,4 +1,4 @@
-# SimpleMinerTycoon 작업 환경 준비
+﻿# SimpleMinerTycoon 작업 환경 준비
 # 새 PC에서 본사 레포(hq)를 받은 뒤 이 폴더에서 한 번 실행한다. 다시 실행하면 모든 레포를 최신으로 받는다.
 #   powershell -ExecutionPolicy Bypass -File setup.ps1
 # 필요: git, GitHub CLI(gh) 로그인(gh auth login), SimpleMinerTycoon 조직 접근 권한
