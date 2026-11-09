@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-09 저녁 (CEO 지시로 작업 재개, 남은 단계를 묶은 워크플로 `smt-phase1-plan-finalize` 실행 중)
+마지막 갱신: 2026-11-10 새벽 (설계 마무리 워크플로 완료, 최종 검수 워크플로 `smt-phase1-final-check` 실행 중, CEO 결정 대기)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -24,42 +24,36 @@
 
 ## 2. 지금 상태
 
-- 단계: 로드맵 1주 차 프로토타입(존 1, 채광·가방·판매, 데이터 저장)의 **설계 단계**. Studio에는 아직 게임 코드가 없다.
+- 단계: 로드맵 1주 차 프로토타입(존 1, 채광·가방·판매, 데이터 저장)의 **설계를 마쳤고, 구현 계획의 CEO 승인을 기다린다.** Studio에는 아직 게임 코드가 없다.
 - 기획안: `docs/SimpleMinerTycoon_기획안.md` v0.3 (법무 검토 반영, 서버당 5명). `.docx`는 v0.1 그대로다.
 - 완료
   - 회사 체계: 부서 8개 + PM(`docs/ORG.md`), GitHub 비공개 레포 4개, 노션 본사·작업 보드·의사결정 로그
-  - 부서 킥오프 보고서 5개(법무, 재무, 마케팅, 소셜미디어, 영업·비즈니스): 노션 '부서' 페이지
-  - 개발 설계: `departments/dev/docs/architecture-A.md`(보안 우선), `architecture-B.md`(단순·빠름), `config-notes.md`, `src/ReplicatedStorage/Shared/Config.luau`(기획안 숫자 전체)
-  - 디자인 설계: `departments/design/docs/zone1-level-design.md`, `ui-ux-spec.md`
+  - 부서 킥오프 보고서 6개(법무, 재무, 마케팅, 소셜미디어, 영업·비즈니스, 정보보안): 노션 '부서' 페이지
+  - **1주 차 구현 계획(바인딩)**: `docs/plans/phase1-plan.md`(안 A 기반, 작업 36개, 웨이브 10개)와 작업 목록 `docs/plans/phase1-tasks.json`. 독립 검토 34건과 보안 게이트 1 검토 16건을 반영했고, 보안 재검토에서 통과했다(2026-11-10). CEO 질문은 계획 12장 Q1~Q20. 검토 입력 기록은 `docs/plans/reviews/`
+  - 존 1 아이디어 패키지(CEO 승인 대기): `docs/proposals/2026-11-09-zone1-ideas.md`(필수 F1~F5, 선택 Z1~Z9). 패키지의 최신판은 계획 6장·12장이다. 첫 15분 모델 `sim/first15.py`
+  - 개발: `Config.luau`를 기획안 v0.3에 맞춤(서버 5명, '랜덤 상자', 그룹 가입 보상, 보상형 광고 출시 제외), 이동 검사 값은 서버 전용 `src/ServerScriptService/Server/Core/SecurityConfig.luau`로 분리. ProfileStore 공식 원본 반입(`departments/dev/vendor/ProfileStore`, 커밋 45c9847, 해시 확인). `architecture-A.md`·`B.md`는 계획으로 대체됐다
+  - 디자인 설계: `departments/design/docs/zone1-level-design.md`, `ui-ux-spec.md`(계획에 맞춘 갱신은 작업 T05·T06이 한다)
   - 아트 레퍼런스: Studio `ServerStorage.ArtReference`(빌드 스크립트 `departments/design/build/reference/`)
+  - 정보보안 v0.2: `departments/security/`의 보안 기준·위협 모델·레드팀 계획, 독립 검토와 계획 보안 검토 기록(`reviews/`)
+  - 노션: 'CEO 승인 요청' 페이지(1주 차 구현 계획과 존 1 아이디어), 의사결정 로그 3건, 작업 보드 갱신
   - 서버 최대 인원 5명 설정(크리에이터 허브), Studio API 서비스 접근 허용
-  - 정보보안팀 1차 초안(독립 검토 전): `departments/security/requirements/security-baseline.md`, `threat-model/phase1-threat-model.md`, `redteam/phase1-redteam-plan.md`, `reviews/2026-11-09-config-review.md`
-- Studio: 마지막 저장 이후 바뀐 것이 없다(아트 레퍼런스를 복구한 뒤 CEO가 저장함).
-- 워크플로 3개는 2026-11-09 01:55에 CEO 지시로 중단했다. 끝난 결과는 모두 레포에 있다.
-- **재개(2026-11-09 저녁)**: 아래 표의 남은 단계를 워크플로 하나(`ops/workflows/smt-phase1-plan-finalize-*.js`)로 묶어 실행 중이다. 여기에 Config를 기획안 v0.3에 맞추는 작업(서버 5명, '랜덤 상자' 명칭, 좋아요 보상 삭제, 보상형 광고 출시 제외, 보안 임계값 서버 전용 분리)과 정보보안팀의 계획 검토(보안 게이트 1단계)를 더했다. 이 워크플로가 끝나기 전에 PC를 옮기면, 새 PC에서 같은 스크립트(맨 위 `ROOT`만 바꿔서)를 처음부터 다시 돌린다. 이미 생긴 파일은 에이전트가 읽고 이어서 고친다.
-
-| 워크플로 (스크립트는 `ops/workflows/`) | 중단 시점 상태 | 남은 단계 |
-|---|---|---|
-| 1주 차 킥오프 `smt-kickoff-phase1-design-*` | 노션 본사, 부서 보고서 5개, 설계 5건 완료. PM 통합 계획을 쓰던 중 중단(파일 없음) | Plan 단계만: PM_SYNTH(`docs/plans/phase1-plan.md` 작성) → CRITIC → PM_REVISE. 입력인 설계 5건은 dev, design 레포에 있다 |
-| 정보보안 킥오프 `smt-security-kickoff-*` | 노션 조직도·작업 보드 반영, 1차 초안 4개 완료. 독립 검토 중 중단 | CRITIC → REVISE → NOTION_REPORT(노션 '부서' 아래 보고서) |
-| 존 1 아이디어 `smt-zone1-ideas-*` | 5개 관점 중 4개 완료(페이싱, 월드, 5인 소셜, 가벼운 수익화: 아이디어 30개, `docs/proposals/2026-11-09-zone1-ideas-partial.json`) | 손맛(core-loop) 관점만 새로 생성 → 저장된 30개와 합쳐 4명 심사 → PM 종합(`docs/proposals/2026-11-09-zone1-ideas.md`) |
-
-워크플로를 다시 돌릴 때는 스크립트 맨 위 `ROOT` 경로를 그 PC의 폴더로 바꾸고, Claude Code에 "ops/workflows의 ○○ 스크립트를 이 PC 경로로 고쳐서 남은 단계만 돌려 줘"라고 하면 된다. 워크플로의 이어서 실행(resume)은 같은 세션에서만 되므로 다른 PC에서는 남은 단계를 새로 돌린다.
+- Studio: 마지막 저장 이후 바뀐 것이 없다(아트 레퍼런스만 있다).
+- 워크플로
+  - 2026-11-09에 중단했던 워크플로 3개의 남은 단계는 `smt-phase1-plan-finalize`(에이전트 16개)로 모두 끝냈다(2026-11-10 새벽).
+  - **최종 검수 `smt-phase1-final-check` 실행 중**(2026-11-10 새벽 시작): 감사 7개(검토 반영 확인 2, 문서 간 일관성, 기획안 대비 차이, 웨이브 1 착수 준비 개발·디자인, 노션 점검) → PM이 확인된 문제만 고치고 `docs/plans/phase1-final-check.md`(검수 결론과 CEO 결정표)를 쓴다 → 노션 바로잡기.
+  - 이 워크플로가 끝나기 전에 PC를 옮기면, 새 PC에서 `ops/workflows/smt-phase1-final-check-*.js`의 맨 위 `ROOT`를 그 PC 폴더로, 입력 파일 경로(`F.inputs`)를 `docs/plans/reviews/2026-11-10-finalize-review-inputs.json`으로 바꿔 처음부터 다시 돌린다. 워크플로의 이어서 실행(resume)은 같은 세션에서만 된다.
 
 ## 3. 다음 할 일
 
-0. 중단된 워크플로 3개의 남은 단계를 끝낸다(2장 표).
-1. PM 계획에 보안 기준, 서버 5명, 존 1 아이디어(CEO가 고른 것)를 반영해 계획을 고친다.
-2. 1주 차 구현 워크플로: 기초(Config, Remotes, ProfileStore) → 게임 시스템·맵·UI 병렬 → 통합 플레이테스트.
-3. 보안 게이트: 모의 해킹 스크립트를 Client 데이터모델에서 돌려 모두 막히는지 확인한다.
-4. 15분 테스트 준비.
+1. 최종 검수 결과(`docs/plans/phase1-final-check.md`)를 확인하고 CEO 결정을 받는다(계획 12장 Q1~Q20, 노션 'CEO 승인 요청' 페이지의 체크리스트).
+2. CEO 답을 계획 12장 승인 상태 표와 `phase1-tasks.json`의 `approval.status`에 반영하고, 결정 기록(`GAME_DESIGN.md`, 계획 13장 문구), 기획안 v0.4(Q12 승인 시), 계획 13장의 PM 후속 정리(CLAUDE.md 문구 등)를 마친다.
+3. 1주 차 구현 워크플로: 웨이브 1 기초(T01~T07) → 2 에셋·스모크 → 3 게임 시스템·클라이언트 → 4 코어 통합 + CEO 실폰 점검 → 5 존 1 패키지 → 6 최종 통합 → 7 레드팀(보안 게이트 2) → (8·9 수정·재시험) → 10 15분 테스트(목표 11-18). 웨이브마다 CEO가 Studio를 저장(Ctrl+S)하고 PM이 4개 레포를 커밋한다.
+4. 15분 테스트 준비: 테스터 5명(이 게임을 처음 하는 계정, 폰 4명 이상), 비공개 게시본 접근 방법 사전 점검.
 
 ## 4. 열린 결정 (CEO)
 
-- 존 1 아이디어 중 1주 차에 넣을 것
-- 집 부지 수(2주 차 전까지)
-- 설계팀 질문: 모바일 채굴 큰 버튼 확정, 상점을 어디서나 열지, 시작 근력·스피드 0 또는 1, 광석 보상은 마지막 타격자 또는 기여도, StreamingEnabled 사용 여부
-- 부서 보고서의 요청: 공개 날짜, 게임 정식 이름, SNS 계정 개설 여부
+- 계획 12장 Q1~Q20(항목마다 PM 권고 기본값이 있다): 존 1 패키지 항목별 1주 차·2주 차, 광석 보상(마지막 타격자 또는 기여도), 리셋 정책, 시작 근력·스피드와 모바일 채굴 버튼·상점 위치·StreamingEnabled(이전 '설계팀 질문'은 Q2·Q8·Q16~Q18로 옮김), 15분 테스트 보안 모드 규칙, 테스트 날짜·테스터, CEO가 Studio에서 직접 할 설정 확인
+- 나중: 집 부지 수(2주 차 집 작업 전), 곡괭이 상자 3단계 확정 칸 전설 확률(Config 24.5%, 기획안 24.4%), 공개 날짜, 게임 정식 이름, SNS 계정 개설 여부, 밴 문의 창구와 제한 유저의 랜덤 상자 결제 처리(결제를 넣기 전)
 
 ## 5. 주의
 
@@ -68,6 +62,7 @@
 - `studio_id`는 Studio를 다시 열면 바뀐다. 작업 전에 `list_roblox_studios`로 다시 받고, 이름에 `placeId: 95514498463321`이 있는 것만 쓴다.
 - Studio 창이 최소화되면 `screen_capture`가 하얀 화면을 돌려준다.
 - 작업 단위가 끝나면 hq, dev, design, security를 모두 커밋·푸시한다.
+- 구현 계획(`docs/plans/phase1-plan.md`)은 약 270KB다. 한 번에 읽지 말고 장 제목(`## `, `### `)을 먼저 찾아 필요한 장만 나눠 읽는다. 작업별 상세 브리프는 부록 A에 있고 작업 JSON과 다르면 부록 A가 이긴다.
 
 ## 6. 링크
 
@@ -75,5 +70,7 @@
 - 노션 본사: https://app.notion.com/p/412c7ff542c48196b119ead7c4e48f85
   - 작업 보드: https://app.notion.com/p/6f27ec11b8924c198ef40c58c9d5f9ad
   - 의사결정 로그: https://app.notion.com/p/412c7ff542c481a69a73edb87216a01d
+  - CEO 승인 요청(1주 차 구현 계획과 존 1 아이디어): https://app.notion.com/p/413c7ff542c481179301d4ed00441530
+  - 정보보안팀 킥오프 보고서: https://app.notion.com/p/413c7ff542c481729125cc71685b9e8c
 - Roblox: 플레이스 '심플 마이너 타이쿤'(체험 이름 SimpleMinerTycoon), PlaceId 95514498463321, UniverseId 10775352099, 비공개
 - 크리에이터 허브: https://create.roblox.com/dashboard/creations/experiences/10775352099/overview
