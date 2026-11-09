@@ -7,5 +7,6 @@ Claude Code의 Workflow 도구로 부서 에이전트를 함께 돌릴 때 쓴 �
 | `smt-kickoff-phase1-design-*.js` | 노션 본사 세팅, 부서 킥오프 보고서 5개, 1주 차 설계(아키텍처 2안, Config, 존 1 레벨, UI/UX), PM 통합 계획과 독립 검토 |
 | `smt-security-kickoff-*.js` | 정보보안팀: 위협 모델, 보안 기준, 모의 해킹 계획, 독립 검토, 노션 반영 |
 | `smt-zone1-ideas-*.js` | 존 1 아이디어: 5개 관점 아이디어, 4명 심사, PM 종합 |
+| `smt-phase1-plan-finalize-*.js` | 위 세 워크플로가 중단된 뒤 남은 단계를 한 번에 마무리: 정보보안 독립 검토·수정·노션 보고서, 존 1 손맛 관점 + 저장된 30개 심사·PM 종합, Config를 기획안 v0.3에 맞춤, PM 통합 계획 → 독립 검토·보안 게이트 검토 → 수정 → 보안 재검토, 노션 CEO 승인 요청 |
 
 스크립트 안의 경로는 원래 PC 기준(`C:\Users\dkswj_j1dfctx\Desktop\SimpleMinerTycoon`)이다. 다른 PC에서 다시 쓰려면 맨 위 `ROOT` 상수를 그 PC의 경로로 바꾼다. 모델 규칙은 `docs/ORG.md`를 따른다(PM은 Opus 최대, 개발·제작은 Sonnet 최대, 가벼운 일은 Sonnet 보통).
