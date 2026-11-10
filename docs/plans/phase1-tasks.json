@@ -17,12 +17,12 @@
       "departments/dev/src/ (위 경로 미러, Config는 Config/init.luau + 자식, 옛 Config.luau 대체)",
       "departments/dev/docs/config-notes.md",
       "departments/dev/docs/architecture-A.md·architecture-B.md (머리에 '이 계획으로 대체됨' 한 줄)",
-      "departments/dev/tools/ (분할·줄 대조 스크립트)"
+      "departments/dev/tools/ (분할·줄 대조·조각 출력 config_chunk.py)"
     ],
     "dependsOn": [],
-    "brief": "레포 `departments/dev/src/ReplicatedStorage/Shared/Config.luau`(v0.3, 비교 기준은 커밋 본 `git show HEAD:…/Config.luau`. Studio에는 아직 스크립트가 없다)를 계획 4.6절 표대로 자식 모듈 11개 + 집계 `Shared.Config`로 넣는다(숫자 변경 0, 깊은 동결, `isPackageEnabled`·`getObjectives`·`getObjectivesId`·`getHomePlots`(미정이면 error) 추가, 빈 `Package` 폴더 자동 발견, 부모 컨테이너 `Shared.Config`·`Shared.Strings`는 다시 실행할 때 Source만 갱신). 클라이언트가 읽지 않는 판정 상수는 서버 전용 `Server.Tables.Play`로 옮기고(PR-06), 검사 함수는 템플릿을 주입받는 서버 전용 `Server.Core.ConfigCheck`(`validate(cfg, template)`, 경로 규칙: 정적 경로는 템플릿의 number, 딕셔너리는 `Stats.OreCounts.<Config.Ores id>`)로 옮긴다. `Names`는 계획 4.4 키 표 그대로(`Names.Package` 고정 표 포함, 값 = 키이고 예외는 `SettingPrefix` 하나, QA·보안·서버 볼륨 이름 없음. ConfigCheck의 패키지 id 검사는 `Names.Package` 기준), `Strings` 엔진(+Core·Items, ko/en. Core 키 목록은 부록 A-T01, 킥은 모두 `kick.generic`). 9단계 표는 동결된 단계 형식(text·skip·side, `save_portal`에 상자 힌트 side). config-notes에 9절과 상품 ID 선행 조건(PR-07), architecture-A·B 머리에 '이 계획으로 대체됨'. 자체 점검(Edit): 레포 Config(커밋 본)와 차이 0(자식은 원본 줄을 파이썬으로 그대로 잘라 만들고 줄 단위로 증명 + Studio에서는 표·배열 개수만 대조. Luau 해석기 없음, 136KB 재입력 금지), 4.5 템플릿 스텁으로 validate·audit 빈 결과, 틀린 사본 오류, 딕셔너리 경로 통과, RT-57 패턴 0건. 상세: 계획 부록 A-T01. [공통] 계획 8장.",
+    "brief": "레포 `departments/dev/src/ReplicatedStorage/Shared/Config.luau`(v0.3, 비교 기준은 커밋 본 `git -C departments/dev show HEAD:src/ReplicatedStorage/Shared/Config.luau`(hq 루트에서). Studio에는 아직 스크립트가 없다)를 계획 4.6절 표대로 자식 모듈 11개 + 집계 `Shared.Config`로 넣는다(숫자 변경 0, 깊은 동결, `isPackageEnabled`·`getObjectives`·`getObjectivesId`·`getHomePlots`(미정이면 error) 추가, 빈 `Package` 폴더 자동 발견, 부모 컨테이너 `Shared.Config`·`Shared.Strings`는 다시 실행할 때 Source만 갱신). 클라이언트가 읽지 않는 판정 상수는 서버 전용 `Server.Tables.Play`로 옮기고(PR-06), 검사 함수는 템플릿을 주입받는 서버 전용 `Server.Core.ConfigCheck`(`validate(cfg, template)`, 경로 규칙: 정적 경로는 템플릿의 number, 딕셔너리는 `Stats.OreCounts.<Config.Ores id>`)로 옮긴다. `Names`는 계획 4.4 키 표 그대로(`Names.Package` 고정 표 포함, 값 = 키이고 예외는 `SettingPrefix` 하나, QA·보안·서버 볼륨 이름 없음. ConfigCheck의 패키지 id 검사는 `Names.Package` 기준), `Strings` 엔진(+Core·Items, ko/en. Core 키 목록은 부록 A-T01, 킥은 모두 `kick.generic`). 9단계 표는 동결된 단계 형식(text·skip·side, `save_portal`에 상자 힌트 side). config-notes에 9절과 상품 ID 선행 조건(PR-07), architecture-A·B 머리에 '이 계획으로 대체됨'. 자체 점검(Edit): 레포 Config(커밋 본)와 차이 0(자식은 원본 줄을 파이썬으로 그대로 잘라 만들고 줄 단위로 증명 + Studio에서는 표·배열 개수만 대조. Luau 해석기 없음, 136KB 재입력 금지). 첫 빌드는 `__Stage_T01`에서 줄 경계 조각(`[==[ ]==]` 긴 문자열, 누적 길이·crc32 표, `config_chunk.py`)으로 조립하고 옮긴 뒤 폴더 삭제, `ById`는 별칭 줄로 원본 줄 그대로, ConfigCheck는 쓰는 helper 복사, 원본 줄 문법 오류는 고치지 않고 보고. UI 스펙에 없는 `kick.generic`·`goal.skip`·`loading.slow`(en) 문구는 T01이 짓고 보고 표로 PM 확인. 4.5 템플릿 스텁으로 validate·audit 빈 결과, 틀린 사본 오류, 딕셔너리 경로 통과, RT-57 패턴 0건. 상세: 계획 부록 A-T01. [공통] 계획 8장.",
     "acceptance": [
-      "레포 Config(커밋 본)와 차이 0(줄 단위 증명 + Studio 개수 대조, 새 키·Server.Tables.Play로 옮긴 키 제외), 공개 API 동일 (SB-SV-03, SB-SV-05)",
+      "레포 Config(커밋 본)와 차이 0(줄 단위 증명 + Studio 개수 대조, 새 키·Server.Tables.Play로 옮긴 키 제외), 공개 API 동일(4.6 괄호 목록, validate·audit·assertValid는 ConfigCheck로 옮김) (SB-SV-03, SB-SV-05)",
       "ConfigCheck가 템플릿 주입으로 빈 결과, 9단계 합 100·id 중복 0·경로 규칙(정적·딕셔너리)·틀린 사본 오류",
       "공개 모듈 금지 토큰 0, 클라이언트가 읽지 않는 판정 상수는 서버 전용 표에만 (SB-CX-03, SB-SV-08, PR-06)",
       "Names 4.4 표 그대로(Names.Package 포함, SettingPrefix만 값 ≠ 키), Strings ko/en 완비·중복 0, 미러 = Studio Source(서명 대조), RT-57 패턴 0건"
@@ -43,12 +43,12 @@
       "departments/dev/src/ (위 경로 미러, 옛 Server/Core/SecurityConfig.luau 삭제)"
     ],
     "dependsOn": [],
-    "brief": "서버 전용 보안 라이브러리 8개를 `Server.Security`에 만든다(4.4 보안 블록 시그니처, 4.6 SecurityConfig 묶음·초깃값, 보안 기준 §2.3·§4.5·§8·§9). 착수 전 조건 C1(PR-01): SecLog 플레이어별 카운트 `totalsFor(uid)`와 요약 줄 `[SEC][SUM]`(억제와 별도 한도). RemoteGuard는 버킷 → 인자 → 검증(`V.oneOf`는 32자 길이 먼저) → 프로필 → pcall, MovementGuard는 거리 예산 + 이동 신호 d에 ping·dtp95·gap·stall 숫자 + 되돌림마다 TestLog 기록(PR-04), Enforcement 기본 revert, PromptGuard `onReject`, PlayArea 존 0 예약, `qa*` 함수 IsStudio 가드(PR-08), QA `promptProbe`(Z5 미승인 때 PromptGuard 시험용). 옛 `Server.Core.SecurityConfig` 삭제. 자체 점검(Edit): validate, 검증기 표, 이동 시나리오 5개 + 정체 3.5·4·5·6초, 억제 중에도 totalsFor 증가, RT-57 패턴. `Prompt.CACHE_MIN_HOLD` 0.7 확정(`HoldDuration` 1.0, 보안 재검토 12.4). PromptGuard는 홀드 시간을 서버 수신 시각 차로만 재고 홀드 시작 기록이 없는 Triggered는 거절한다. SecurityConfig 머리 주석은 4.6 기준으로 다시 쓴다(`Owners`·`PING_CAP` 묶음은 만들지 않음, 소유자 목록은 `QA.QAOwners`). 상세: 계획 부록 A-T02. [공통] 계획 8장.",
+    "brief": "서버 전용 보안 라이브러리 8개를 `Server.Security`에 만든다(4.4 보안 블록 시그니처, 4.6 SecurityConfig 묶음·초깃값, 보안 기준 §2.3·§4.5·§8·§9). 착수 전 조건 C1(PR-01): SecLog 플레이어별 카운트 `totalsFor(uid)`와 요약 줄 `[SEC][SUM]`(억제와 별도 한도). RemoteGuard는 버킷 → 인자 → 검증(`V.oneOf`는 32자 길이 먼저) → 프로필 → pcall, MovementGuard는 거리 예산 + 이동 신호 d에 ping·dtp95·gap·stall 숫자 + 되돌림마다 TestLog 기록(PR-04, `applied`), `Enforce.MODE`가 log면 위치 되돌림 없이 신호·WOULD_ACT·기록만(Q19, MOVE_INVALID 보정과 verifyNow 거절은 그대로), Enforcement 기본 revert, PromptGuard `onReject`(code Rate·Range·Reach·Hold, 홀드 기록은 Triggered·HoldEnded·퇴장 때 지움), RemoteGuard audit은 게임 소유 컨테이너의 BaseRemoteEvent·RemoteFunction만(엔진 소유 RobloxReplicatedStorage 제외, 4.1), `validate()`에 Prompt 상한·C2S 5개 상수, `MOVE_REVERT_IGNORED`는 soft로 시작, PlayArea 존 0 예약, `qa*` 함수 IsStudio 가드(PR-08), QA `promptProbe`(Z5 미승인 때 PromptGuard 시험용). 옛 `Server.Core.SecurityConfig` 삭제. 자체 점검(Edit): validate, 검증기 표, 이동 시나리오 5개 + 정체 3.5·4·5·6초, 억제 중에도 totalsFor 증가, RT-57 패턴. `Prompt.CACHE_MIN_HOLD` 0.7 확정(`HoldDuration` 1.0, 보안 재검토 12.4). PromptGuard는 홀드 시간을 서버 수신 시각 차로만 재고 홀드 시작 기록이 없는 Triggered는 거절한다. SecurityConfig 머리 주석은 4.6 기준으로 다시 쓴다(`Owners`·`PING_CAP` 묶음은 만들지 않음, 소유자 목록은 `QA.QAOwners`). 상세: 계획 부록 A-T02. [공통] 계획 8장.",
     "acceptance": [
       "SecurityConfig는 Server.Security에만, validate 빈 결과, 복제 쪽 노출 0 (SB-SV-03, SB-CX-03)",
       "RemoteGuard 단위 점검 통과(oneOf 길이 가드 포함) (SB-RM-03, SB-RM-04, SB-RM-05, SB-RM-09, SB-LG-02, PR-09)",
       "이동 시나리오 5개 + 정체 확장 4개 기대값, 진단 숫자 필드, 금지 API 0 (SB-MV-01~17, RT-57, PR-04)",
-      "Enforcement·SecLog(플레이어별 카운트·요약 줄)·JoinLimit·PlayArea·PromptGuard가 4.4 그대로, 기본 revert, qa* IsStudio 가드 (SB-EF-01~08, SB-LG-01~04, SB-DT-13, SB-RM-12, PR-01, PR-08)"
+      "Enforcement·SecLog(플레이어별 카운트·요약 줄)·JoinLimit·PlayArea·PromptGuard가 4.4 그대로, 기본 revert·log는 위치 되돌림 없이 기록만(Q19), qa* IsStudio 가드 (SB-EF-01~08, SB-LG-01~04, SB-DT-13, SB-RM-12, PR-01, PR-08)"
     ],
     "needsPlaytest": false
   },
@@ -70,12 +70,12 @@
       "departments/dev/tools/luau_chunk.py (조각 출력기)"
     ],
     "dependsOn": [],
-    "brief": "ProfileStore 원본(`departments/dev/vendor/ProfileStore/ProfileStore.luau`, 64,654바이트)을 바이트 그대로 `Server.Vendor.ProfileStore`에 넣고(소스 수정 금지. 통째 입력·`[[ ]]` 금지, `luau_chunk.py`로 8조각 입력, 조각마다 누적 길이·crc32를 부록 A-T03 표와 대조, `ServerStorage.__Stage_T03`에서 조립. 상수는 `AUTO_SAVE_PERIOD`만 DataService.Init에서 `SetConstant`로 60초, 다른 상수는 그대로), 4.5 템플릿(`Tutorial.RewardedCoins` 추가, `Seen.OneHitCount` 없음)·Sanitizer(`Quarantine` 50키·64자)·Migrations(사본에서)·`Tables.Data`(ROUND, TESTLOG_*, LOAD_TIMEOUT_SECONDS 90, DEV_STORE_ALLOWED false)·`DataService`·QA 데이터 명령 7개(`deadSessionProbe` 포함)를 만든다. 착수 전 조건 C2(PR-03): IsStudio()가 거짓이면 Live만(Mock·_Dev 코드 경로 도달 불가), Studio에서만 기본 Mock, Studio이면서 `QA_PERSIST`이고 `DEV_STORE_ALLOWED`(T07 판정 '사용 가능' 뒤 PM이 true)일 때만 `SMT_Profiles_Dev`, 라이브 `SMT_Profiles_Test_R<ROUND>`, 라이브의 접근 실패·nil·90초 초과는 일반 문구 킥(폴백 없음). loadAsync는 마이그레이션(사본, 실패 시 원본 그대로 킥) → Reconcile → Sanitizer, `finalize`(진입 때 1회 표식 먼저, persist → finish → TestLog.capture를 단계마다 pcall, 기록은 getProfile로, 1회)를 release(성패와 무관하게 EndSession)와 `profile.OnLastSave`에서 부른다(NR-02). HttpService는 쓰지 않는다. 자체 점검(Edit, ProfileStore는 require하지 않음): Source 길이·줄바꿈 수·crc32 일치, finalize 단계 오류 모사 3건, 템플릿 = StartingState, 새니타이저 사례 12개, 모드 결정 사례, 세션 인수 45초 < 90초 단언, RT-57 패턴. 상세: 계획 부록 A-T03. [공통] 계획 8장.",
+    "brief": "ProfileStore 원본(`departments/dev/vendor/ProfileStore/ProfileStore.luau`, 64,654바이트)을 바이트 그대로 `Server.Vendor.ProfileStore`에 넣고(소스 수정 금지. 통째 입력·`[[ ]]` 금지, `luau_chunk.py`로 8조각 입력, 조각마다 누적 길이·crc32를 부록 A-T03 표와 대조, `ServerStorage.__Stage_T03`에서 조립하고 옮긴 뒤 폴더 삭제. 상수는 `AUTO_SAVE_PERIOD`만 DataService.Init에서 `SetConstant`로 60초, 다른 상수는 그대로), 4.5 템플릿(`Tutorial.RewardedCoins` 추가, `Seen.OneHitCount` 없음)·Sanitizer(`Quarantine` 50키·64자)·Migrations(사본에서)·`Tables.Data`(ROUND, TESTLOG_*, LOAD_TIMEOUT_SECONDS 90, DEV_STORE_ALLOWED false)·`DataService`·QA 데이터 명령 7개(`deadSessionProbe` 포함)를 만든다. 착수 전 조건 C2(PR-03): IsStudio()가 거짓이면 Live만(Mock·_Dev 코드 경로 도달 불가), Studio에서만 기본 Mock, Studio이면서 `QA_PERSIST`이고 `DEV_STORE_ALLOWED`(T07 판정 '사용 가능' 뒤 PM이 true)일 때만 `SMT_Profiles_Dev`, 라이브 `SMT_Profiles_Test_R<ROUND>`, 라이브의 접근 실패·nil·90초 초과는 일반 문구 킥(폴백 없음). loadAsync는 마이그레이션(사본, 실패 시 원본 그대로 킥) → Reconcile → Sanitizer, `finalize`(진입 때 1회 표식 먼저, persist → finish → TestLog.capture를 단계마다 pcall, 기록은 getProfile로, 1회)를 release(성패와 무관하게 EndSession)와 `profile.OnLastSave`에서 부른다(NR-02). HttpService는 쓰지 않는다. requestSave는 `task.spawn(profile.Save, profile)`, DataStore 호출은 4.10 허용 모듈(DataService·TestLog·QA)에만, `Log.boot`는 부르지 않는다(Main이 부팅 줄을 채움). 스토어의 `.Mock`과 `SMT_Profiles_Dev`는 Studio 분기 안에만. 레포 Config 값은 `git -C departments/dev show HEAD:src/ReplicatedStorage/Shared/Config.luau`로 읽는다. 스텁은 시험용 이음매(`Sanitizer.run(data, cfg?)`, `DataService._deps`, 3장 규칙 7)로 주입. 자체 점검(Edit, ProfileStore는 require하지 않음): Source 길이·줄바꿈 수·crc32 일치, finalize 단계 오류 모사 3건, 템플릿 = StartingState, 새니타이저 사례 12개, 모드 결정 사례, 세션 인수 45초 < 90초 단언, RT-57 패턴. 상세: 계획 부록 A-T03. [공통] 계획 8장.",
     "acceptance": [
-      "ProfileStore Source가 vendor 파일과 같음(길이·줄바꿈 수·crc32, SHA-256은 T07), 소스 수정 0, SetConstant는 AUTO_SAVE_PERIOD 한 번만 (SB-DT-01, SB-DT-12, SB-EV-05)",
+      "ProfileStore Source가 vendor 파일과 같음(길이·줄바꿈 수·crc32. 레포 vendor 파일의 SHA-256은 T07), 소스 수정 0, SetConstant는 AUTO_SAVE_PERIOD 한 번만 (SB-DT-01, SB-DT-12, SB-EV-05)",
       "템플릿 4.5 그대로·시작 값 일치, 새니타이저·마이그레이션(사본, 실패 시 원본 불변) 사례 통과 (SB-DT-04, SB-DT-05, SB-DT-08)",
-      "(a) IsStudio()가 거짓이면 Mock·_Dev 경로에 코드상 도달 불가, QA_PERSIST는 IsStudio()와 함께일 때만 읽음 (b) 라이브의 접근 실패·nil·90초 초과는 모두 일반 문구 킥, 빈 데이터·Mock 폴백 없음 (c) 정적 점검: ProfileStore.Mock과 SMT_Profiles_Dev는 DataService의 Studio 분기 안에만 (d) 부팅 줄에 mode·env·round(T10 확인). 스토어 이름·키·Steal 미사용·세션 종료 킥 (SB-DT-02, SB-DT-03, SB-DT-07, PR-03)",
-      "핸들러 안 DataStore 호출 0, 자동 저장 60초·중복 저장 0(T18 확인: G-18·G-29), finalize 1회(OnLastSave 포함)·단계별 오류 격리(오류가 나도 EndSession 실행) (SB-DT-06, SB-DT-11, SB-DT-12, SB-QA-06, PR-13, NR-02)"
+      "(a) IsStudio()가 거짓이면 Mock·_Dev 경로에 코드상 도달 불가, QA_PERSIST는 IsStudio()와 함께일 때만 읽음 (b) 라이브의 접근 실패·nil·90초 초과는 모두 일반 문구 킥, 빈 데이터·Mock 폴백 없음 (c) 정적 점검: 스토어의 .Mock 접근(패턴 %.Mock%f[^%w_])과 SMT_Profiles_Dev는 DataService의 Studio 분기 안에만 (d) 부팅 줄에 mode·env·round(T10 확인). 스토어 이름·키·Steal 미사용·세션 종료 킥 (SB-DT-02, SB-DT-03, SB-DT-07, PR-03)",
+      "핸들러 안 DataStore 호출 0(4.10: 허용 모듈 밖 0건), 자동 저장 60초·중복 저장 0(T18 확인: G-18, T19 확인: G-29), finalize 1회(OnLastSave 포함)·단계별 오류 격리(오류가 나도 EndSession 실행) (SB-DT-06, SB-DT-11, SB-DT-12, SB-QA-06, PR-13, NR-02)"
     ],
     "needsPlaytest": false
   },
@@ -101,10 +101,10 @@
       "departments/dev/src/ (위 경로 미러. QAOwners는 비공개 dev 레포에만)"
     ],
     "dependsOn": [],
-    "brief": "서버·클라이언트 골격: `Server.Main`(첫 줄 BindToClose, 조기 앵커(DataLoaded가 true가 아닌 플레이어의 캐릭터만), `ConfigCheck.assertValid(Config, ProfileTemplate.get())`, 4.10 부팅·종료 순서, `PlayerService.begin()`으로 이미 들어온 플레이어 처리, Studio `QA_BOOT_DELAY`), `Core`(Services 레지스트리·훅 양보 감지, Log(beat·trip은 5초 억제 제외, `[SMT][SUM]`, 부팅 줄), Clock, MapRoots(태그 MapRoot), SessionMetrics, BootCheck(4.4 추가 항목: MaxPlayers는 Config.Server.maxPlayers와 비교, 목표 문구 모듈이 없으면 SKIP, 시작 값 대응표), Analytics no-op, **TestLog**(퇴장 때 플레이어별 요약을 `SMT_TestLog`에, 라이브 ENV Test에서만, 키 끝 접속 순번 `/<n>`·50자 이하, 플레이어 기록에 nodeStats 4지표와 트립 pick·bag·lv, 종료 쓰기 조건 ①~⑤, Log를 require하지 않음, NR-01·NR-02), ServerNames), `Net.RemoteDefs`(4.1의 11개, 이름은 `Names.Remote`)·`Net.Remotes`, `PlayerService`(접속·퇴장 순서·앵커·충돌 그룹·policy 자리), QA 브리지(`DebugBridge`, 대상 플레이어 기준 이중 잠금·`Denied`(대상 지정은 `args.target`, 명령 인자 userId는 대상 선택에 쓰지 않음), `QAOwners` = CEO UserId 1개(값은 보고·문서 금지), 자기 제거, `testLogDump`), `Shared.Format`, `Client.Main`(Early 컨트롤러 먼저, 빈 Controllers 폴더도 통과, `NetClient.startDispatch`: 시작 전에는 Notify·SellResult·MineState만 버퍼), `Client.Core`(NetClient·UIState(actionMode)·Platform·Sfx). 착수 전 조건 C1(PR-01). 자체 점검(Edit): 전부 require, RemoteDefs = 4.1 = Names.Remote, Order·격리·양보 감지, Log 억제, TestLog 키(같은 uid 두 번 접속 → 키 2개)·크기 상한·nodeStats·쓰기 실패 모사·Studio 쓰기 0, NetClient 버퍼 대상 3종·순서, Main 문법(임시 ModuleScript), RT-57 패턴. 상세: 계획 부록 A-T04. [공통] 계획 8장.",
+    "brief": "서버·클라이언트 골격: `Server.Main`(첫 줄 BindToClose, 조기 앵커(DataLoaded가 true가 아닌 플레이어의 캐릭터만), `ConfigCheck.assertValid(Config, ProfileTemplate.get())`, 4.10 부팅·종료 순서, `PlayerService.begin()`으로 이미 들어온 플레이어 처리, Studio `QA_BOOT_DELAY`), `Core`(Services 레지스트리·훅 양보 감지, Log(beat·trip은 5초 억제 제외, `[SMT][SUM]`, 부팅 줄은 Main이 7개 필드를 채워 서버당 한 번), Clock, MapRoots(태그 MapRoot), SessionMetrics, BootCheck(4.4 추가 항목: MaxPlayers는 Config.Server.maxPlayers와 비교, 활성 목표 표의 문구 모듈(Base9 → Strings.Objective, Ladder14 → Strings.Pkg_ObjectiveLadder)이 없을 때만 SKIP, CanQuery 계약·광선 격자, 시작 값 대응표), Analytics no-op, **TestLog**(퇴장 때 플레이어별 요약을 `SMT_TestLog`에, 라이브 ENV Test에서만, 키 끝 접속 순번 `/<n>`·50자 이하, 플레이어 기록에 nodeStats 4지표와 트립 pick·bag·lv, 종료 쓰기 조건 ①~⑤, Log를 require하지 않음, NR-01·NR-02), ServerNames), `Net.RemoteDefs`(4.1의 11개, 이름은 `Names.Remote`)·`Net.Remotes`, `PlayerService`(접속·퇴장 순서·앵커·충돌 그룹·policy 자리), QA 브리지(`DebugBridge`, 대상 플레이어 기준 이중 잠금·`Denied`(대상 지정은 `args.target`, 명령 인자 userId는 대상 선택에 쓰지 않음), `QAOwners` = CEO UserId 1개(Edit에서 `StudioService:GetUserId()`, 안 되면 비워 두고 T10 이월. 값은 보고·문서 금지, 서명 대조표에는 일치 여부만), 자기 제거, `testLogDump`), `Shared.Format`, `Client.Main`(Early 컨트롤러 먼저, 빈 Controllers 폴더도 통과, `NetClient.startDispatch`: 시작 전에는 Notify·SellResult·MineState만 버퍼), `Client.Core`(NetClient·UIState(actionMode)·Platform·Sfx). 착수 전 조건 C1(PR-01). 자체 점검(Edit): 전부 require, RemoteDefs = 4.1 = Names.Remote, Order·격리·양보 감지, Log 억제, TestLog 키(같은 uid 두 번 접속 → 키 2개)·크기 상한·nodeStats·쓰기 실패 모사·Studio 쓰기 0, NetClient 버퍼 대상 3종·순서, Main 문법(임시 ModuleScript), RT-57 패턴. 상세: 계획 부록 A-T04. [공통] 계획 8장.",
     "acceptance": [
       "리모트 생성·연결 단일 경로, InvokeClient·디버그 리모트 0 (SB-RM-01, SB-RM-02, SB-RM-06, SB-QA-01)",
-      "서버 전용 위치·Net 분리 (SB-SV-01, SB-SV-02), QA 이중 잠금(대상 플레이어 기준, QAOwners = CEO UserId 1개, Denied)·자기 제거·변경은 Mock/Dev (SB-QA-02~06, PR-08)",
+      "서버 전용 위치·Net 분리 (SB-SV-01, SB-SV-02), QA 이중 잠금(대상 플레이어 기준, QAOwners = CEO UserId 1개(못 채우면 T10 이월), Denied)·자기 제거·변경은 Mock/Dev (SB-QA-02~06, PR-08) (Denied·자기 제거는 T10 확인: G-02)",
       "조기 앵커·기존 플레이어 처리·충돌 그룹·BootCheck 광선 격자, 첫 줄 BindToClose와 종료 순서 (SB-MV-15, SB-MV-17, SB-SV-07, SB-DT-06) (T10 확인: G-01·G-03), 로그 uid만·지표 숫자만 (SB-LG-03, SB-LG-06, SB-LG-07)",
       "TestLog·요약 줄·부팅 줄이 4.4 그대로(접속 순번 키, nodeStats 4지표, 종료 쓰기 조건 ①~⑤ 포함), beat·trip 억제 제외 (PR-01, NR-01, NR-02), Edit 자체 점검 전부 통과"
     ],
@@ -119,20 +119,20 @@
       "Workspace.Zone1 (폴더 속성 Zone·태그 MapRoot)",
       "Workspace.Zone1.{Ground, Cliffs, Plaza, OreSpawns, TempPhase1}",
       "ServerStorage.ZoneData.Zone1",
-      "Workspace.SpawnLocation (색·Decal·태그·속성만)",
-      "Workspace.Baseplate (색·Texture만)",
+      "Workspace.SpawnLocation (색·태그·속성, Decal 삭제)",
+      "Workspace.Baseplate (색, Texture 삭제)",
       "Workspace (스트리밍 속성 4개만)"
     ],
     "repoPaths": [
-      "departments/design/build/ (README, lib/00_common, data/zone1_layout, 10_ground, 20_cliffs, 30_plaza, 60_ore_spawns, 99_validate)",
+      "departments/design/build/ (README, lib/00_common, data/zone1_layout, 05_zonedata, 10_ground, 20_cliffs, 30_plaza, 60_ore_spawns, 99_validate)",
       "departments/design/build/tools/zone1_layout_check.py",
       "departments/design/docs/zone1-level-design.md"
     ],
     "dependsOn": [],
-    "brief": "레벨 디자인 §6.3 방식으로 존 1 기본 키트(lib, data, 10_ground, 20_cliffs, 30_plaza, 60_ore_spawns, 99_validate)를 만든다. 광석 스폰 192(80/48/64, E07·E10은 TempReserve), 4.2 태그·속성, `Workspace.Zone1` 폴더에 태그 `MapRoot`(폴더는 지우지 않음), 임시 가판에 태그 `ShopStall`, 볼륨·마커·소켓·구조 지점은 `ServerStorage.ZoneData.Zone1`(PlayArea 1, BandZone 3, PlaceZone 1, GuideMarker 4, Socket 4, Rescue 약 20. SellZone·ShopZone·ZoneBounds·Workspace 트리거와 TempPhase1의 Phase2Action 속성은 만들지 않음), 상인·포탈 2 자식과 피벗은 4.7(Kiosk는 Folder, 위치는 GetPivot), SpawnLocation 색·Decal은 이 작업(30_plaza), CanQuery 계약. Workspace 스트리밍 값(Q18): StreamingEnabled true, StreamingIntegrityMode MinimumRadiusPause, MinRadius 64, TargetRadius 1024(쓰기가 막히면 우회하지 말고 [CEO 요청] 줄). 레벨 디자인 문서·도구를 계획 기준으로 고친다(제안서 §6.1은 예외를 빼고, 점검표와 Grep 잔존 0은 부록 A-T05). 빌드 스크립트 맨 위 스위치 RESERVE_E07_E10·BUILD_CONSTRUCTION_FENCE·BUILD_SHOP_STALL(Q6·Q11·Q17 답), 간판 StringKey, lib/00_common 공용 점검 함수. 자체 점검: 99_validate(MapRoot·ShopStall·스트리밍 값·Workspace 비밀 0·구조 지점·OreSpawn 좌표 대조 포함), 파이썬 도구. 상세: 계획 부록 A-T05. [공통] 계획 8장.",
+    "brief": "레벨 디자인 §6.3 방식으로 존 1 기본 키트(lib, data, 05_zonedata, 10_ground, 20_cliffs, 30_plaza, 60_ore_spawns, 99_validate)를 만든다(`05_zonedata`만 ZoneData.Zone1을 다시 만든다). 광석 스폰 192(80/48/64, E07·E10은 TempReserve), 4.2 태그·속성, `Workspace.Zone1` 폴더에 태그 `MapRoot`(폴더는 지우지 않음), 임시 가판에 태그 `ShopStall`, 볼륨·마커·소켓·구조 지점은 `ServerStorage.ZoneData.Zone1`(PlayArea 1, BandZone 3, PlaceZone 1, GuideMarker 4, Socket 4, Rescue 길 위 약 20 + 패치 가장자리 24(PF-52). SellZone·ShopZone·ZoneBounds·Workspace 트리거와 TempPhase1의 Phase2Action 속성은 만들지 않음), 상인·포탈 2 자식과 피벗은 4.7(Kiosk는 Folder, 위치는 GetPivot), SpawnLocation 색·태그는 이 작업(30_plaza. 기본 Decal과 Baseplate Texture는 삭제), CanQuery 계약(길·흙 원판은 충돌·질의 없는 장식, 지면 광선·rayGrid는 3장 규칙 5·4.4 정의), 이름은 부록 A-T05(Booth·Stall·Keeper·Fence), Socket 값은 레벨 디자인 §2.7·§2.8. Workspace 스트리밍 값(Q18): StreamingEnabled true, StreamingIntegrityMode MinimumRadiusPause, MinRadius 64, TargetRadius 1024(쓰기가 막히면 우회하지 말고 [CEO 요청] 줄). 레벨 디자인 문서·도구를 계획 기준으로 고친다(제안서 §6.1은 예외를 빼고, 점검표와 Grep 잔존 0은 부록 A-T05). `lib/00_common` 맨 위 스위치 RESERVE_E07_E10·BUILD_CONSTRUCTION_FENCE·BUILD_SHOP_STALL(Q6·Q11·Q17 답), 간판 StringKey, lib/00_common 공용 점검 함수. 자체 점검: 99_validate(기대 개수는 스위치에서 계산, MapRoot·ShopStall·스트리밍 값·Workspace 비밀 0·구조 지점·구조 지점 덮개 표 출력(0인 노드 0개, PF-52)·OreSpawn 좌표 대조 포함), 파이썬 도구(구역 문자열 Mid). 임시 미리보기는 `Workspace._Preview_T05`, 스크린샷은 T06이 ShowDevelopmentGui를 끈 뒤. 상세: 계획 부록 A-T05. [공통] 계획 8장.",
     "acceptance": [
       "OreSpawn 192(80/48/64, 좌표 = 도구 --csv ±0.1), TempReserve = E07·E10 패치 폴더 2개(태그 없음, E13~E16 없음), 입구 평균 거리 49.17 ±1.5·가장 가까운 노드 ≥ 25",
-      "Merchant·Portal·ZoneArrival·PlayArea·ShopStall 각 1, MapRoot 1(Zone1), BandZone 3, PlaceZone 1, GuideMarker 4, Socket 4, 구조 지점 ≥ 10(모두 PlayArea 안·지면 광선 통과·상인 20스터드 밖)이 4.2·4.7절 그대로, 피벗(Merchant·가판·Portal2)",
+      "Merchant·Portal·ZoneArrival·PlayArea·ShopStall 각 1, MapRoot 1(Zone1), BandZone 3, PlaceZone 1, GuideMarker 4, Socket 4, 구조 지점 = 길 위 약 20개 + 패치 가장자리 24개(모두 PlayArea 안·지면 광선 통과·상인 20스터드 밖·노드와 절벽에서 3스터드 이상, 활성 OreSpawn 192개 모두 반경 30 안에 1개 이상, PF-52)이 4.2·4.7절 그대로, 피벗(Merchant·가판·Portal2)",
       "Workspace에 볼륨·마커·소켓·Phase2Action 0 (SB-SV-09), Anchored (SB-SV-06), CanQuery·충돌 태그 (SB-MV-09, SB-MV-15), 무료 모델 0 (SB-EV-04), 스트리밍 값 2장 그대로",
       "문서 점검표·Grep 잔존 0·도구·99_validate 일치, 재실행 시 같은 결과(snapshot)"
     ],
@@ -145,7 +145,7 @@
     "wave": 1,
     "studioPaths": [
       "StarterGui.{Hud, HudFx, ModalDim, Shop, Settings, Toasts, Loading}",
-      "StarterGui (ScreenOrientation 속성만)",
+      "StarterGui (ScreenOrientation·ShowDevelopmentGui 속성만)",
       "ReplicatedStorage.Shared.UI.{Theme, IconKit}"
     ],
     "repoPaths": [
@@ -154,10 +154,10 @@
       "departments/dev/src/ReplicatedStorage/Shared/UI/ (Theme, IconKit)"
     ],
     "dependsOn": [],
-    "brief": "UI 스펙 §6.1·§6.2 인스턴스 계층(치수는 §5)대로 `StarterGui` ScreenGui 7개(스크립트 0)와 `Shared.UI.Theme`·`IconKit`(`IconKit.build(name, sizeDp, color?)`, 상점 모드 아이콘 `build('Shop', …)` 포함)을 만들고, `ActionButton` 자식(Base·Face(Icon·Label)·Ring·AmountTag·HitArea), ObjectiveCard(Row3은 진행·다음 표시, 새 SideLine = 보조 줄, 펼침 약 136dp)·보상 칩, Hud.Canvas.MockBadge, Loading.Canvas.Backdrop.SlowLabel, 설정 7행(Names.Setting과 1:1, 준비 중 줄 없음), 상점 가방 카드는 IconKit 평면 아이콘을 두고, `ScreenOrientation = LandscapeSensor`, 트리 덤프 `ui_tree_dump.txt`를 남기며, UI 스펙을 계획(2장·3장 클라이언트 트리·4.1·4.3·4.4·4.5·4.6·4.8·4.10·6.1) 기준으로 고친다(제안서 §6.2는 예외를 빼고, 옛 → 새 점검표와 Grep 잔존 0은 부록 A-T06). Theme·IconKit 시그니처는 웨이브 1 끝에 동결. 자체 점검(Edit): 이름 누락 0, 두 번 돌려 같은 트리, StarterGui 스크립트 0, ScreenGui 속성(§6.1 표), 640×360 터치 44dp·글자 12dp. 상세: 계획 부록 A-T06. [공통] 계획 8장.",
+    "brief": "첫 단계로 `StarterGui.ShowDevelopmentGui = false`를 쓰고 다시 읽어 확인한 뒤(실패하면 우회하지 말고 [CEO 요청] 줄), UI 스펙 §6.1·§6.2 인스턴스 계층(치수는 §5)대로 `StarterGui` ScreenGui 7개(스크립트 0)와 `Shared.UI.Theme`(Shape·Motion·BagTierColor 포함)·`IconKit`(`IconKit.build(name, sizeDp, color?)`, 스펙 11종 + Alert·Chevron = 13종, 상점 모드 아이콘 `build('Shop', …)` 포함, 동결 뒤 추가는 PM 승인)을 만들고, `ActionButton` 자식(Base·Face(Icon·Label)·Ring·AmountTag·HitArea), ObjectiveCard(Row3은 진행·다음 표시, 새 SideLine = 보조 줄, 펼침 약 136dp)·보상 칩, Hud.Canvas.MockBadge(StatusBlock 오른쪽 좌표 고정, 부록 A-T06), Loading.Canvas.Backdrop.SlowLabel, 설정 7행(Names.Setting과 1:1, 분할 칸 수 = Config.Play.Settings 값 개수, 준비 중 줄 없음), 상점 가방 카드는 IconKit 평면 아이콘을 두고, `ScreenOrientation = LandscapeSensor`, 트리 덤프 `ui_tree_dump.txt`를 남기며, UI 스펙을 계획(2장·3장 클라이언트 트리·4.1·4.3·4.4·4.5·4.6·4.8·4.10·6.1) 기준으로 고친다(제안서 §6.2는 예외를 빼고, 옛 → 새 점검표와 Grep 잔존 0은 부록 A-T06). Theme·IconKit 시그니처는 웨이브 1 끝에 동결. 자체 점검(Edit): 이름 누락 0, 두 번 돌려 같은 트리, StarterGui 스크립트 0, ScreenGui 속성(§6.1 표), 640×360 터치 44dp·글자 12dp. 상세: 계획 부록 A-T06. [공통] 계획 8장.",
     "acceptance": [
       "ScreenGui 7개·요소 이름 누락 0(SideLine·MockBadge·SlowLabel·설정 7행 포함)·StarterGui 스크립트 0·트리 덤프 작성(두 번 돌려 같음)",
-      "LandscapeSensor, ActionButton 128dp, 터치 44dp·글자 12dp 이상, ScreenGui 속성이 스펙 §6.1 표대로",
+      "LandscapeSensor, ActionButton 히트 128dp(HitArea), 터치 44dp·글자 12dp 이상, ScreenGui 속성이 스펙 §6.1 표대로, ShowDevelopmentGui = false(쓰지 못했으면 [CEO 요청] 줄)",
       "UI 스펙이 계획 기준 점검표대로(Grep 잔존 0), 외부 에셋 0 (SB-EV-04)"
     ],
     "needsPlaytest": false
@@ -177,12 +177,12 @@
       "departments/security/threat-model/phase1-threat-model.md"
     ],
     "dependsOn": [],
-    "brief": "Studio는 읽기만. 클라이언트 허용 목록 초안(공통 구간 + `Package:<Id>` 구간), ProfileStore 소스 검토 기록(해시·판정·순서 편차·종료 처리·세션 인수 시각. 판정 '사용 가능' 전에는 _Dev·라이브 금지. SetConstant(AUTO_SAVE_PERIOD) 한 줄은 허용된 설정 변경, ____PS 접근 확인 쓰기 등 소스 관찰은 재검토 12.5), 레드팀 계획 v1.1(4.1 고정 이름·QA 명령으로 채우고 RT-103~108 추가, RT-89 정체 3.5~6초, RT-103 홀드 경계 사례(0.3·0.5초 거절, 0.9초·1.0초+지터 0.2초 통과), RT-85 변형(NR-03), RT-104 표 전환, RT-50 세션 요약, RT-93(b) 두 정책, Z5 미승인 때 promptProbe, RT-92를 RT-48·49와 같은 날), 기준서·위협 모델·레드팀 계획을 계획 2·3·4장 기준으로(판매는 Sell 리모트 + QA triggerSell, 서버 경로는 3장 트리, QAOwners는 ServerScriptService.QA, Toast·허니팟 예시 삭제, QA_·GetAttribute 예외, NodeService PivotTo 허용, Save( 경계 패턴, TestLog SetAsync 위치. 5인 수치는 확인만)과 기록된 예외(5장 ①②④)·결과 문서 가명 규칙(③)·CACHE_MIN_HOLD 0.7·§9.2 신호 4개, RT-57 정적 패턴 파일 `rt57-patterns.md`(Luau 패턴, 범위·예외 경로 표, 붙여 쓰는 execute_luau 스캐너, 웨이브 1 끝에 개발팀 공유), 확인 요청 답은 재검토 12.4로 끝났으니(0.7 확정, Q19 동의와 조건) 기준서에 옮긴다. 상세: 계획 부록 A-T07. [공통] 계획 8장.",
+    "brief": "Studio는 읽기만(읽기 전용 execute_luau 스캐너 시험은 되고 인스턴스는 만들지 않는다). 클라이언트 허용 목록 초안(공통 구간 + `Package:<Id>` 구간, 파일 머리에 형식·비교 규칙), ProfileStore 소스 검토 기록(해시·판정·순서 편차·종료 처리·세션 인수 시각. 판정 '사용 가능' 전에는 _Dev·라이브 금지. SetConstant(AUTO_SAVE_PERIOD) 한 줄은 허용된 설정 변경, ____PS 접근 확인 쓰기 등 소스 관찰은 재검토 12.5), 레드팀 계획(문서 v0.3, vectors v1.1. 4.1 고정 이름·QA 명령으로 채우고 RT-103~108 추가(위협 ID·필수 여부·전제 패키지, RT-103은 A·B로 나눔), RT-89 정체 3.5~6초, RT-103 홀드 경계 사례(서버 기준 0.3·0.5·0.65초 거절, 0.75·0.9초 통과, 1.0초 홀드가 0.8초로 도착해도 통과), RT-85 기준 (a)~(d)(NR-03), RT-03 금지 목록은 T05 검사와 같게(TempPhase1 제외), 지연 시험은 freeze+jump(에이전트는 Studio 설정을 바꾸지 않음), 판정 파일 머리 T20F_REQUIRED·FAIL_CASES 두 줄, RT-104 표 전환, RT-50 세션 요약, RT-93(b) 두 정책, Z5 미승인 때 promptProbe, RT-92를 RT-48·49와 같은 날), 기준서·위협 모델·레드팀 계획을 계획 2·3·4장 기준으로(판매는 Sell 리모트 + QA triggerSell, 서버 경로는 3장 트리, QAOwners는 ServerScriptService.QA, Toast·허니팟 예시 삭제, QA_·GetAttribute 예외, NodeService PivotTo 허용, Save( 경계 패턴, DataStore 허용 모듈, TestLog SetAsync 위치, 구역 볼륨 경로·높이, args.target, 키·스토어 이름, 리모트 감사 범위(엔진 리모트 제외), log 모드는 위치 되돌림 없음, DebugBridge 이름 정의 예외, GetAttribute는 받는 쪽 기준, 상수 이름, script_grep → 스캐너. 5인 수치는 확인만)과 기록된 예외(5장 ①②④⑤)·결과 문서 가명 규칙(③)·CACHE_MIN_HOLD 0.7·§9.2 신호 4개, RT-57 정적 패턴 파일 `rt57-patterns.md`(8장 (7) + 기준서 §14.2 + A-T03 정적 규칙의 합집합, 이스케이프한 Luau 패턴, 주석 제외 규칙, 범위·예외 경로 표, 붙여 쓰는 execute_luau 스캐너, 웨이브 1 끝에 개발팀 공유), 확인 요청 답은 재검토 12.4로 끝났으니(0.7 확정, Q19 동의와 조건) 기준서에 옮긴다. 상세: 계획 부록 A-T07. [공통] 계획 8장.",
     "acceptance": [
-      "허용 목록이 3장 복제 경로 전부와 금지 목록 포함, Package:<Id> 구간 분리 (SB-SV-04, SB-CX-01~03)",
+      "허용 목록이 3장 복제 경로 전부와 금지 목록 포함, Package:<Id> 구간 분리, 파일 머리에 형식·비교 규칙 (SB-SV-04, SB-CX-01~03)",
       "ProfileStore 검토: 해시 일치·판정·순서 편차·종료 처리 확인 (SB-DT-01, SB-EV-05, PR-13)",
-      "레드팀 v1.1: 고정 이름, RT-103~108(RT-103 홀드 경계), RT-85 변형(NR-03), 확장 케이스, 10장 규칙과 일치",
-      "기준서·위협 모델·레드팀 계획이 계획 기준(판매 리모트·경로·QAOwners·Toast/허니팟·QA_ 예외), 기록된 예외·가명 규칙·CACHE_MIN_HOLD 0.7, rt57-patterns.md(Luau 패턴·스캐너) 공유, 비밀·UserId 위생 (SB-QA-05, SB-EV-10, PR-05, PR-15)"
+      "레드팀 계획 v0.3(vectors v1.1): 고정 이름, RT-103~108(위협 ID·필수 여부·전제 패키지, RT-103 홀드 경계), RT-85 기준 (a)~(d)(NR-03), 확장 케이스, 판정 파일 T20F_REQUIRED 줄, 10장 규칙과 일치",
+      "기준서·위협 모델·레드팀 계획이 계획 기준(판매 리모트·경로·QAOwners·Toast/허니팟·QA_·DebugBridge 예외·log 모드·리모트 감사 범위·상수 이름), 기록된 예외·가명 규칙·CACHE_MIN_HOLD 0.7, rt57-patterns.md(Luau 패턴·스캐너) 공유, 비밀·UserId 위생 (SB-QA-05, SB-EV-10, PR-05, PR-15)"
     ],
     "needsPlaytest": false
   },
@@ -223,12 +223,13 @@
     "repoPaths": [
       "departments/design/build/40_landmarks.luau",
       "departments/design/build/50_props.luau",
-      "departments/design/build/90_lighting.luau"
+      "departments/design/build/90_lighting.luau",
+      "departments/design/docs/zone1-level-design-t09.md (부록 파일)"
     ],
     "dependsOn": [
       "T05"
     ],
-    "brief": "레벨 디자인 `40_landmarks`·`50_props`·`90_lighting`으로 랜드마크·소품·조명을 만든다(SpawnLocation과 `Lighting.Technology`는 건드리지 않음). 소품은 충돌·질의·접촉 끔, 종류별 부품 수 표, 금지 거리(OreSpawn 3, 길 중심선 9, 광장·구조물 4, 마커 5, 구조 지점 3), Z5b 상자 예약 구역 비움(부록 A-T09). 조명은 레벨 디자인 §5.2 값 대조, 보고에 [CEO 요청] Technology 한 줄과 스크린샷 3장. 간판 StringKey. CanQuery 계약·충돌 태그·Anchored. 자체 점검(Edit): 99_validate·공용 점검 함수 위반 0, 예산(정적 ≤ 1,300, 소품 572 ±5%). 상세: 계획 부록 A-T09. [공통] 계획 8장.",
+    "brief": "레벨 디자인 `40_landmarks`·`50_props`·`90_lighting`으로 랜드마크·소품·조명을 만든다(SpawnLocation과 `Lighting.Technology`는 건드리지 않음). 소품은 충돌·질의·접촉 끔, 종류별 부품 수 표(부록 파일 zone1-level-design-t09.md에. 같은 웨이브의 T08이 본문을 고치므로 본문은 건드리지 않고 PM이 합침), 금지 거리(OreSpawn 3, 길 중심선 9, 광장·구조물 4, 마커 5, 구조 지점 3), Z5b 상자 예약 구역 비움(부록 A-T09). 조명은 레벨 디자인 §5.2 값 대조, 보고에 [CEO 요청] Technology 한 줄과 스크린샷 3장. 간판 StringKey. CanQuery 계약·충돌 태그·Anchored. 자체 점검(Edit): 99_validate·공용 점검 함수 위반 0, 예산(정적 ≤ 1,300, 소품 572 ±5%). 상세: 계획 부록 A-T09. [공통] 계획 8장.",
     "acceptance": [
       "예산 안(정적 ≤ 1,300, 소품 572 ±5%), 99_validate·공용 점검 함수 위반 0, 조명 §5.2 값 일치",
       "CanQuery 계약·충돌 태그·Anchored (SB-MV-15, SB-SV-06)",
@@ -258,7 +259,7 @@
       "T08",
       "T09"
     ],
-    "brief": "웨이브 2 Edit 작업 뒤 혼자 플레이테스트: G-01 부분 집합(부팅 오류 0, BootCheck, 리모트 11, 서비스 2개 Init·Start, Mock, 부팅 줄), Mock 프로필·접속 순서, `DebugBridge`가 `execute_luau`(Server)에서 실제 값을 주는지(안 되면 속성 우편함으로 교체), Play(1인) 허용·Edit에서 QAOwners를 잠시 비우면 `Denied`(QAOwners가 비었으면 Play 중 UserId를 읽어 두고 Stop 뒤 Edit에서 채움, 값은 보고 금지), `QA_BOOT_DELAY = 3`으로 부팅을 늦춰도 접속 순서 정상, 정직한 이동 1분 신호 0, QA 자기 제거. 부팅 결함만 웨이브 1 경로에서 최소 수정. BootCheck의 목표 문구 키 행은 SKIP 허용(임시 키를 만들지 않음). 웨이브 1의 'T10 이월' 점검을 모두 확인한다. 곡괭이 손 방향(Pickaxe_01·02를 복제·장착해 스크린샷 2장, 어긋나면 T08 재작업 보고). 맵 결함은 고치지 않고 T05 재작업으로 보고. 상세: 계획 부록 A-T10. [공통] 계획 8장.",
+    "brief": "웨이브 2 Edit 작업 뒤 혼자 플레이테스트: G-01 부분 집합(부팅 오류 0, BootCheck, 리모트 11, 서비스 2개 Init·Start, Mock, 부팅 줄), Mock 프로필·접속 순서, `DebugBridge`가 `execute_luau`(Server)에서 실제 값을 주는지(안 되면 속성 우편함으로 교체), Play(1인) 허용·Edit에서 QAOwners를 잠시 비우면 `Denied`(QAOwners가 비었으면 Play 중 UserId를 읽어 두고 Stop 뒤 Edit에서 채움, 값은 보고 금지), `QA_BOOT_DELAY = 3`으로 부팅을 늦춰도 접속 순서 정상, 정직한 이동 1분 신호 0, QA 자기 제거. 부팅 결함만 웨이브 1 경로에서 최소 수정. BootCheck의 목표 문구 키 행은 SKIP 허용(임시 키를 만들지 않음). 웨이브 1의 'T10 이월' 점검을 모두 확인한다. 곡괭이 손 방향(Play 시작 뒤 Client에서 PlayerGui.Loading.Enabled = false로 로딩 화면을 끄고 Pickaxe_01·02를 복제·장착해 스크린샷 2장, 어긋나면 T08 재작업 보고). T07 rt57-patterns.md 스캐너를 웨이브 1 경로 전체에 한 번(보고만), Client 복제 목록 덤프 한 번(허용 목록 [Engine] 구간용). 맵 결함은 고치지 않고 T05 재작업으로 보고. 상세: 계획 부록 A-T10. [공통] 계획 8장.",
     "acceptance": [
       "G-01 부분 집합 통과(부팅 오류 0, BootCheck, 리모트 11, Mock, 서비스 2개 Init·Start, 부팅 줄)",
       "G-02: DebugBridge 또는 우편함으로 실제 값 확인, Play(1인) 허용·QAOwners를 비우면 Denied, 결론 기록 (SB-QA-02)",
@@ -450,7 +451,7 @@
     "wave": 3,
     "approval": {
       "key": "Q1:Z5",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "Workspace.Zone1.Secrets"
@@ -479,7 +480,7 @@
     "wave": 3,
     "approval": {
       "key": "Q1:Z6",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Assets.Pets"
@@ -505,7 +506,7 @@
     "wave": 3,
     "approval": {
       "key": "Q1:Z8",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Assets.Fx"
@@ -547,7 +548,7 @@
       "T16",
       "T17"
     ],
-    "brief": "웨이브 3 뒤 한 에이전트가 계획 9.1절 G-01~G-20을 증거와 함께 확인한다. 정직한 15분 플레이 2회(지연 없음 + CEO가 켠 Studio 네트워크 모사. 모사 회차 전에 그 설정이 서버가 보는 위치를 늦추는지 RT-01로 먼저 확인하고, 안 늦추면 freeze+jump 정체 모사로 바꾼다)로 G-16 항목별 상한표·G-17을 재고, 표 전환은 QA `tutorialSwitch`, 끼임 규칙은 같은 자리 두 번 사망, `_Dev` 왕복·`deadSessionProbe`는 T07 판정 뒤에만. 폰 에뮬레이터는 CEO 협조로, 실폰은 T18M. 통합 결함은 웨이브 1~3 경로에서 최소 수정한다(새 기능·계약 변경 금지). 끝나면 CEO 저장과 T18M 게시 준비 완료를 보고. 다인 보상 서버 단위 재현(QA forceHit 가짜 기여자 + setRewardMode, LastHit·MostDamage 노드당 1회 지급)과 웨이브 1~3의 '(T18 확인)' 항목(T03 자동 저장 60초·중복 저장 0 등)도 확인한다. 상세: 계획 부록 A-T18. [공통] 계획 8장.",
+    "brief": "웨이브 3 뒤 한 에이전트가 계획 9.1절 G-01~G-20을 증거와 함께 확인한다. 정직한 15분 플레이 2회(지연 없음 + CEO가 켠 Studio 네트워크 모사. 모사 회차 전에 그 설정이 서버가 보는 위치를 늦추는지 Server·Client HRP 표본 비교로 먼저 확인하고(설정은 CEO, 에이전트는 바꾸지 않음), 안 늦추면 freeze+jump 정체 모사(S ∈ {0.5, 1.0, 2.0, 3.0}초를 약 1분에 1회, G-16)로 바꾼다)로 G-16 항목별 상한표·G-17을 재고, 표 전환은 QA `tutorialSwitch`, 끼임 규칙은 같은 자리 두 번 사망, `_Dev` 왕복·`deadSessionProbe`는 T07 판정 뒤에만. 폰 에뮬레이터는 CEO 협조로, 실폰은 T18M. 통합 결함은 웨이브 1~3 경로에서 최소 수정한다(새 기능·계약 변경 금지). 끝나면 CEO 저장과 T18M 게시 준비 완료를 보고. 다인 보상 서버 단위 재현(QA forceHit 가짜 기여자 + setRewardMode, LastHit·MostDamage 노드당 1회 지급)과 웨이브 1~3의 '(T18 확인)' 항목(T03 자동 저장 60초·중복 저장 0 등)도 확인한다. 상세: 계획 부록 A-T18. [공통] 계획 8장.",
     "acceptance": [
       "G-01~G-20 통과(증거 첨부)와 다인 보상 서버 단위 재현, 또는 실패마다 원인·담당·계획",
       "정직한 15분 2회(지연 없음·네트워크 모사. 모사가 서버 위치를 늦추는지 먼저 확인하고 안 늦추면 freeze+jump 회차, 모사 회차가 BLOCKED면 T19에서): sec.score ≤ 10, WOULD_ACT 0, 되돌림 0, G-16 항목별 상한표 통과 (SB-EF-01, PR-02)",
@@ -586,7 +587,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z1",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.ObjectiveLadder",
@@ -613,7 +614,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z2",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.PortalTeaser",
@@ -631,7 +632,7 @@
     "brief": "CEO 승인(Q1:Z2) 시만. `PortalTeaserService`(TeaserPeak·총 Lv로 PortalStage 0~4, 400과 총 Lv 10은 둘 다 `Config.Zones[2]`에서 읽음, 의식은 ok 표본으로 1회 `Seen.PortalRitual`만, 칭호 저장 없음), `PortalTeaserController`(쇠사슬 낙하·안개·간판·chain_snap, 내 화면만), Config·Strings·QA 패키지 모듈을 만든다. 코인 차감 없음, 존 2는 계속 막힘. 자체 점검(Edit): 단계 계산 순수 함수, ok가 아닌 표본으로 의식 불가, RT-57 패턴. Config 패키지 모듈은 제안서 §6.4 값에서 titleId를 뺀다. 상세: 계획 부록 A-Z2. [공통] 계획 8장.",
     "acceptance": [
       "PortalStage는 표시용, 서버는 프로필 값만 판정 (SB-TR-03, RT-107)",
-      "코인을 써도 단계 유지·재접속 유지, 존 2 진입 차단 유지 (SB-MV-05)",
+      "코인을 써도 단계 유지·재접속 유지, 존 2 진입 차단 유지 (SB-MV-05) (재접속·진입 차단은 T19 확인: G-21)",
       "새 C2S 리모트 0, 미공개 존 정보 0 (SB-SV-05), 칭호 저장 0, 모듈 삭제 시 잠긴 자리표시·목표 대체 문구(G-22)"
     ],
     "needsPlaytest": false
@@ -643,7 +644,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z3",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.PassiveStats",
@@ -660,7 +661,7 @@
     "brief": "CEO 승인(Q1:Z3) 시만. `PassiveStatsService`가 서버 시계 1초마다 `StatsService.addXp`(Str·Spd, `Formulas.machineXpPerSecond(1)`, 틱당 1초분 상한)를 주고 Lv업 토스트·첫 설명·beat를 낸다. requiresActivity면 `MovementService.onSample` ok 표본·유효 타격으로 판정. Config·Strings·QA 패키지 모듈 포함. 자체 점검(Edit): Lv업 시각 1:20·2:49·4:29·6:22 ±5초, XP 틱당 상한·총 레벨 상한(RT-105, PR-16), RT-57 패턴. 상세: 계획 부록 A-Z3. [공통] 계획 8장.",
     "acceptance": [
       "서버 시계 틱만, XP 틱당 상한·유한·총 레벨 상한 (SB-TR-02, SB-DT-04, RT-105, PR-16)",
-      "Lv업 시각 ±5초, Lv업 직후 이동 오탐 0 (SB-MV-01)",
+      "Lv업 시각 ±5초, Lv업 직후 이동 오탐 0 (SB-MV-01) (이동 오탐은 T19 확인: G-16·G-21)",
       "모듈 삭제 시 Lv 1 고정(G-22)"
     ],
     "needsPlaytest": false
@@ -672,7 +673,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z4",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.Discovery",
@@ -702,7 +703,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z5",
-      "status": "pending"
+      "status": "approved"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.HiddenCaches",
@@ -721,7 +722,7 @@
     ],
     "brief": "CEO 승인(Q1:Z5) 시만. 공개 `Config.Package.HiddenCaches`에는 enabled·ids·힌트 키·holdSeconds·promptDistance·visibleFromStep만, 금액·allBonus·상한 40은 서버 전용 `Tables.Explore`에만(PR-07). `ExploreService`(서버가 만든 `ProximityPrompt` 4개를 `PromptGuard.bind`로만, 짧은 홀드 거절 시 `cache.retry`, Found·지급 한 블록, 누적 ≤ 40, ExploreMask, 칭호 저장 없음), `ExploreController`(상자 힌트 보조 줄 리졸버를 `ObjectiveController.registerSideResolver('HiddenCaches')`로 등록, 9·14단계 모두, ExploreMask가 바뀌면 refreshSide(), 뚜껑은 로컬 PivotTo), Strings·QA 패키지 모듈을 만든다. 자체 점검(Edit): 금액 합 40, 리졸버 upTo 사례, 공개 모듈에 금액 0, RT-57 패턴. PromptGuard는 CACHE_MIN_HOLD 0.7·HoldDuration 1.0. 화면 이름은 Q26 답대로(내부 id 그대로). 상세: 계획 부록 A-Z5a. [공통] 계획 8장.",
     "acceptance": [
-      "프롬프트는 PromptGuard 순서로만, 짧은 홀드 거절 때 cache.retry (SB-RM-12, SB-MV-04, RT-103)",
+      "프롬프트는 PromptGuard 순서로만, 짧은 홀드 거절 때 cache.retry (SB-RM-12, SB-MV-04, RT-103) (실제 프롬프트 동작은 T19 확인: G-21)",
       "Found와 지급 한 블록, 상자당 1회, 누적 ≤ 40 (SB-AC-09, SB-AC-10, SB-AC-11)",
       "보상표 서버 전용·공개 모듈엔 enabled·ids·힌트 키·holdSeconds·promptDistance·visibleFromStep만(금액·상한 0) (SB-CX-03, PR-07), Found 키 4개 고정 (SB-DT-05), ExploreMask 표시용 (SB-TR-03), 칭호 저장 0",
       "보조 줄 리졸버가 9·14단계 모두에서 동작, 모듈·키트 삭제 시 보조 줄도 사라지고 오류 0(G-22)"
@@ -735,7 +736,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z6",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.StarterPet",
@@ -766,7 +767,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z7",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.FlowChain",
@@ -794,7 +795,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z8",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.BagVisual",
@@ -810,7 +811,7 @@
     "brief": "CEO 승인(Q1:Z8) 시만, PM 권고는 2주 차, 클라이언트 전용. `BagVisualController`가 모든 플레이어의 가방 속성으로 `BagSack`을 등에 붙여 4단계 크기·가득 팝·출렁·판매 후 홀쭉을 보여 준다(자루 파트 물리 끔·Massless, bag_pop·bag_relief는 Sfx.register). Config 패키지 모듈 포함. 상세: 계획 부록 A-Z8a. [공통] 계획 8장.",
     "acceptance": [
       "클라이언트 전용, 서버 상태 0, 자루 파트 물리 끔 (SB-CX-05, SB-MV-14, PR-12)",
-      "4단계 크기·팝이 가득 배너와 같은 프레임, 부품 ≤ 35",
+      "4단계 크기·팝이 가득 배너와 같은 프레임, 부품 ≤ 35 (같은 프레임은 T19 확인: G-21)",
       "모듈·에셋 삭제 시 오류 0(G-22)"
     ],
     "needsPlaytest": false
@@ -822,7 +823,7 @@
     "wave": 5,
     "approval": {
       "key": "Q1:Z9",
-      "status": "pending"
+      "status": "deferred"
     },
     "studioPaths": [
       "ReplicatedStorage.Shared.Config.Package.StagedBreak",
@@ -896,7 +897,7 @@
       "T19",
       "T07"
     ],
-    "brief": "T19 뒤 혼자. 레드팀 계획 v1.1 벡터(확장 케이스: RT-89 정체 3.5~6초, RT-103 홀드 경계 사례(0.3·0.5초 거절, 0.9초·1.0초+지터 0.2초 통과), RT-85 변형(NR-03), RT-104 표 전환, RT-50 세션 요약, RT-93(b) 두 정책, Z5 미승인이면 promptProbe)를 계획 10장 표대로 두 모드(revert, kick 드라이런)에서 돌리고 케이스별 판정·증거·결함(등급·담당·기한)을 결과 파일에 적는다. 치명·높음 FAIL이 있으면 판정 파일에 'T20F 필요'와 목록. Studio 스크립트는 고치지 않는다. 상세: 계획 부록 A-T20. [공통] 계획 8장.",
+    "brief": "T19 뒤 혼자. 레드팀 계획 vectors v1.1(확장 케이스: RT-89 정체 3.5~6초, RT-103 홀드 경계 사례(서버 기준 0.3·0.5·0.65초 거절, 0.75·0.9초 통과, 1.0초 홀드가 0.8초로 도착해도 통과), RT-85 기준 (a)~(d)(NR-03), RT-104 표 전환, RT-50 세션 요약, RT-93(b) 두 정책, Z5 미승인이면 promptProbe)를 계획 10장 표대로 두 모드(revert, kick 드라이런)에서 돌리고 케이스별 판정·증거·결함(등급·담당·기한)을 결과 파일에 적는다. 판정 파일 머리에 T20F_REQUIRED: yes 또는 no(치명·높음 FAIL이 있으면 yes)와 FAIL_CASES 두 줄. Studio 스크립트와 Studio 설정은 고치지 않는다(지연 케이스는 freeze+jump). 상세: 계획 부록 A-T20. [공통] 계획 8장.",
     "acceptance": [
       "10장 케이스 전부 판정·증거 기록, 결과 파일 작성",
       "치명·높음 케이스 PASS(또는 PM 승인 N/A) — 아니면 T20F 대상 목록, RT-48a·RT-85·RT-86 PASS",
@@ -910,7 +911,7 @@
     "title": "레드팀 결함 수정(조건부)",
     "dept": "개발",
     "wave": 8,
-    "runIf": "T20(또는 직전 T20R) 판정 파일에 'T20F 필요'(치명·높음 FAIL)가 있을 때만. 루프 최대 2바퀴: 두 바퀴째는 워크플로가 T20F·T20R을 한 번 더 실행",
+    "runIf": "T20(또는 직전 T20R) 판정 파일 머리에 T20F_REQUIRED: yes(치명·높음 FAIL)가 있을 때만. 루프 최대 2바퀴: 두 바퀴째는 워크플로가 T20F·T20R을 한 번 더 실행",
     "studioPaths": [
       "ServerScriptService.Server (FAIL 결함 수정만)",
       "ServerScriptService.QA",
@@ -945,7 +946,7 @@
     "dependsOn": [
       "T20F"
     ],
-    "brief": "T20F가 고친 FAIL 케이스와 회귀 묶음(공통 PASS, 오탐 시험 RT-39·40·89·90·91·66, 고친 모듈에 걸린 케이스)을 다시 돌린다. 판정 규칙은 T20과 같다. 다시 FAIL이면 'T20F 필요'를 적고 루프를 한 번 더(최대 2바퀴), PASS면 게이트 2 판정 파일을 '통과'로 갱신한다. Studio 스크립트는 고치지 않는다. 상세: 계획 부록 A-T20R. [공통] 계획 8장.",
+    "brief": "T20F가 고친 FAIL 케이스와 회귀 묶음(공통 PASS, 오탐 시험 RT-39·40·89·90·91·66, 고친 모듈에 걸린 케이스)을 다시 돌린다. 판정 규칙은 T20과 같다. 다시 FAIL이면 판정 파일 머리를 T20F_REQUIRED: yes로 갱신하고 루프를 한 번 더(최대 2바퀴), PASS면 게이트 2 판정 파일을 '통과'와 T20F_REQUIRED: no로 갱신한다. Studio 스크립트는 고치지 않는다. 상세: 계획 부록 A-T20R. [공통] 계획 8장.",
     "acceptance": [
       "고친 케이스 전부 PASS, 회귀 묶음 PASS",
       "게이트 2 판정 파일 갱신(통과 또는 다음 루프)",
@@ -966,7 +967,9 @@
     "repoPaths": [
       "docs/tests/YYYY-MM-DD-15min-gate.md",
       "docs/HANDOFF.md (결과 한 줄)",
-      "docs/GAME_DESIGN.md (결과 한 줄)"
+      "docs/GAME_DESIGN.md (결과 한 줄)",
+      "departments/dev/src/ServerScriptService/Server/Security/SecurityConfig.luau (MODE 한 줄 미러)",
+      "departments/dev/src/ServerScriptService/Server/Tables/Data.luau (ROUND 한 줄 미러)"
     ],
     "dependsOn": [
       "T20",
@@ -975,7 +978,7 @@
     "dependsOnIfRun": [
       "T20R"
     ],
-    "brief": "게이트 '15분 테스트'를 실행·판정한다(계획 9.4가 절차의 원본). 사전 점검표 13항목(게이트 2 통과, Q19 모드 반영(PM이 SecurityConfig.Enforce.MODE 한 값만 고치고 미러), ROUND·ENV·TESTLOG, G-28 게시·부팅 줄·PlaceVersion, 빌드 동결, RT-48·49·92(8일 차 테스트 게시본으로), CEO 실폰 2차, G-30 TestLog 왕복, 2인 항목 CEO 수동 점검, 테스터 5명(처음 하는 계정, 폰 4명 이상, 관찰·화면 공유와 플레이 기록 30일 보관 동의·보호자 동의), 같은 서버 입장 리허설, 관찰자 게임 밖 배치, 오류 보고서 확인 방법)을 끝낸 뒤 진행한다. 관찰자는 게임에 들어가지 않는다. 테스트 직후 PM이 `SMT_TestLog`의 `R<n>/<날짜>/` 키를 읽어(open_cloud_invoke, 안 되면 Studio DataStoreService) 테스터마다 비트 타임라인·실측 효율·모델 비교·보조 지표·D-3 판단 열(nodeStats)을 만들고, 이탈 판정표로 판정한다. 결과 문서는 가명(T-01~T-05)만, UserId 원문·매핑 금지, 30일 안에 회차 키 삭제. 실패면 원인 → 수정 → 새 회차(ROUND + 1, 새 테스터). 상세: 계획 부록 A-T21. [공통] 계획 8장.",
+    "brief": "게이트 '15분 테스트'를 실행·판정한다(계획 9.4가 절차의 원본). 사전 점검표 13항목(게이트 2 통과, Q19 모드 반영(PM이 SecurityConfig.Enforce.MODE 한 값만 고치고 미러), ROUND·ENV·TESTLOG, G-28 게시·부팅 줄·PlaceVersion, 빌드 동결(마지막 게시부터), RT-48·49·92(8일 차 테스트 게시본으로, 정보보안팀 판정 PASS. RT-48·49 FAIL이면 T20F 루프), CEO 실폰 2차, G-30 TestLog 왕복(실폰 2차·TestLog에서 정직한 되돌림·WOULD_ACT가 나오면 MODE를 log로 바꿔 다시 게시하고 새 PlaceVersion), 2인 항목 CEO 수동 점검, 테스터 5명(처음 하는 계정, 폰 4명 이상, 관찰·화면 공유와 플레이 기록 30일 보관 동의·보호자 동의), 같은 서버 입장 리허설, 관찰자 게임 밖 배치, 오류 보고서 확인 방법)을 끝낸 뒤 진행한다. 관찰자는 게임에 들어가지 않는다. 테스트 직후 PM이 `SMT_TestLog`의 `R<n>/<날짜>/` 키를 읽어(open_cloud_invoke, 안 되면 Studio DataStoreService) 테스터마다 비트 타임라인·실측 효율·모델 비교·보조 지표·D-3 판단 열(nodeStats)을 만들고, 이탈 판정표로 판정한다. 결과 문서는 가명(T-01~T-05)만, UserId 원문·매핑 금지, 30일 안에 회차 키 삭제. 실패면 원인 → 수정 → 새 회차(ROUND + 1, 새 테스터). 상세: 계획 부록 A-T21. [공통] 계획 8장.",
     "acceptance": [
       "사전 점검표 13항목 완료 기록(빠진 항목이 있으면 테스트를 하지 않는다)",
       "이탈 판정표로 유효 테스터 5명 판정, 게이트 통과·실패 결론",

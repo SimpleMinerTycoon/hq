@@ -1,0 +1,213 @@
+{
+ "workflow": "smt-wave1-preflight",
+ "runId": "wf_158dc1e9-cf4",
+ "completed": "2026-11-10",
+ "result": {
+  "checks": [
+   {
+    "check": "pm-check:diff-core",
+    "summary": "결론: 웨이브 1(T01~T07)을 막는 문제(blocker)는 찾지 못했다. major 2건(8장 (5) 임시 인스턴스·직계 자식 대조 규칙이 병렬 실행과 __Stage 조립과 맞지 않음, '핸들러 안 DataStore 호출' 정적 점검을 쓰인 대로 확인할 수 없음)과 minor 13건(그중 1건은 PM 실측 질문)이다.\n\n직접 확인해서 문제없던 것:\n- ProfileStore 8조각 표: 8행 모두 실제 파일과 길이·crc32가 맞다(64,654바이트, 줄바꿈 2,242개, 99ed40b8). `]]` 10곳, 탭 4,423개, 줄 끝 공백 87줄, 비ASCII 2바이트, 끝 줄바꿈 없음, SHA-256 ad4373…c95f도 맞다.\n- 8장 (3)의 Luau crc32 코드: 같은 계산을 파이썬으로 돌려 99ed40b8이 나왔다.\n- SetConstant 예외: 소스에 SetConstant('AUTO_SAVE_PERIOD')가 있고, 계획·JSON에 'SetConstant 금지' 문구가 남지 않았다.\n- 계획 안 표기가 서로 맞는 것:\n  - DEV_STORE_ALLOWED: 0장, 4.4, 4.6, A-T03, JSON, G-18\n  - Names.Package: 4.4, 4.6, A-T01, JSON, A-T07\n  - NetClient 버퍼: 4.4, A-T04, JSON, PlayData netBufferMax 64\n  - QA args.target: 4.9, A-T04, A-T10, G-02, JSON. 다만 옛 문구 2곳이 남았다.\n  - 'T10 이월': 3장 규칙 7, 7장, A-T10 ⑧, 8.1 D2\n  - 8장 (0): 7장 ④⑤, R18, Q29\n  - 8.1 일정: 1일 차 = 승인일, 시점별 질문 묶음, RT-48·49·92는 8일 차\n  - 작업 표와 JSON 의존: T10 ← T08·T09, Z5b ← T09\n- 공유 폴더 골격과 각 작업의 Studio 경로가 3장 트리와 맞고, 웨이브 1 작업끼리 Studio 경로가 겹치지 않는다.\n- script_grep은 설명 문장 2곳 말고는 남지 않았다.\n\nStudio(읽기 전용) 확인:\n- 이름에 placeId 95514498463321이 든 Studio가 Edit 모드로 열려 있다.\n- ReplicatedStorage, ServerScriptService, StarterGui는 비어 있고, ServerStorage에는 ArtReference만 있다. A-T01의 '스크립트 0개' 전제와 맞다.\n\nConfig.luau 확인:\n- A-T01의 참고 줄 범위가 맞다.\n- 최상위 표 44, Zones 8, Ores 24, Pickaxes 16, Bags 14가 맞다.\n- 8자리 이상 숫자와 금지 토큰은 0건이다.\n\n작업 환경 확인:\n- python 3.12가 있다.\n- 부서 레포 .gitattributes가 eol=lf다.\n- Write 도구로 쓴 파일은 LF이고 BOM이 없다.\n\n대기 중인 CEO 질문(PM 권고를 가정)을 다르게 고르면 바뀌는 작업:\n- Q1: Z5b(웨이브 3), Z1~Z9(웨이브 5), T19 의존, 일정이 바뀐다. 웨이브 1 영향은 없다(T05의 포탈 2 부품과 T07의 Package 구간은 그대로 써도 무해).\n- Q13: 바뀌는 작업은 다음과 같다.\n  - T05: 스트리밍 값을 '[CEO 요청]'으로 넘기는 경로\n  - T09: Technology\n  - T18: G-16 네트워크 모사, G-18 `_Dev` 왕복\n  - T19: G-25\n- Q14: 모든 웨이브의 저장 시점, T18M·T21 게시와 실폰 점검, T20 두 기기 시험, 일정이 바뀐다. 빌드 중 CEO가 Studio를 만지면 작업이 덮어써질 수 있다.\n- Q20~Q23: T21과 8.1 일정이 바뀐다(Q22는 게이트 정의 자체).\n- Q24: T12(자리 고정 스위치)와 6.4 노드 수가 바뀐다. 경우에 따라 T05 스폰 수도 다시 짓는다.\n- Q25: 2주 차만 바뀐다.\n- Q26: Z5a·Z5b 문구가 바뀐다.\n- Q27: T01(Server.Tables.Play.Bag.deathDropsBag), T04(충돌 그룹), T06(설정 7행·가방 카드), T11, T13, T16, T17이 바뀐다. 최종 검수 결정표는 T01·T11을 빠뜨렸다.\n- Q28: T16에 간판 번역 컨트롤러가 더해진다. T05의 한국어 간판과 StringKey는 그대로다.\n- Q29: '아니오'면 PM이 프롬프트에만 넣고, R18 위험(에이전트가 CLAUDE.md대로 커밋·Play)이 웨이브 1에 남는다.\n- L1~L4: 1주 차 작업 영향이 없다. L2만 나중에 Config 확률 한 칸이 바뀐다.",
+    "counts": {
+     "major": 2,
+     "minor": 13
+    }
+   },
+   {
+    "check": "pm-check:diff-rest",
+    "summary": "범위: 최종 검수(9e48d5a → 295ce64)가 바꾼 계획 6·9~14장, 부록 A의 T08~T21·T18M·T20F·T20R·Z 작업, 관련 FC 행, JSON 항목을 감사했습니다. 바뀐 줄은 단어 단위 diff로 모두 읽었습니다. JSON·부록 A·8장 표는 36개 작업 전부 스크립트로 대조했습니다(C:\\Users\\DKSWJ_~1\\AppData\\Local\\Temp\\claude\\6f80b02d5f768d0a\\cf993e27-f72d-4a60-9045-d8c348e96f9b\\scratchpad\\pmaud_late\\mcompare.py). 레포·노션·Studio는 고치지 않았고, Studio 확인도 필요하지 않았습니다.\n\n기계 대조 결과: 세 곳의 id 36개가 일치합니다. 아래 항목도 모두 같습니다.\n- 웨이브, 부서, 플레이테스트 여부\n- dependsOn, dependsOnIfApproved(T19), dependsOnIfRun(T21)\n- 승인 키: Z 작업 12개. 상태는 모두 pending이고 12장 표의 '대기'와 맞습니다.\n- Studio 경로, 레포 경로, 승인 기준 문장\n\n차이는 문구뿐입니다. 8장 표 제목에서 '(패키지 Zn…)'·'(조건부)'가 빠졌고, T02·T07·T13 제목 표현이 조금 다릅니다. A-T18M 제목이 '(코어 빌드)'이고, T05·T18M·T21은 경로 주석 위치만 다릅니다. JSON 필드 구성은 바뀌지 않았습니다(14.3 말과 같음). 뜻이 다른 곳은 T20F 조건 문구 하나입니다(minor 17).\n\n영역별 판정:\n- 6장, 13장: 깨끗합니다. Z 브리프는 '제안서에서 쓰지 않는 것'을 모두 지킵니다(칭호 id 제외, Config.Fx는 값 출처로만).\n- 9~12장, 14장, 부록 A: 새 모순 6건(major)과 일부 반영·문구 문제 11건(minor)이 있습니다.\n- 새로 생긴 문제의 출처: FC-23(T08·T09가 같은 문서를 고침), FC-27(G-16 대체 회차 정의, T21의 MODE 순서), FC-31(RT-48·49·92 판정 주체), FC-51(병렬 스크린샷, 예산 숫자), 8장 공통 (5)(직계 자식 비교).\n- 일부만 반영된 FC: FC-22, 26, 35, 38, 46.\n\n웨이브 1 영향: 제 범위에는 웨이브 1을 막는 문제(blocker)가 없습니다. 다만 두 가지는 웨이브 1 작업에도 걸리므로 웨이브 1 전에 고치기를 권합니다.\n- '지면 광선' 정의: T05가 구조 지점을 검증할 때 씁니다.\n- 8장 공통 (5)의 직계 자식 비교: 병렬로 도는 웨이브 1 작업 7개 모두에 걸립니다.\n\n대기 중 결정을 권고와 다르게 고를 때 바뀌는 작업:\n- Q1:\n  - 모든 Z 작업의 approval.status, Z5b(웨이브 3)와 Z1~Z5a(웨이브 5), T19 의존, 9.3 모델이 바뀝니다.\n  - Z1·Z3·Z5 중 하나를 빼면 G-23 모델이 실패해 T21 날짜가 밀립니다.\n  - Z6~Z9를 넣으면 Z6b·Z8b(웨이브 3)와 Z6a·Z7·Z8a·Z9(웨이브 5)가 돌고 1주를 넘깁니다.\n- Q13: T09(Technology), T18(G-16 모사·G-18 `_Dev`), T19(G-25), T20(RT-59m)이 BLOCKED가 됩니다.\n- Q14: T18M·T21을 할 수 없고, T20의 RT-48·49·92도 못 합니다.\n- Q20·Q23: T21(날짜, 판정표, 결과 문서)이 바뀝니다.\n- Q22: '아니오'면 T21 앞에 기구 단계 등 새 작업이 생겨 1주 이상 밀립니다.\n- Q21·Q25·L1~L4: 1주 차 작업에는 영향이 없습니다.\n- Q24: T12 리스폰 방식과 6.4 노드 수가 바뀌고, T05 재작업이 생길 수 있습니다(minor 15).\n- Q26: T17의 obj.side.cache 문구와 Z5a 문구가 바뀝니다.\n- Q27: T04·T06(웨이브 1)과 T11·T13·T16·T17이 바뀝니다.\n- Q28: '1주 차부터 영어'면 T16에 간판 번역 컨트롤러가 더해집니다. T05·T09는 StringKey가 있어 그대로입니다.\n- Q29: '아니오'여도 작업은 그대로입니다(PM이 프롬프트에 8장 (0)을 넣음).\n\n참고: Q2 승인은 GAME_DESIGN에 'Z3 승인 시'로 기록돼 있어 Q1과 부딪히지 않습니다.",
+    "counts": {
+     "major": 6,
+     "minor": 11
+    }
+   },
+   {
+    "check": "dev:wave1-dryrun",
+    "summary": "개발팀 T01~T04 사전 점검 결과: blocker 0건, major 8건, minor 13건. 문서를 글자 그대로 따라도 남의 경로를 덮어쓰거나 착수 자체가 막히는 곳은 없다. 다만 웨이브 1 시작 전에 고칠 것이 있다. (1) T01은 승인 기준 1(원본 줄 그대로)과 4(RT-57 0건)가 서로 부딪힌다. 원본 Config 355·356·360·414행이 패턴에 걸리고, T03도 ProfileStore 원본의 `Save(` 4건 때문에 0건을 낼 수 없다. (2) T01에는 약 160KB를 Studio에 넣는 방법·조각별 검증이 없고, T03의 조각 출력기는 한글에 쓸 수 없다. (3) 8장 (5)의 '직계 자식 이름이 시작 때와 같다'는 병렬 실행에서 성립하지 않는다. (4) 부팅 줄(`Log.boot`) 호출 주체가 T03과 T04에 둘로 적혀 있다. (5) 스텁을 넣을 이음매가 계약에 없어 T03·T04 승인 기준 일부를 웨이브 1에서 증명할 수 없다. (6) T01의 `git show` 명령은 글자 그대로 실패한다. (7) 쓰기 금지라 내가 못 한 실측 5가지를 PM이 1분 안에 확인해 달라.\n\n직접 대조해서 깨끗했던 곳: ProfileStore 조각 표 8행(누적 길이·crc32·줄바꿈 수)이 원본과 모두 일치하고, 64,654바이트·탭 4,423·`]]` 10·줄 끝 공백 87줄·비ASCII 2바이트·끝 줄바꿈 없음·SHA-256이 모두 사실이다. `SetConstant`와 상수 이름, 세션 인수 45초 계산(5+10×4)도 원본 소스(170~175, 1205~1222, 1573~1590행)와 같다. 8장 (3)의 crc32 한 줄을 파이썬으로 옮기면 zlib과 같은 값이 나온다. A-T01의 참고 줄 범위는 모두 정확하고(51~329, 336~1200, 1202~1231, 1233~1453, 1455~2465, 1626~1643, 2467~2505, 2507~2523), 표 개수 44·`#Zones` 8·`#Ores` 24·`#Pickaxes` 16·`#Bags` 14가 맞다. 원본 Config에는 §14.2 금지 토큰 16개와 8자리 숫자가 0건이고 `]==]`도 없다. 리모트 11·알림 종류 12·설정 7·QA 명령 8/6/7개, 9단계 보상 합 100, 체크 경로와 4.5 템플릿 대응, 새 Studio 상태(ReplicatedStorage·ServerScriptService 비어 있음, 일치하는 Studio 1개)도 맞다. Write 도구는 LF·BOM 없음으로 쓴다.\n\nCEO 미결 답이 바뀌면: Q27(몸 통과, 설정 7개 등)은 T04 충돌 그룹뿐 아니라 T01(`Names.Setting`·`Play.Settings`)과 T03(템플릿 `Settings`·Sanitizer)도 바꾼다. Q29는 모든 작업의 커밋·multi_edit·플레이테스트 규칙에 걸린다. Q14를 어기면(빌드 중 CEO가 Studio를 만지면) T01~T04의 Source가 덮이거나 Main이 Play로 돈다. Q13이 아니오면 T03 `_Dev` 왕복과 T04 TestLog 읽기 시험이 막히지만 웨이브 1 Edit 점검은 영향이 없다. Q20 동의가 없으면 `TESTLOG_ENABLED` 기본값만 바뀐다. Q1·Q21~Q26·Q28은 T01~T04 코드를 바꾸지 않는다. L1은 CoreData `homePlots` 한 칸과 `homePlotsDecided`, L2는 ShopData 전설 확률 한 칸만 바뀐다. 웨이브 1에서 'T10 이월'이 될 항목 예상: T01 ConfigCheck를 실제 T03 템플릿으로 돌리기, T03 시작 값 대조·Sanitizer 사례·finalize 실제 연결, T04 RemoteDefs=Names.Remote·BootCheck 행들·TestLog의 Tables.Data 키·QA Denied와 자기 제거·광선 격자, T02 PlayArea 실제 볼륨.",
+    "counts": {
+     "major": 8,
+     "minor": 13
+    }
+   },
+   {
+    "check": "design:wave1-dryrun",
+    "summary": "결론: blocker 0건, major 8건, minor 14건. T05와 T06은 계획 문서대로 웨이브 1을 시작할 수 있다. 다만 major 8건(구조 지점 덮개, 광선 격자 정의, ShowDevelopmentGui 순서, Loading 판 가림, Grep 검사, MockBadge 자리, Theme/IconKit 동결 범위, 웨이브 2의 T08/T09 문서 충돌)은 착수 전에 PM이 한 줄씩 정해 두면 헛수고를 막는다.\n\nStudio 현황(읽기 전용 도구만 사용, placeId 95514498463321 하나만 연결됨): Edit 모드, 스크립트 0개. Workspace에는 Terrain, Baseplate(Texture rbxassetid://6372755229), SpawnLocation(Decal rbxasset://textures/SpawnLocation.png, CanQuery true), Camera뿐이라 Zone1이 없다. ServerStorage는 ArtReference뿐(Assets, ZoneData 없음). ReplicatedStorage, StarterGui, ServerScriptService는 비어 있다. inspect_instance는 Workspace, StarterGui, StarterPlayer의 속성을 비워서 돌려주므로 스트리밍 값과 ScreenOrientation은 읽지 못했다(마지막 finding의 질문 참고).\n\nT05 스위치(확정 답 기준): RESERVE_E07_E10 = true(OreSpawn 192, OreSpawns.TempReserve에 E07·E10 패치 폴더 2개와 OS 파트 16개, 태그 없음), BUILD_CONSTRUCTION_FENCE = true(울타리, 표지, BarrierOnly 투명 벽 2), BUILD_SHOP_STALL = true(가판, 가판 NPC, 태그 ShopStall 1). Q17의 'kiosk 버튼'은 가판 앞 맥락 버튼을 뜻한다. 상인 키오스크는 스위치와 상관없이 항상 짓는다. 스트리밍(Q18): StreamingEnabled true, MinimumRadiusPause, 64, 1024.\n\n직접 계산해서 맞은 것: 도구 복사본을 scratchpad(C:\\Users\\DKSWJ_~1\\AppData\\Local\\Temp\\claude\\6f80b02d5f768d0a\\cf993e27-f72d-4a60-9045-d8c348e96f9b\\scratchpad\\mod_check.py)에서 E07·E10을 뺀 80/48/64로 돌렸더니 입구 평균 49.171, 가장 가까운 노드 28.19, 가장 먼 노드 72.71로 승인 기준 1과 계획 6.4 숫자가 같다. 패치는 24개(입구 10, 중층 6, 심층 8), 예비 16개다. Config 필드 이름(swingInterval, priceCoins, capacityKg), DepthBands id Mid, 설정 7행 = Names.Setting 7개, IconKit 11종 개수, ZoneData 구조(2장, 3장, 4.2, 4.7)는 서로 맞는다. T01~T04 및 T07과 겹치는 Studio 경로나 미러 경로는 없다(예외는 ServerStorage 직계 자식 비교 규칙과 Studio 화면, 아래 finding). T05는 Studio 스크립트를 만들지 않으므로 서명 대조표는 T06의 Theme, IconKit 2개에만 해당한다.\n\n대기 중인 질문(PM 권고를 가정)이 다르게 정해지면 바뀌는 작업:\n- Q1: T05, T06 빌드는 그대로다(포탈 2의 쇠사슬, 디오라마, 안개판 약 12부품, GuideMid, PlaceZone, SideLine은 항상 짓는다). Z3를 빼면 포탈 간판의 '총 Lv 10' 문구가 틀리고, Z2를 빼면 12부품이 안 쓰인다(무해). T06 문서에서는 14단계와 Z6~Z9 행을 '승인 시'로 쓰는 것뿐이다.\n- Q13이 아니오: 스트리밍 값 쓰기가 막히면 고칠 사람이 없어 G-20이 실패하고, T09의 Lighting.Technology도 마찬가지다.\n- Q14: CEO가 빌드 중 Studio를 만지면 병렬 execute_luau와 부딪힌다.\n- Q24가 아니오(자리 고정 등급): T05가 OreSpawn 192개에 Grade 속성을 결정적으로 달고 노드 수 계산과 도구 표를 다시 해야 한다(T12 고정 스위치와 한 쌍).\n- Q26: T06 문서의 '상자' 표현만 바뀐다.\n- Q27: T06의 설정 행(Music 숨김, '준비 중' 줄 없음)과 상점 가방 카드 평면 아이콘이 바뀐다. 3D 가방이면 새 디자인 작업이다. T04, T13, T16, T17도 한두 줄.\n- Q28: T05, T09 간판 글자(영어 병기면 문구와 폭 다시). StringKey 속성은 이미 단다.\n- L1: T05 문서의 '집 부지 8칸' 문구를 '미정'으로 쓰는 것뿐이다.\n- Q20~Q23, Q25, Q29, L2~L4: T05, T06 영향 없음.",
+    "counts": {
+     "major": 8,
+     "minor": 14
+    }
+   },
+   {
+    "check": "security:wave1-dryrun",
+    "summary": "T07 모의 실행과 T02·T03·T04 브리프의 보안 검토를 마쳤다. 파일, git, 노션은 건드리지 않았고(스크래치 파일만 사용) Studio는 placeId 95514498463321 하나에서 읽기 도구만 썼다. 웨이브 1을 막는 문제(blocker)는 없다. 다만 지금 글자대로 T02를 만들면 이미 승인된 Q19의 `log` 모드가 되돌림을 끄지 못하고, 감사(audit)가 엔진이 만든 리모트를 거르지 않는다. 이 두 가지는 T02 브리프에 문단을 먼저 더하길 권한다. T07은 체크리스트에 없는 어긋남이 많다(major 12): RT-03의 TempPhase1 금지, RT-85 PASS 기준과 끼임 규칙 충돌, 레드팀의 지연 설정 대 규칙 9, script_grep 잔존, GetAttribute 0건 규칙, QA 흔적 0건 규칙, 허용 목록 형식, SHA-256 담당, RT-103~108 분류, 'T20F 필요' 표시. 깨끗한 곳: ProfileStore 레포 파일의 SHA-256, 크기 64,654, 줄바꿈 2,242, crc32 99ed40b8, A-T03 조각 표 8행을 직접 다시 계산해 모두 계획과 같았고, 세션 인수 45초 계산, ASSUME_DEAD 630, Cancel이 START_SESSION_TIMEOUT을 끄는 것, OnLastSave 발사 순서, Studio 접근 확인 쓰기 `____PS`도 소스와 같다. 리모트 11개 이름과 속도 제한, Move 상수는 계획, 기준서, Names가 일치한다. 공개 Config v0.3은 금지 토큰 0, 8자리 숫자 0이다. 작업 JSON의 T02~T04는 부록 A와 같다. 이번 Studio 조사 결과: 스크립트 0개, ReplicatedStorage, ServerScriptService, StarterGui, StarterPlayer*, ReplicatedFirst는 비어 있고, RobloxReplicatedStorage에 엔진 RemoteEvent 4개가 있으며, inspect_instance는 서비스 속성을 비워서 준다. 미결 CEO 결정이 바꾸는 것: Q1(패키지)은 허용 목록 Package 구간과 RT-103~108의 대상, Q13(Studio 설정)은 지연 모사, `_Dev`(API 접근 켜짐 필요), RT-59m, Q14는 RT-48·49·92 같은 날 시험 일정, Q29(CLAUDE.md 단락)는 8장 공통 (0)에 보안 문장을 넣는 방법을 바꾼다. Q19는 이미 승인됐지만 그 수단이 아직 없다. Q20~Q28과 L1~L4는 T02~T04·T07에 영향이 없다.",
+    "counts": {
+     "major": 14,
+     "minor": 10
+    }
+   }
+  ],
+  "missing": [],
+  "synth": {
+   "readyForWave1": true,
+   "summary": "웨이브 1 사전 점검 결과를 정리했다. 다섯 점검의 지적 약 97건을 파일과 Studio에서 하나씩 확인했다(Studio는 placeId 95514498463321에서 읽기 도구만 썼다). 겹치는 지적을 묶어 52건을 반영했다(PF-01~PF-52). major 27건, minor 24건, 실측 질문 1건(PF-51)이고 blocker는 없었다. 고친 파일은 docs/plans/phase1-plan.md와 docs/plans/phase1-tasks.json 두 개뿐이다. 계획 14장 끝에 '14.4 웨이브 1 사전 점검 (2026-11-10)' 표를 넣었고 기각 사유도 한 줄로 적었다. JSON은 python -I json.load로 확인했고 작업은 36개다. 부록 A와 JSON의 승인 기준·경로·의존을 스크립트로 대조했다. 남은 차이는 원래 있던 제목 표기와 경로 주석 위치뿐이다. 작업·웨이브 수, 승인 상태, CEO 기본값은 그대로다. Q24는 답 시점만 '빌드 시작 전'으로 옮겼다. 새로 CEO 결정이 필요한 것은 PF-52(구조 지점 덮개) 하나다.\n\n착수 조건은 둘이다. 첫째, PM이 7장 ⑥ 실측을 먼저 돌린다. Source 대입·이어 붙이기가 안 되면 T01~T04가 멈춘다. 둘째, PM 골격(Workspace.Zone1 포함)을 만든다.\n\n대기 중인 CEO 질문을 권고와 다르게 고르면 바뀌는 작업:\n- Q1: Z 작업 실행 여부, T19 의존, T07 허용 목록의 Package 구간, RT-103~108 전제 열. Z3를 빼면 T05 포탈 간판의 '총 Lv 10' 문구도 바뀐다.\n- Q13: T05·T09 '[CEO 요청]' 경로, T18 G-16 모사와 G-18 `_Dev`, T19 G-25, T20 RT-59m. `_Dev` 케이스는 BLOCKED가 된다.\n- Q14: 모든 웨이브의 저장 시점, T18M·T21, RT-48·49·92.\n- Q20~Q23: T21과 8.1 일정.\n- Q24: T05 노드 배치(Grade 고정)와 도구 수급표, T12 리스폰 방식.\n- Q25: 2주 차만.\n- Q26: T06 문구, T17·Z5a의 obj.side.cache 화면 이름.\n- Q27: T01, T03, T04, T06, T07, T11, T13, T16, T17.\n- Q28: T16에 간판 번역이 더해진다. T05·T09의 StringKey는 그대로다.\n- Q29: '아니오'면 CLAUDE.md는 그대로 두고, 8장 (0) 전문은 계속 프롬프트에 넣는다(R18 위험이 남는다).\n- L1~L4: 1주 차 작업에는 영향이 없다.\n- PF-52를 권고대로 승인하면 T05 구조 지점 데이터·덮개 기준과 4.7·G-12·Q9 문구 '길 위'가 바뀐다.",
+   "fixed": [
+    "PF-01 8장 (5) 임시 인스턴스 규칙을 고쳤다. 임시 인스턴스는 __SelfCheck_<ID>·__Stage_<ID>·Workspace._Preview_<ID> 세 곳에만 만든다. 남의 임시 인스턴스는 비교에서 빼고 지우지 않는다. 스크린샷은 한 번에 한 작업만 찍고, 고친 모듈은 Clone()한 사본으로 다시 require한다. 3장 규칙 7에서 PM 골격에 Workspace.Zone1을 더하고 옮긴 뒤 __Stage 폴더를 지우게 했다. 7장 ②, A-T03 ①, A-T05, A-T09도 고쳤다.",
+    "PF-02 RT-57 정적 규칙을 실제로 지킬 수 있게 다시 썼다(4.10, 8장 (7)). DataStore 호출은 DataService·Core.TestLog·QA 밖 0건으로 판정한다. Vendor/ProfileStore는 모든 패턴의 예외다. 주석을 떼고 찾고, .homePlots는 읽기 패턴만 찾는다. QA/의 HttpService(우편함 JSON)는 예외다. .WalkSpeed =는 MovementGuard에만 허용하고, 이스케이프 예를 적었다. A-T01, A-T02(promptProbe는 Position으로 놓기), A-T03 승인 기준 4, A-T07 ⑤, JSON T03도 맞췄다.",
+    "PF-03 4.4와 A-T03의 task.spawn(profile:Save) 문법 오류를 task.spawn(profile.Save, profile)로 고쳤다.",
+    "PF-04 T01 비교 기준을 git -C departments/dev show HEAD:src/ReplicatedStorage/Shared/Config.luau로 고쳤다(4.6, R7, A-T01, A-T03, JSON T01·T03). '파싱 대조'는 '줄 단위 증명'으로 바꿨고, 옛 Config.luau는 T01 맨 끝에 지운다.",
+    "PF-05 A-T01에 '넣는 방법'을 더했다(JSON T01도 같이). __Stage_T01에서 조립하고, 줄 경계 12KB 조각을 [==[ ]==] 긴 문자열로 넣는다. 누적 길이·crc32 표로 확인하고, 도구 이름은 config_chunk.py다.",
+    "PF-06 A-T01 분할 세부를 채웠다. ById는 별칭 줄로 원본 줄을 그대로 쓰고, ConfigCheck는 쓰는 helper를 복사한다. 원본 데이터 표 44개와 새 키는 따로 센다. 원본 줄 문법 오류는 고치지 않고 보고하며, 머리말 사용법 줄은 래퍼로 센다. 승인 기준 1의 '공개 API'는 4.6 목록 기준이다. JSON T01도 맞췄다.",
+    "PF-07 A-T01에 적었다. kick.generic·goal.skip의 ko/en과 loading.slow의 en은 T01이 UI 스펙 문체로 짓고 보고 표로 PM이 확인한다. 존 1 영어 이름은 Meadow Quarry다.",
+    "PF-08 계약에 빠진 이름과 API를 더했다. 4.4 ServerNames에 Place·Key와 Qa 상수, 4.4 머리에 Signal 정의, 4.6에 C2S 5개 상수, 4.8에 Strings.has·duplicates.",
+    "PF-09 3장 규칙 7에서 시험용 이음매를 허용했다(선택 인자, _deps·_clock 필드, IsStudio 순수 함수). A-T02·A-T03 자체 점검을 고치고, A-T04 승인 기준 2와 JSON에 '(Denied·자기 제거는 T10 확인: G-02)'를 붙였다.",
+    "PF-10 부팅 줄은 Main만 서버당 한 번 내고 7개 필드도 Main이 채운다(4.4 Log.boot). A-T03의 DataService는 Log.boot를 부르지 않는다. A-T04 Main과 자체 점검도 고쳤다.",
+    "PF-11 BootCheck 문구 SKIP 조건을 '활성 목표 표의 문구 모듈만'으로 바꿨다(Base9 → Strings.Objective, Ladder14 → Strings.Pkg_ObjectiveLadder). 4.4, A-T04, JSON T04를 고쳤다.",
+    "PF-12 A-T04 QAOwners 문구를 고쳤다. 못 채우면 T10 이월이고 Stop 뒤 Edit에서 채운다. 서명 대조표에는 일치 여부만 적는다. 8장 (3)과 JSON T04도 고쳤다.",
+    "PF-13 '(T19 확인)'을 만들었다(8장 (0)·(5)). A-T03 승인 기준 4는 G-29를 T19로 옮겼다. A-Z2·Z3·Z5a·Z8a의 Play 항목, A-T19, JSON 5곳도 맞췄다.",
+    "PF-14 정적 점검을 실제 코드 글자에 맞췄다. 'ProfileStore.Mock'은 스토어의 .Mock 접근(패턴 %.Mock%f[^%w_])으로 바꿨다. SHA-256은 '레포 vendor 파일'이라고 밝혔다. 4.4, A-T03, A-T07 ②, JSON T03을 고쳤다.",
+    "PF-15 3장 규칙 5를 고쳤다. 길·흙 원판은 충돌·질의 없는 장식이고, 지면 광선은 처음 맞은 파트가 Ground 태그면 통과다. 예외는 태그 요구만 면제한다. 4.4 BootCheck에 광선 격자를 정의하고, MovementService·4.10·A-T04·A-T05(assertContract·rayGrid)·A-T11을 맞췄다.",
+    "PF-16 A-T06 첫 단계에서 ShowDevelopmentGui = false를 쓰게 했다(실패하면 [CEO 요청]). Studio 경로와 승인 기준 2도 고쳤다. A-T05 스크린샷은 그 뒤에 찍는다. JSON T06도 맞췄다.",
+    "PF-17 A-T10 ⑨: Play 뒤 Client에서 PlayerGui.Loading.Enabled = false로 로딩 화면을 끄고 곡괭이 스크린샷을 찍는다(JSON T10).",
+    "PF-18 A-T05·A-T06 점검표에 빠진 옛 계약을 더했다(레벨 ⑩~⑭, UI 6항목, HudFx 소유). Grep 목록을 늘리고 '패턴별 처음·마지막 건수·남긴 줄 사유' 표를 요구한다. A-T15·A-T16의 ScreenFlash·FlyLayer 소유도 적었다.",
+    "PF-19 A-T06 MockBadge 자리를 고정했다(AnchorPoint (0,0), Position (0.5,124, 0,8), 96×20, Active false).",
+    "PF-20 A-T06 동결 계약을 넓혔다. Theme에 Shape·Motion·BagTierColor, IconKit은 Alert·Chevron을 더해 13종, color는 몸통만 바꾼다. 동결 뒤 추가는 PM 승인으로만 한다. JSON T06도 맞췄다.",
+    "PF-21 A-T06 트리 세부를 정했다. 분할 칸 수는 설정 값 개수(ButtonScale 2칸), 행 순서는 스펙 §6.2, Visible 초기값, 워드마크 글자, StringKey, 덤프 형식, Canvas s = 1을 적었다. 승인 기준 2는 '히트 128dp(HitArea)'로 고쳤다(JSON 포함).",
+    "PF-22 A-T05 세부를 정했다. 05_zonedata 키트(JSON 레포 경로 포함), Booth·Stall·Keeper·Fence 이름, Frame은 Model이다. Socket 값은 레벨 디자인 §2.7·§2.8에서 옮기고 구조 지점 구간 이름을 정했다. 포탈 간판 문구는 레벨 디자인 그대로이고 StringKey 형식을 정했다. SpawnLocation Decal과 Baseplate Texture는 지운다. assertNoExternalAssets(root, opts)의 허용 목록을 적었다.",
+    "PF-23 A-T05 도구와 검증을 정했다. 도구의 Middle은 Mid로 바꾸고, 스위치는 lib/00_common에 둔다. 99_validate 기대 개수는 스위치에서 계산하고, --csv는 활성 192개만 낸다. 좌표는 Studio에서 출력해 파이썬으로 대조한다. 6.4 복원 손잡이는 스위치를 false로 바꿔 10_ground와 60_ore_spawns를 다시 실행하는 방식으로 바꿨다.",
+    "PF-24 'a ≥ 40%'를 제안서 §5 표로 바꿨다(입구 45%·중층 석탄 단계 42%·심층 57%, 중층 후반 33%는 알려진 최악). 0장 결정 12, R9, A-T05를 고쳤다.",
+    "PF-25 Q19 log 모드를 구현할 근거를 넣었다. log면 위치 되돌림 없이 신호·WOULD_ACT·TestLog reverts.applied = 0만 남긴다(4.4 MovementGuard·TestLog). 9.4, A-T02 브리프·자체 점검·승인 기준 4, A-T07 ④(SB-EF-02·03, RT-56), JSON T02도 고쳤다.",
+    "PF-26 리모트 감사 범위를 게임 소유 컨테이너로 좁혔다(4.1). 대상은 BaseRemoteEvent·RemoteFunction이고 엔진 소유 RobloxReplicatedStorage는 뺀다. A-T02, A-T07 ③④도 고쳤다.",
+    "PF-27 PromptGuard 세부를 정했다. 홀드 기록은 Triggered·HoldEnded·퇴장 때 지우고, 거절 코드는 Rate·Range·Reach·Hold다. validate()에 Prompt 상한을 넣었다. MOVE_REVERT_IGNORED는 soft로 시작한다. 4.4, 4.6, A-T02, G-16을 고쳤다.",
+    "PF-28 5장에 기록된 예외 ⑤를 더했다(DebugBridge·QA 이름은 ServerNames.Qa 한 곳, QA 폴더는 파일에 있고 증거는 qa=absent). ④의 GetAttribute는 '두 곳'으로 고쳤다. 4.10, A-T04 Main, A-T07 ④도 맞췄다.",
+    "PF-29 G-16 대체 회차를 정했다. freeze+jump S ∈ {0.5,1,2,3}초를 약 1분에 1회 넣고, 3.5초 이상은 쓰지 않는다. 지연 방향은 Server·Client HRP 표본으로 확인하고 에이전트는 설정을 바꾸지 않는다. A-T18, R4, A-T07 ③, A-T20, JSON T18도 고쳤다.",
+    "PF-30 10장에서 RT-85 PASS 기준을 (a)~(d)로 나눴다. RT-03 금지 목록은 T05 검사와 같게 하고 TempPhase1을 뺀다. A-T07 ③, A-T20, JSON T07·T20도 맞췄다.",
+    "PF-31 A-T07 ④⑤를 고쳤다. script_grep 절차는 스캐너로 바꾼다. GetAttribute는 받는 쪽 기준으로 판정한다. 패턴 파일은 8장 (7) + 기준서 §14.2 + A-T03 정적 규칙의 합집합이고 열 구성을 정했다. 자체 점검에 옛 이름 잔존 0을 더했다.",
+    "PF-32 A-T07 ①에 허용 목록 파일 형식을 정했다(줄 문법, * 와 **, [Common]·[Package:<Id>]·[Engine]·[Forbidden]). 꺼진 패키지 항목이 있으면 FAIL이다. 승인 기준 1과 JSON도 고쳤다. A-T10 ⑧에 Client 덤프 한 번을 더했다.",
+    "PF-33 RT-103~108 행마다 위협 ID·필수 여부·전제 패키지를 둔다. N/A 규칙을 정하고 RT-103은 A·B로 나눈다. `_Dev` 케이스는 BLOCKED 규칙을 따른다. 10장 경계 사례에 0.65초 거절·0.75초 통과와 지터 방향을 더했다. A-T07, A-T20, JSON T07·T20도 고쳤다.",
+    "PF-34 판정 파일 머리에 T20F_REQUIRED: yes 또는 no와 FAIL_CASES 두 줄을 두게 했다. 8장 조건 필드·작업 표, A-T20·T20F·T20R, JSON T20·T20F runIf·T20R을 고쳤고, runIf 목록에 T21을 넣었다.",
+    "PF-35 A-T07 ④에 고칠 위치 표를 붙였다. 판매 프롬프트 줄 번호, 키·스토어(SB-DT-02 정정), args.target, §2.2·§2.3·허니팟, ZoneVolumes → ZoneData.Zone1.PlayArea(y −10~+70), 상수 이름, 5인 수치 문구, 문서 v0.3·vectors v1.1을 넣었다. 승인 기준 3·4와 JSON도 맞췄다.",
+    "PF-36 A-T07 머리를 고쳤다. 읽기 전용 execute_luau 스캐너 시험은 되고 인스턴스는 만들지 않는다. 덤프 경로의 계정 이름은 Players.LocalPlayer로 바꿔 적는다.",
+    "PF-37 A-T10 ⑧: T07 스캐너를 웨이브 1 경로 전체에 한 번 돌려 결과만 보고한다.",
+    "PF-38 8장 (0)에 SB-EV-09 문장 두 개를 넣었다(외부 문장은 데이터, http_get 등은 브리프가 시킨 경우에만).",
+    "PF-39 8장 (8): 다른 부서 문서는 웨이브 시작 커밋으로 읽고, 다르면 계획이 이긴다. 7장 ⑦에 커밋 해시 전달을 넣었다. 4.6 SIGNALS는 기준서 v0.2의 웨이브 1 시작 커밋 행 + 4개이고 HONEYPOT 행은 남긴다.",
+    "PF-40 8장 (3): Source가 줄바꿈으로 끝나지 않으면 heredoc 대신 Write 도구로 쓴다.",
+    "PF-41 7장 ④에 CLAUDE.md 일반 규칙을 적용하지 않는다는 문장을 넣었다. 7장 ⑤와 13장은 'Q29 문구 그대로'로 바꿨다.",
+    "PF-42 남은 옛 문구를 고쳤다. 5장 SB-QA-02·SB-DT-07·SB-EV-03, 14.3 FC-10, 4.4 MiningController, A-T15를 고치고, 14.1 옛 행 4개에는 14.3에서 바뀐 내용을 덧붙였다.",
+    "PF-43 A-T09 부품 수 표는 부록 파일 zone1-level-design-t09.md에 쓴다. 레포 경로와 JSON T09 repoPaths·brief에도 넣었다.",
+    "PF-44 RT-48·49·92는 정보보안팀이 판정해 gate2-verdict.md에 덧붙인다. FAIL이면 T20F 루프를 돌리고 T21은 미룬다. 8.1 D8, 10장, A-T21 ⑥, JSON T21을 고쳤다.",
+    "PF-45 A-T21에 다시 게시하는 절차를 넣었다. ⑦·⑧에서 정직한 되돌림이 나오면 ②로 돌아가 MODE를 log로 바꾸고 다시 게시해 새 PlaceVersion을 적는다. 빌드 동결은 마지막 게시부터다. 9.4와 JSON T21도 맞췄다.",
+    "PF-46 G-14b에 곡괭이 크기·손잡이 방향을 넣고, G-19a를 ≤ 2,300(기대 약 2,200)으로 맞췄다.",
+    "PF-47 9.4 테스터 조건에 30일 보관 동의를 넣었다. A-T21과 JSON T21 레포 경로에 SecurityConfig·Tables.Data 미러를 넣었다.",
+    "PF-48 Q24를 '빌드 시작 전'으로 옮기고 다르게 고를 때 바뀌는 작업을 적었다. Q27에도 바뀌는 작업 목록을 적었다. 시점별 묶음과 R2 시점도 맞췄다.",
+    "PF-49 A-T17에 obj.side.cache({ n, hint })와 obj.side.cache.done({ n })을 두고, 화면 이름은 Q26 답을 따른다. A-Z5a 예시 문구도 맞췄다.",
+    "PF-50 A-T11 자체 점검에 BagValue = BagService.valueOf(돌 10개 = 10코인)를 넣었다.",
+    "PF-51 7장 ⑥에 PM 실측 단계를 넣었다(__Probe_PM). 8장 (5)에 Clone() 규칙을 넣었다.",
+    "PF-52 A-T05 99_validate가 구조 지점 덮개 표를 출력하게 했다(배치를 넓힐지는 CEO 결정 대기, needsCeo)."
+   ],
+   "rejected": [
+    "개발 지적의 대안 '(나) dev 레포 Config.luau 주석 단어 바꾸기'는 하지 않았다. 부서 레포를 고쳐야 하고, 주석을 떼고 찾는 규칙과 .homePlots 읽기 패턴만으로 원본 줄 그대로 0건이 된다.",
+    "'Studio 사본 SHA-256을 T10이 EncodingService로 직접 대조'는 하지 않았다. 조각별 누적 길이·crc32와 전체 길이·줄바꿈 수로 우발적 손상을 잡는다. 원본 무결성은 레포 파일 SHA-256(T07)으로 본다. 문구만 고쳤다(PF-14).",
+    "보안 지적의 '3장 규칙 9 예외(에이전트가 Play 안에서 IncomingReplicationLag 설정)'와 그에 딸린 CEO 질문은 만들지 않았다. freeze+jump로 같은 시험을 할 수 있다(PF-29).",
+    "디자인 지적의 '포탈 간판 Progress를 곧 열려요로, 총 Lv 10 삭제'는 하지 않았다. 새 화면 문구 결정이기 때문이다. 레벨 디자인 문구를 그대로 쓰고(Q1 권고대로면 Z3가 있어 맞는 문구다), Q1에서 Z3를 빼면 T05가 간판을 고친다.",
+    "디자인 지적의 'ZoneData 모든 파트에 Zone = 1'은 하지 않았다. 서버는 폴더 Zone1로 존을 알고, 4.2 계약에도 없다.",
+    "뒷부분 감사의 'T09를 14.3 머리말 문서 담당 목록에 추가'는 하지 않았다. 부록 파일 방식으로 충분하고, 14.3은 기록이라 고치지 않는다.",
+    "보안 지적의 'RT-103~108 전제 열을 CEO 질문으로'는 하지 않았다. Q1(대기) 답 뒤 PM과 정보보안팀이 정하면 되는 일이다.",
+    "개발 지적의 '패턴 단어를 주석에 쓰지 않는다' 규칙과 'Strings 문구를 계획에 직접 적기', 디자인 지적의 'MockBadge 좌표를 2장에도'는 그대로 하지 않고 다른 방법으로 반영했다. 주석은 떼고 찾게 했고(PF-02), 문구는 T01이 짓고 PM이 확인하며(PF-07), 배지는 A-T06에만 적었다(PF-19)."
+   ],
+   "deferred": [
+    {
+     "fix": "docs/plans/phase1-final-check.md 6절 Q27의 '다르게 고르면'에 T01·T03(설정 키·템플릿)·T07(SB-SV-07)을 더한다. 이번 점검은 계획과 JSON만 고칠 수 있었다.",
+     "owner": "PM",
+     "when": "웨이브 1 전, CEO 질문을 다시 올릴 때"
+    },
+    {
+     "fix": "노션 CEO 승인 페이지에 새 질문(PF-52 구조 지점 덮개, 권고 기본값 포함)과 Q24 시점 변경('빌드 시작 전')을 반영한다.",
+     "owner": "PM",
+     "when": "웨이브 1 전"
+    },
+    {
+     "fix": "T01이 지은 kick.generic·goal.skip(ko/en)·loading.slow(en) 문구를 확인하고 UI 스펙 §8.7에 옮긴다.",
+     "owner": "PM(디자인 확인)",
+     "when": "웨이브 1 끝"
+    },
+    {
+     "fix": "T09 부록 파일 zone1-level-design-t09.md의 부품 수 표를 레벨 디자인 §6.3에 합친다.",
+     "owner": "PM",
+     "when": "웨이브 2 끝"
+    },
+    {
+     "fix": "RT-103~108의 전제 패키지 열과 N/A를 확정한다.",
+     "owner": "정보보안팀 + PM",
+     "when": "Q1 답 뒤, 웨이브 3 전"
+    },
+    {
+     "fix": "허용 목록 [Engine] 구간을 T10의 Client 복제 목록 덤프로 확정한다.",
+     "owner": "정보보안팀",
+     "when": "T10 뒤"
+    },
+    {
+     "fix": "MOVE_REVERT_IGNORED를 hard로 바꿀지 정한다.",
+     "owner": "PM + 정보보안팀",
+     "when": "T20 RT-35 결과 뒤"
+    },
+    {
+     "fix": "Tables.Data.DEV_STORE_ALLOWED를 true로 바꾼다(미러 포함).",
+     "owner": "PM",
+     "when": "T07 ProfileStore 판정 '사용 가능' 뒤"
+    },
+    {
+     "fix": "CLAUDE.md '작업 방식'에 Q29 문구 단락을 넣는다. GAME_DESIGN 변경 기록과 HANDOFF '지금 상태'에 14.4 반영과 PF-52 결정을 적는다.",
+     "owner": "PM",
+     "when": "Q29·PF-52 답을 받은 뒤, 웨이브 1 커밋 때"
+    }
+   ],
+   "needsCeo": [
+    "PF-52 구조 지점 덮개(새 결정). 지금 승인된 Q9 문구대로 구조 지점을 길 위에만(약 21개, 12스터드 간격, 상인 20스터드 밖) 두면 활성 노드 192개 중 77개만 반경 30 안에 구조 지점이 있다(디자인팀 계산, 반경 60이어도 182개). 나머지 채굴 자리에서는 같은 자리 두 번째 사망이 SpawnLocation(상인에서 38스터드)으로 간다. 그래서 리셋 두 번이 무료 귀환이 되고, D-2의 '무료 귀환을 막는다'와 레드팀 RT-85 (b)가 흔들린다. 권고 기본값: 패치마다 길 쪽 가장자리 지면에 구조 지점 1개씩(24개)을 더해, 모든 채굴 자리에서 30스터드 안에 구조 지점이 있게 한다(상인 20스터드 밖, 노드·절벽에서 3스터드 이상). 승인하면 T05 데이터와 A-T05 승인 기준 2(덮개 기준), 4.7·G-12·Q9의 '길 위' 문구가 '길 위 또는 채굴 자리 옆'으로 바뀐다. T11 코드는 그대로다. 답이 오기 전에는 T05가 길 위만 짓고 덮개 표를 보고한다.",
+    "빌드 시작 전 대기 질문의 답(또는 '권고대로')을 웨이브 1 전에 받아야 한다. Q13(Studio 설정·API 접근 확인), Q14(빌드 중 Studio 손대지 않기·저장 시점), Q24(이번에 '빌드 시작 전'으로 옮김, 기본: 리스폰 때 종류를 다시 정함), Q27(기본: 몸 통과·설정 7개 등), Q29(기본: CLAUDE.md에 Q29 문구 단락) 다섯 개다. 다르게 고르면 Q24는 T05·T12, Q27은 T01·T03·T04·T06·T07·T11·T13·T16·T17이 바뀐다. Q14를 지키지 않으면 병렬 execute_luau 작업이 덮어써질 수 있다."
+   ],
+   "probes": [
+    "① 소스 대입 확인(T01·T03): ServerStorage.__Probe_PM에 임시 ModuleScript를 만든다. ProfileStore 첫 조각(1~174줄, 8,200바이트)을 두 번에 나눠 Source에 넣고 ..=로 잇는다. 다시 읽은 #Source와 8장 (3) crc32가 8200 / 536e3263인지 본다. 안 되면 T01~T04를 시작하지 않는다.",
+    "② 모듈 캐시(T01·T03): 같은 ModuleScript를 require한 뒤 Source를 고치고 다시 require한다. 새 값이 나오는지 보고, 나오지 않으면 8장 (5)의 Clone() 규칙을 필수로 프롬프트에 적는다.",
+    "③ execute_luau 크기 한도(T01·T05·T06): 한 번에 보낼 수 있는 코드 크기(예: 16KB·32KB 긴 문자열)와 돌려받는 문자열 크기(예: 30KB)를 잰다. T01 조각 크기와 T06 트리 덤프 방식을 정하는 데 쓴다.",
+    "④ StudioService:GetUserId()가 Edit의 execute_luau에서 되는지 본다(값은 출력하지 않고 type과 > 0만). Edit의 Players에 Player 인스턴스가 하나 보이므로 Players.LocalPlayer가 있는지도 nil 여부만 본다. T04 QAOwners 경로다.",
+    "⑤ Workspace의 StreamingEnabled·StreamingIntegrityMode·StreamingMinRadius·StreamingTargetRadius를 읽고, 같은 값을 pcall로 다시 쓸 수 있는지 본다. inspect_instance는 서비스 속성을 비워서 준다. T05의 [CEO 요청] 경로가 필요한지 정한다.",
+    "⑥ StarterGui.ShowDevelopmentGui와 ScreenOrientation을 같은 값으로 다시 쓰는 pcall이 되는지 본다(T06 첫 단계).",
+    "⑦ 끝나면 __Probe_PM을 지운다. ServerStorage 직계 자식이 ArtReference뿐인지, Workspace는 Terrain·Baseplate·SpawnLocation·Camera(+골격의 Zone1)인지 읽기로 확인한다."
+   ],
+   "wave1PromptNotes": [
+    {
+     "task": "공통(T01~T07)",
+     "note": "프롬프트 첫머리에 넣을 것:\n- 8장 공통 (0) 전문(SB-EV-09 두 문장 포함)\n- 'CLAUDE.md 작업 방식 49·57·60·62행은 이 작업에 적용하지 않는다': 새 스크립트를 multi_edit로 만들지 않는다, 고칠 때마다 커밋하지 않는다, Play 테스트를 하지 않는다, 커밋·푸시·HANDOFF 갱신을 하지 않는다\n- Studio는 이름에 placeId 95514498463321이 든 것만 쓴다\n- PM 골격이 이미 있다(Workspace.Zone1 포함)\n- 7장 ⑥ 실측 결과(Source 대입, 모듈 캐시, 크기 한도, GetUserId, 스트리밍·StarterGui 쓰기 가능 여부)\n- 웨이브 1 시작 때 design·security 레포 커밋 해시(문서는 그 커밋 본으로 읽고, 계획과 다르면 계획이 이긴다)\n- 임시 인스턴스는 __SelfCheck_<ID>·__Stage_<ID>·Workspace._Preview_<ID>에만 만든다. 남의 임시 인스턴스는 지우지 않는다\n- 스크린샷은 PM이 정한 순서로만 찍는다(웨이브 1에서는 T06 첫 단계 뒤 T05)\n- RT-57 스캐너는 4.10 규칙(주석 제외, 허용 모듈, Vendor 예외)대로 돌린다\n- 승인 상태: Q2~Q12·Q15~Q19 승인, 나머지는 PM 권고 기본값"
+    },
+    {
+     "task": "T01",
+     "note": "- 비교 기준: hq 루트에서 git -C departments/dev show HEAD:src/ReplicatedStorage/Shared/Config.luau(136,433바이트)를 스크래치에 UTF-8·LF로 저장해 쓴다\n- 첫 빌드는 __Stage_T01에서 조립한다. config_chunk.py로 줄 경계 약 12KB 조각을 [==[ ]==] 긴 문자열로 넣고(조각 앞 줄바꿈 하나), 누적 길이·crc32 표가 맞을 때만 다음 조각으로 간다. 조각 크기는 실측 ③에 맞춘다. 옮긴 뒤 폴더를 지운다\n- ById는 별칭 줄로 원본 줄 그대로 쓴다. ConfigCheck는 ODDS_TOTAL·pct·indexBy·makeFormulas·collectProducts를 복사한다\n- 개수: 원본 데이터 표 44 + 새 키 Play·Package는 따로 센다\n- 원본 줄의 homePlots·HttpService 주석은 그대로 둔다(스캐너가 주석을 뗀다)\n- 원본 문법 오류는 고치지 말고 보고한다\n- Strings.has·duplicates를 둔다. kick.generic·goal.skip(ko/en)과 loading.slow(en)는 직접 짓고 표로 보고한다. 존 1 영어는 Meadow Quarry\n- 옛 Config.luau는 맨 끝에 지운다\n- CEO 값: Q3 승인(9단계 10·5·10·10·15·10·20·20·0, skip 60·80·80·160), Q2 승인(Lv 1), Q27 기본(Names.Setting 7개, Play.Settings ButtonScale 0~1). Q27이 바뀌면 Names.Setting·Play.Settings를 고친다. L1 미정이라 getHomePlots는 error다"
+    },
+    {
+     "task": "T02",
+     "note": "- Q19 승인: Enforce.MODE = log면 위치 되돌림 없이 신호·WOULD_ACT·TestLog.event('revert', {stallS, pingMs, applied = 0})만 남긴다. MOVE_INVALID 보정과 verifyNow 거절은 그대로다. 기본 MODE는 revert\n- RemoteGuard.audit은 4.1의 게임 소유 컨테이너에서 BaseRemoteEvent·RemoteFunction만 본다. RobloxReplicatedStorage 엔진 리모트 4개는 보지도 지우지도 않는다\n- PromptGuard: 홀드 기록은 Triggered·HoldEnded·퇴장 때 지운다. onReject 코드는 Rate·Range·Reach·Hold\n- validate()에 CACHE_MIN_HOLD ≥ 0.5, CACHE_SERVER_DISTANCE ≤ 15, CACHE_RATE_SECONDS ≥ 0.3과 C2S 5개 이름 상수를 둔다\n- SIGNALS는 기준서 v0.2 §9.2(웨이브 1 시작 커밋) + 4개. MOVE_REVERT_IGNORED는 soft로 시작한다\n- promptProbe의 임시 Part는 Position으로 놓는다. .WalkSpeed =은 MovementGuard에만\n- 가짜 시계·비 Studio 모사는 _clock 필드와 IsStudio 순수 함수 이음매로 한다\n- 기준서는 T07이 같은 웨이브에 고치는 중이니 계획 4.4·4.6이 이긴다"
+    },
+    {
+     "task": "T03",
+     "note": "- ProfileStore 8조각 표는 A-T03 그대로다. 실측 ①이 통과했다는 결과를 전달한다. 조립 뒤 Server.Vendor로 옮기고 __Stage_T03을 지운다\n- SetConstant는 AUTO_SAVE_PERIOD 하나만\n- requestSave는 task.spawn(profile.Save, profile)로 쓴다. DataStore 호출은 DataService·TestLog·QA 밖 0건\n- Log.boot는 부르지 않는다(Main이 getMode·Tables.Data로 채움)\n- 정적 점검 패턴은 스토어의 .Mock(%.Mock%f[^%w_])과 SMT_Profiles_Dev가 Studio 분기 안에만 있는지\n- 레포 Config 값은 git -C departments/dev show HEAD:src/ReplicatedStorage/Shared/Config.luau로 읽는다\n- Sanitizer.run(data, cfg?)와 DataService._deps 이음매로 스텁을 넣는다\n- DEV_STORE_ALLOWED = false(T07 판정 전)\n- Q13 대기: API 접근은 `_Dev`(T18)에만 영향이 있고, 웨이브 1 Edit 점검에는 없다\n- Q20 대기 기본: TESTLOG_ENABLED = true\n- G-29는 T19가 확인한다"
+    },
+    {
+     "task": "T04",
+     "note": "- QAOwners: 실측 ④ 결과대로 StudioService:GetUserId()로 채운다. 안 되면 비워 두고 'T10 이월'. 값은 보고·로그에 쓰지 않고 대조표에는 일치 여부만 적는다\n- BootCheck 문구 SKIP은 활성 표의 문구 모듈이 없을 때만(Base9 → Strings.Objective). Strings.has·duplicates를 쓴다(T01과 같은 웨이브라 없으면 스텁, 'T10 이월')\n- 광선 격자는 PlayArea x·z 2스터드, 상자 윗면부터 상자 높이만큼 mapRoots Raycast, 맞은 것이 없는 지점 0. CanQuery 계약 위반 파트 0건\n- Log.boot는 Main만 1회 부르고 7개 필드를 채운다\n- ServerNames에 Attr Place·Key와 Qa { Folder = 'QA', Bridge = 'DebugBridge' }를 두고 qa= 판정은 그 상수로 한다(DebugBridge 글자는 ServerNames에만)\n- TestLog reverts에 applied 필드를 둔다. Signal 정의(4.4 머리)를 따른다\n- 승인 기준 2의 Denied·자기 제거는 T10 확인\n- Q27 기본: 충돌 그룹 Players끼리 통과. 바뀌면 이 부분을 고친다\n- Q15 승인: ReportClientError는 만들지 않는다"
+    },
+    {
+     "task": "T05",
+     "note": "- 스위치(lib/00_common 맨 위): RESERVE_E07_E10 = true(Q6 승인), BUILD_CONSTRUCTION_FENCE = true(Q11 승인), BUILD_SHOP_STALL = true(Q17 승인)\n- 스트리밍(Q18 승인): StreamingEnabled = true, StreamingIntegrityMode = MinimumRadiusPause, StreamingMinRadius = 64, StreamingTargetRadius = 1024. 실측 ⑤가 쓰기 불가면 바로 [CEO 요청] 줄을 쓴다\n- 대기 기본값: Q24 예(자리마다 Grade 고정 안 함), Q28 예(한국어 간판 + StringKey), Q1 권고(Z1~Z5. 포탈 간판 '총 Lv 10'과 쇠사슬·디오라마·안개는 그대로 짓는다)\n- Q9 승인: 구조 지점은 길 위 약 20개. 새 CEO 질문 PF-52가 권고대로 승인되면 패치마다 길 쪽 가장자리 구조 지점 1개(24개)를 더한다. 답이 없으면 길 위만 짓고 덮개 표를 보고한다\n- 05_zonedata가 ZoneData.Zone1 전체를 소유한다. 이름은 Booth·Stall·Keeper·Fence, Portal2.Frame은 Model\n- 길·흙 원판은 CanCollide·CanQuery false. 지면 광선과 rayGrid는 3장 규칙 5·4.4대로\n- SpawnLocation Decal과 Baseplate Texture는 지운다\n- 도구는 Middle → Mid로 바꾸고, 수급표는 제안서 §5 표를 따른다\n- Grep은 '처음·마지막 건수·남긴 줄 사유' 표를 낸다\n- Workspace.Zone1은 골격에 이미 있으니 속성 Zone = 1과 태그 MapRoot만 붙인다\n- 스크린샷은 T06이 ShowDevelopmentGui를 끈 뒤 PM 신호로 찍는다"
+    },
+    {
+     "task": "T06",
+     "note": "- 첫 단계로 ShowDevelopmentGui = false를 쓴다(실측 ⑥ 결과 전달, 실패면 [CEO 요청]). 끝나면 PM에게 바로 알린다(T05 스크린샷이 기다린다)\n- MockBadge는 AnchorPoint (0,0), Position (0.5,124, 0,8), Size 96×20\n- Theme에 Shape·Motion·BagTierColor를 두고, IconKit은 13종(Alert·Chevron 포함)이며 color는 몸통만 바꾼다\n- 분할 행 칸 수는 Language 3·UiScale 3·ButtonScale 2, 행 순서는 스펙 §6.2. Row_Music은 Visible false, Row_ButtonScale은 true\n- 워드마크 글자는 채운다. 정적 라벨에는 StringKey를 단다. 덤프 형식을 지키고 Canvas s = 1로 빌드한다\n- UI 스펙 점검표 추가 6항목과 Grep 건수 표를 낸다. HudFx 소유: EdgeArrow는 GuideController, FlyLayer는 HudController, ScreenFlash는 MiningFeedback\n- CEO 값: Q16 승인(ActionButton 히트 128dp), Q17 승인(가판 '상점' 맥락 버튼), Q27 기본(설정 7행·음악 줄 숨김·'준비 중' 줄 없음·가방 카드 평면 아이콘. 바뀌면 설정 행·가방 카드를 고친다), Q26 기본(화면 이름 '숨은 보물'. 스펙의 상자 표현에 반영)"
+    },
+    {
+     "task": "T07",
+     "note": "- 읽기 전용 execute_luau 스캐너 시험(scanText)은 되고 인스턴스는 만들지 않는다\n- 문서 버전은 기준서·위협 모델·레드팀 계획 v0.3, 벡터 표 vectors v1.1\n- A-T07 ③④⑤의 새 항목을 모두 반영한다: RT-85 (a)~(d), RT-03 금지 목록(TempPhase1 제외), RT-58 클래스·범위, freeze+jump(에이전트는 지연 설정을 바꾸지 않음), RT-103 A·B와 경계 0.65·0.75, RT-103~108 위협 ID·필수·전제 열, 판정 파일 T20F_REQUIRED·FAIL_CASES 두 줄, log 모드 예외(SB-EF-02·03, RT-56), 기록된 예외 ⑤, GetAttribute 받는 쪽 기준, script_grep → 스캐너, 고칠 위치 표(판매 프롬프트·키·스토어·args.target·ZoneVolumes → PlayArea y −10~+70·상수 이름)\n- 허용 목록은 형식·비교 규칙을 파일 머리에 적고, [Engine] 구간은 T10 덤프로 채운다\n- ProfileStore 검토는 레포 파일 SHA-256 ad4373…c95f를 다시 계산한다\n- rt57-patterns.md는 웨이브 1 끝에 PM에게 넘긴다(T10이 전체 스캔에 쓴다)\n- 대기 기본값: Q1(Z1~Z5. Package 구간과 RT-103~108 전제 열은 Q1 답 뒤 확정), Q13(`_Dev` 케이스는 판정·API 접근 전에는 BLOCKED 규칙), Q14(RT-48·49·92는 8일 차), PF-52 답에 따라 RT-85 (b) 기대값"
+    }
+   ],
+   "studioSkeleton": "PM이 Edit에서 execute_luau 한 번으로 만든다. 그 안에서는 양보하지 않는다(task.wait·WaitForChild·require 금지). 경로마다 부모 순서대로 FindFirstChild로 찾고, 없으면 Instance.new('Folder')로 만들어 Name을 정한 뒤 Parent를 지정한다. 이미 있으면 그대로 둔다. 모두 Folder다.\n- ServerScriptService.Server\n- ServerScriptService.Server.Core\n- ServerScriptService.Server.Security\n- ServerScriptService.Server.Net\n- ServerScriptService.Server.Data\n- ServerScriptService.Server.Vendor\n- ServerScriptService.Server.Tables\n- ServerScriptService.Server.Services\n- ServerScriptService.QA\n- ServerScriptService.QA.Commands\n- ReplicatedStorage.Shared\n- ReplicatedStorage.Shared.UI\n- ReplicatedStorage.Assets\n- ReplicatedStorage.Assets.Pickaxes\n- ServerStorage.Assets\n- ServerStorage.ZoneData\n- StarterPlayer.StarterPlayerScripts.Client\n- StarterPlayer.StarterPlayerScripts.Client.Core\n- StarterPlayer.StarterPlayerScripts.Client.Controllers\n- Workspace.Zone1(폴더만. 속성 Zone = 1과 태그 MapRoot는 T05가 붙인다)\n\n만들지 않는 것:\n- Shared.Config.Package: T01 ModuleScript의 자식\n- ReplicatedStorage.Assets.Fx·Pets: 2주 차\n- ServerStorage.Assets.Ores: T08\n- ServerStorage.ZoneData.Zone1: T05 05_zonedata\n- ReplicatedStorage.Remotes와 ServerStorage.DebugBridge: T04가 런타임에 만든다\n\n기존 ArtReference·SpawnLocation·Baseplate·Terrain·Camera는 건드리지 않는다. 7장 ⑥ 실측은 따로 ServerStorage.__Probe_PM에서 하고, 끝나면 지운다."
+  }
+ }
+}
