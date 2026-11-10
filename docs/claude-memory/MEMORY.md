@@ -1,5 +1,5 @@
 - [User profile](user-profile.md) — Korean speaker; wants step-by-step Studio UI guidance with exact on-screen labels
-- [SimpleMinerTycoon project](simpleminer-tycoon-project.md) — saved place IDs (2026-11-08) and how to diagnose Studio login/MCP problems
+- [SimpleMinerTycoon project](simpleminer-tycoon-project.md) — saved place IDs (2026-11-08), how to diagnose Studio login/MCP problems, and the Studio hang caused by an agent's endless loop (2026-11-10)
 - [Visual samples before decisions](visual-samples-before-decisions.md) — show Studio samples + screenshots when a look/style choice is open
 - [CEO delegates decisions](ceo-delegates-decisions.md) — "알아서 최적화로 진행해" means: adopt PM recommendations, record as delegated, keep going
 - [Preserve human edits in Notion](notion-preserve-human-edits.md) — check version history before agents rewrite Notion; never clear the CEO's checks
