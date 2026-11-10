@@ -3,3 +3,4 @@
 - [Visual samples before decisions](visual-samples-before-decisions.md) — show Studio samples + screenshots when a look/style choice is open
 - [CEO delegates decisions](ceo-delegates-decisions.md) — "알아서 최적화로 진행해" means: adopt PM recommendations, record as delegated, keep going
 - [Preserve human edits in Notion](notion-preserve-human-edits.md) — check version history before agents rewrite Notion; never clear the CEO's checks
+- [CEO wrap-up means stop now](ceo-wrapup-means-stop-now.md) — "작업 마무리지어" = about to shut down the PC: stop workflows, snapshot-commit and push within minutes

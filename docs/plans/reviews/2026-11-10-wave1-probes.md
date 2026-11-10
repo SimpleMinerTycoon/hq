@@ -13,6 +13,8 @@
 | ④ | `StudioService:GetUserId()` | 성공(숫자, 0보다 큼. 값은 적지 않음). Edit의 `Players.LocalPlayer`는 있음 | T04 `QAOwners`를 `GetUserId()`로 채울 수 있다 |
 | ⑤ | Workspace 스트리밍 4개 | 읽기와 같은 값 쓰기 모두 됨. 지금 값: StreamingEnabled true, IntegrityMode PauseOutsideLoadedArea, MinRadius 64, TargetRadius 1024 | T05가 직접 MinimumRadiusPause로 바꾼다([CEO 요청] 필요 없음) |
 | ⑥ | StarterGui | `ShowDevelopmentGui`(true)·`ScreenOrientation`(Sensor) 같은 값 쓰기 됨 | T06 첫 단계 가능. PM이 웨이브 1 시작 전에 `ShowDevelopmentGui = false`를 먼저 써 두었다(T05 스크린샷이 기다리지 않게) |
+| ⑦ | `StarterGui.ShowDevelopmentGui` 저장 여부(15:31 Studio 멈춤 뒤 강제 종료하고 다시 열어 확인) | 플레이스에 저장되지 않는다. 다시 열면 `true`로 돌아온다 | PM이 Studio를 열 때마다 `false`로 다시 쓴다(전체 화면 Loading 판이 다른 작업의 화면을 가리지 않게. 계획 14.5) |
+| ⑧ | `ScriptContext:SetTimeout(2)`(같은 사고 뒤 확인) | 호출은 되지만 MCP `execute_luau`로 실행한 코드에는 듣지 않는다(6초짜리 반복이 끝까지 돌았다). 값은 60으로 되돌려 두었다 | 멈춘 반복을 끊는 엔진 안전망이 없다. 계획 8장 공통 (9)(a)~(c)로 막는다 |
 | 참고 | `Lighting.Technology` | 읽기 불가(RobloxScript 권한) | CEO가 속성 창에서 ShadowMap으로 바꾼다(Q13) |
 | 참고 | `ServerScriptService.LoadStringEnabled` | 스크립트에서 보이지 않음 | CEO가 속성 창에서 꺼져 있는지 본다(Q13) |
 | 참고 | `HttpService.HttpEnabled` | false | 보안 기준과 맞음 |
