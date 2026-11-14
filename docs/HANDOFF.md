@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-14 17:17 (웨이브 2b(T10 플레이테스트) 끝남: 막는 결함 0, 승인 기준 1만 열림. Studio는 버전 104 그대로. 고치기 묶음 웨이브 2d `smt-wave2d-t10-fix`를 시작하는 중: 정보보안 검토 + 디자인 고치기 → 개발 고치기 → PM 독립 검수 Play)
+마지막 갱신: 2026-11-14 17:18 (웨이브 2b(T10 플레이테스트) 끝남: 막는 결함 0, 승인 기준 1만 열림. Studio는 버전 104 그대로. 고치기 묶음 웨이브 2d `smt-wave2d-t10-fix`(run ID `wf_aa7cf63f-ba2`, 17:18 시작)가 돌고 있다: 정보보안 검토 + 디자인 고치기 → 개발 고치기 → PM 독립 검수 Play)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -94,9 +94,9 @@
 
 ## 3. 다음 할 일
 
-1. 웨이브 2d(고치기 묶음, `smt-wave2d-t10-fix`): 범위는 결정 문서 8.4다.
+1. 웨이브 2d(고치기 묶음) **실행 중**(`smt-wave2d-t10-fix`, run ID `wf_aa7cf63f-ba2`, 11-14 17:18 시작, 예상 2~3시간. 스크립트 사본 `ops/workflows/smt-wave2d-t10-fix-wf_aa7cf63f-ba2.js`): 범위는 결정 문서 8.4다.
    - 정보보안팀(문서만): W2-47·W2-48 계약 검토, 레드팀 계획·기준서 문장, 허용 목록 `[Engine]`. 디자인팀(Edit): 설정 패널(W2-49), 구리 끝 큐브(W2-50), 키오스크 벽(W2-51). 개발팀(Edit, 보안 검토 뒤): BootCheck(W2-46), PromptGuard(W2-47), MovementGuard 로그 모드(W2-48). PM 독립 검수(Edit + Play, 고치기 1회까지).
-   - 웨이브 시작 커밋: dev `54fdcfa`, design `2eeb4bd`, security `a73a471`, hq는 이 HANDOFF 갱신 커밋.
+   - 웨이브 시작 커밋: hq `faee5e1`, dev `54fdcfa`, design `2eeb4bd`, security `a73a471`.
    - 통과하면 T10 승인 기준 1이 닫히고 웨이브 2가 끝난다. PM이 dev·design·security·hq를 커밋·푸시하고 `save_place`로 저장한다. 저장 전에 서비스 속성 0, 임시 인스턴스 0(`ServerStorage.__Stage_G2d` 포함), 스크립트 요약 = dev 미러를 본다.
    - 이 실행이 끊기면: `get_studio_state`가 Edit인지 보고(Play면 멈춘다), 세 레포의 `git status`·`git diff`로 어디까지 고쳤는지, Studio의 임시 인스턴스와 `shared` 키, 스크립트 요약과 dev 미러가 같은지(다르면 Studio가 원본이다)를 확인한 뒤 남은 작업만 이어서 한다.
 2. 웨이브 2가 끝난 뒤: 웨이브 3(T11~T17, Z5b. 8.1 표 D3 = 11-15)을 준비한다. 웨이브 3 프롬프트에 결정 문서 8.5의 여덟 가지를 넣는다. 그때 CEO에게 3번 요청과 웨이브 3 전 질문을 알린다.
