@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-14 14:20 (웨이브 2a 끝남, Studio 저장함(버전 91). 웨이브 2c 워크플로 `smt-wave2c-design-fix`(run ID `wf_02c82689-948`, 14:16 시작)가 돌고 있다. 그 다음이 2b(T10 플레이테스트))
+마지막 갱신: 2026-11-14 15:42 (웨이브 2c 끝남, Studio 저장함(버전 104). 웨이브 2b(T10 플레이테스트)를 시작하는 중)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -73,20 +73,27 @@
     - 예전 메모리 파일에 Roblox 계정 이름이 두 군데 적혀 있어 지웠다(메모리와 `docs/claude-memory/` 사본). 지난 커밋 기록에는 남아 있다(비공개 레포).
   - **웨이브 2a `smt-wave2a-build`(run ID `wf_67d359dd-f0d`)가 11-14 13:51에 끝났다.** T08·T09·문자열 2키 모두 PM 독립 검수 1회차에 통과했고(blocker·major 0) 완결성 점검도 통과했다.
     1. Studio: `ServerStorage.Assets.Ores`(광석 템플릿 9개), `ReplicatedStorage.Assets.Pickaxes`(Tool 2개), `Workspace.Zone1.Landmarks`(5모델 66부품)·`Props`(10종 182개 572부품), 조명 26개 값. `99_validate` 기본 실행 `RESULT PASS 47 / FAIL 0 / WARN 0 / SKIP 0`, 정적 렌더 합계 1,176.
-    2. PM이 스크립트 58개 = dev 미러를 다시 대조했고, Edit 카메라 `CameraType`을 `Fixed`로 되돌린 뒤 **`save_place`로 저장했다(14:02, 버전 91).**
+    2. PM이 스크립트 58개 = dev 미러를 다시 대조했고, **`save_place`로 저장했다(14:02, 버전 91).** 그때 Edit 카메라 `CameraType`을 `Fixed`로 되돌리려 했지만 도구가 다시 `Scriptable`로 되돌려서 그 값으로 저장됐다(W2-43).
     3. 커밋: design `2546d79`, dev `54fdcfa`, security `a73a471`(그대로). 이 셋이 웨이브 2c 프롬프트의 '웨이브 시작 커밋'이다.
     4. 남은 minor 16건은 PM 4차 결정 W2-27~W2-39로 정했다(`docs/plans/reviews/2026-11-14-wave2-decisions.md` 6장, 계획 14.6). 눈에 보이는 것: 구리 맥 색을 주황으로(W2-30), 곡괭이 손잡이 감김을 사각 블록으로(W2-29), 나무 잎·문 앞 나무·절벽 소나무 자리 규칙(W2-35).
     5. PM 검수 화면 7장: `departments/design/docs/screenshots/2026-11-14-wave2a/`. 결과 원본은 이 PC의 세션 폴더 `…/subagents/workflows/wf_67d359dd-f0d/journal.jsonl`(커밋하지 않는다).
+  - **웨이브 2c `smt-wave2c-design-fix`(run ID `wf_02c82689-948`)가 11-14 15:31에 끝났다.** 고치기 회차 없이 PM 독립 검수 1회에 통과했다(blocker·major 0, minor 8).
+    1. Studio에서 바뀐 것: 구리 맥·끝 색(주황), 광장 `IconCopper` 색, 곡괭이 감김 7부품(사각 Block), 소품 자리(나무·소나무가 광석 자리와 문 앞에서 떨어짐, 절벽 소나무 3그루 높이). 개체 182, 부품 572, 정적 렌더 합계 1,176은 그대로다. `99_validate` 기본 실행 `RESULT PASS 47 / FAIL 0 / WARN 0 / SKIP 0`.
+    2. 새 해시(snapshot/인스턴스): Plaza `c2e7e118/123`, Ores `689b2e23/67`, Pickaxes `53b632ba/53`, Props `e5205f0a/765`. 나머지(Ground, Cliffs, OreSpawns, TempPhase1, ZoneData.Zone1, Landmarks, 조명)는 웨이브 2a 값 그대로다(design `build/README.md`).
+    3. PM이 스크립트 58개 = dev 미러, 임시 인스턴스 0, `shared` 키 0을 확인하고 **`save_place`로 저장했다(15:38, 버전 104).**
+    4. 커밋: design `2eeb4bd`(키트 3개, README, 레벨 디자인 본문 v0.2.3, T09 부록, 검수 화면 6장 `docs/screenshots/2026-11-14-wave2c/`). dev `54fdcfa`, security `a73a471`은 그대로다.
+    5. 남은 minor는 PM 5차 결정 W2-40~W2-45로 정했다(결정 문서 7장, 계획 14.6): 문 앞 반경 18 유지(기둥 가림은 T10이 캐릭터 카메라로 본 뒤 정함), 절벽 소나무 높이 기준, 나무 여유, Edit 카메라는 도구로 되돌릴 수 없음, 글 minor 고침, 구리 끝 큐브 색.
 - 노션 'CEO 승인 요청' 페이지는 계획과 맞췄다(웨이브 10개, 작업 36개, 보안 게이트 경과, 결정 체크리스트 Q1~Q29·L1~L4). 바로잡기 에이전트가 CEO가 직접 체크한 줄을 지웠는데, 노션 변경 기록으로 확인하고 PM이 되살렸다(최종 검수 문서 9절). 노션을 고치는 작업은 앞으로 '사람이 직접 고친 곳은 지우지 않는다'를 지시에 넣는다.
 
 ## 3. 다음 할 일
 
-1. 웨이브 2c(Edit, 디자인 고치기 묶음, W2-34) **실행 중**(`smt-wave2c-design-fix`, run ID `wf_02c82689-948`, 11-14 14:16 시작. 스크립트 사본 `ops/workflows/`): 디자인 작업 둘(D2c: Studio·키트·README·T09 부록, DOC: 레벨 디자인 본문) + PM 독립 검수(고치기 1회까지). 범위는 결정 문서 6.3이다. 웨이브 시작 커밋은 hq `6443a71`, dev `54fdcfa`, design `2546d79`, security `a73a471`.
-   - 팔레트 두 값(구리 색) → `70_ore_templates`·`30_plaza` 다시 실행, `80_tools_pickaxe` 감김 부품 Block, `50_props` 자리 규칙 네 가지 → 소품 10종류 다시 실행.
-   - 문서 합치기도 이 작업이 한다: design `build/README.md`에 T08 문단, 레벨 디자인 본문에 T09 부록(§2.6·§5.2·§6.1·§6.3).
-   - D2c는 `ServerStorage.__Stage_D2c`를 남기고 검수가 통과하면 지운다(이번 웨이브만의 예외). 저장 전에 PM이 임시 인스턴스 0개와 Edit 카메라 `Fixed`를 확인한다.
-   - 끝나면 PM이 검수하고 design 레포를 커밋·푸시한 뒤 저장한다. 이 실행이 끊기면 design 레포의 `git status`와 Studio의 Ores·Pickaxes·Props·Plaza 해시(README 값), 임시 인스턴스(`__Stage_*`, `_Preview_*`), `shared` 키를 보고 이어서 한다.
-2. 웨이브 2b(Play): T10 기초 스모크 플레이테스트를 혼자 돌린다(Studio를 쓰는 에이전트는 T10뿐). 기준은 `docs/plans/reviews/2026-11-14-t10-carry.md`(12장이 앞 장보다 우선)와 W2-20~W2-26. 프롬프트에 웨이브 2c 검수의 `99_validate` RESULT 줄을 적는다(W2-24). 검수 뒤 커밋·푸시·저장.
+1. 웨이브 2b(Play): T10 기초 스모크 플레이테스트 + PM 독립 검수(`smt-wave2b-t10-smoke`). Studio를 쓰는 에이전트는 T10뿐이다. 기준은 `docs/plans/reviews/2026-11-14-t10-carry.md`(12장이 앞 장보다 우선, C-62~C-74)와 W2-20~W2-26.
+   - 웨이브 시작 커밋: dev `54fdcfa`, design `2eeb4bd`, security `a73a471`, hq는 이 HANDOFF 갱신 커밋.
+   - T10은 `99_validate`를 다시 돌리지 않는다(W2-24). 프롬프트에 웨이브 2c 검수의 결과 줄을 적었다.
+   - T10 출력(부팅 줄, 복제 목록 덤프)은 이 PC의 세션 임시 폴더 `…/scratchpad/t10/`에 남는다(커밋하지 않는다. 계정 이름을 가린 덤프를 security 레포로 옮길지는 검수 뒤 정한다).
+   - 끝나면 PM이 보고와 검수를 읽고 결함을 부서별로 나눠 고치게 한 뒤 커밋·푸시·저장한다. 저장 전에 `ServerStorage` 속성(QA_BOOT_DELAY, QA_FORCE_LIVE)이 비었는지 본다.
+   - 이 실행이 끊기면: `get_studio_state`가 Edit인지 보고(Play면 멈춘다), `ServerStorage:GetAttributes()`가 비었는지, dev 레포 `git status`, 임시 인스턴스와 `shared` 키를 확인한 뒤 T10을 처음부터 다시 돌린다(Play 상태는 이어갈 수 없다).
+2. 웨이브 2b가 끝난 뒤: T10이 찾은 결함과 보기 문제(문 앞 시야 W2-40, 구리 끝 큐브 W2-45, 설정 패널 맨 아래 줄)를 고치기 묶음으로 처리하고, 웨이브 3(T11~T17, Z5b. 8.1 표 D3 = 11-15)을 준비한다. 웨이브 3 프롬프트는 계획 8장과 결정 문서 3장·6장·7장을 따른다.
 3. CEO 요청(웨이브 2가 모두 끝난 뒤 PM이 '지금 해 주세요'라고 알린다. 에이전트가 Studio를 쓰는 동안에는 설정 창을 열지 않는다): Q13 설정 네 가지. 이 Studio에는 '게임 설정'이 없고 '파일 > 체험 설정'이 있다.
    - `ServerScriptService`의 LoadStringEnabled 꺼짐
    - '파일 > 체험 설정 > 보안': 서드파티 텔레포트 꺼짐, 복사 허용 꺼짐, 'Studio의 API 서비스 이용 활성화' 켜짐
@@ -124,7 +131,7 @@
 - 작업 단위가 끝나면 hq, dev, design, security를 모두 커밋·푸시한다.
 - 구현 계획(`docs/plans/phase1-plan.md`)은 약 470KB다. 한 번에 읽지 말고 장 제목(`## `, `### `)을 먼저 찾아 필요한 장만 나눠 읽는다. 작업별 상세 브리프는 부록 A에 있고 작업 JSON과 다르면 부록 A가 이긴다.
 - 병렬 웨이브의 스크린샷은 카메라 잠금 `shared.__CamLock`으로 차례를 지킨다(계획 8장 (5), W2-03). 웨이브가 끝나면 `shared` 키가 남지 않았는지 본다.
-- `screen_capture`는 한 번에 하나씩 부른다(둘을 같이 보내면 하나가 Request timeout이 난다). 이 도구는 Edit 카메라의 `CameraType`을 `Scriptable`로 남기므로 PM이 저장 직전에 `Fixed`로 되돌린다(W2-37). 캡처 그림은 세션 폴더 `tool-results/`에 jpg로 남는다(CEO에게 보여 줄 것은 design `docs/screenshots/`로 복사한다).
+- `screen_capture`는 한 번에 하나씩 부른다(둘을 같이 보내면 하나가 Request timeout이 난다). 이 도구는 Edit 카메라의 `CameraType`을 `Scriptable`로 남긴다. `execute_luau`로 `Fixed`로 바꿔도 호출이 끝나면 도구가 호출 전 값으로 되돌리므로 그대로 둔다(W2-43. Play에서 카메라가 캐릭터를 따라가는지는 T10이 본다). 캡처 그림은 세션 폴더 `tool-results/`에 jpg로 남는다(CEO에게 보여 줄 것은 design `docs/screenshots/`로 복사한다).
 - 큰 파일을 Studio 임시 모듈에 올릴 때는 `ops/tools/luau_chunks.py`로 조각 코드를 만든다(서명이 기대와 다르면 쓰지 않는다, W2-36). 줄 범위만 필요하면 `ops/tools/luau_esc.py`.
 - 스크립트 서명을 뽑을 때 `QAOwners` 줄은 길이·crc32를 출력하지 않는다(일치 여부만. 짧은 파일은 crc32로 값을 거꾸로 찾을 수 있다, 계획 8장 (3)). 계정 이름·번호가 문서에 섞였는지는 값을 출력하지 않고 길이·crc32로만 대조한다.
 
