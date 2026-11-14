@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-14 14:40 (웨이브 2a 끝남, Studio 저장함(버전 91). 웨이브 2c 워크플로 `smt-wave2c-design-fix`(run ID `wf_02c82689-948`, 14:38 시작)가 돌고 있다. 그 다음이 2b(T10 플레이테스트))
+마지막 갱신: 2026-11-14 14:20 (웨이브 2a 끝남, Studio 저장함(버전 91). 웨이브 2c 워크플로 `smt-wave2c-design-fix`(run ID `wf_02c82689-948`, 14:16 시작)가 돌고 있다. 그 다음이 2b(T10 플레이테스트))
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -81,7 +81,7 @@
 
 ## 3. 다음 할 일
 
-1. 웨이브 2c(Edit, 디자인 고치기 묶음, W2-34) **실행 중**(`smt-wave2c-design-fix`, run ID `wf_02c82689-948`, 11-14 14:38 시작. 스크립트 사본 `ops/workflows/`): 디자인 작업 둘(D2c: Studio·키트·README·T09 부록, DOC: 레벨 디자인 본문) + PM 독립 검수(고치기 1회까지). 범위는 결정 문서 6.3이다. 웨이브 시작 커밋은 hq `6443a71`, dev `54fdcfa`, design `2546d79`, security `a73a471`.
+1. 웨이브 2c(Edit, 디자인 고치기 묶음, W2-34) **실행 중**(`smt-wave2c-design-fix`, run ID `wf_02c82689-948`, 11-14 14:16 시작. 스크립트 사본 `ops/workflows/`): 디자인 작업 둘(D2c: Studio·키트·README·T09 부록, DOC: 레벨 디자인 본문) + PM 독립 검수(고치기 1회까지). 범위는 결정 문서 6.3이다. 웨이브 시작 커밋은 hq `6443a71`, dev `54fdcfa`, design `2546d79`, security `a73a471`.
    - 팔레트 두 값(구리 색) → `70_ore_templates`·`30_plaza` 다시 실행, `80_tools_pickaxe` 감김 부품 Block, `50_props` 자리 규칙 네 가지 → 소품 10종류 다시 실행.
    - 문서 합치기도 이 작업이 한다: design `build/README.md`에 T08 문단, 레벨 디자인 본문에 T09 부록(§2.6·§5.2·§6.1·§6.3).
    - D2c는 `ServerStorage.__Stage_D2c`를 남기고 검수가 통과하면 지운다(이번 웨이브만의 예외). 저장 전에 PM이 임시 인스턴스 0개와 Edit 카메라 `Fixed`를 확인한다.
