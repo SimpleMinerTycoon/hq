@@ -50,6 +50,7 @@ SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)�
 - 월드 구성·일괄 작업: `execute_luau` (인자: `code`, `datamodel_type` = Edit / Server / Client, `studio_id`). 플레이 중이 아니면 Edit만 쓸 수 있다 (`get_studio_state`로 확인).
 - 테스트: `start_stop_play` → `get_console_output`, `screen_capture`, `character_navigation`, `user_keyboard_input` / `user_mouse_input`
 - 상태: `get_studio_state`
+- 저장: `save_place` (Ctrl+S와 같다. 게시는 하지 않는다. 저장하면 `studio_id`가 바뀐다. 누가 언제 쓰는지는 아래 '작업 방식')
 - Studio 창이 최소화돼 있으면 `screen_capture`가 하얀 화면(뷰 큐브만 보임)을 돌려준다. 사용자에게 창을 띄워 달라고 한다. 창을 직접 띄우지 않는다(포커스를 뺏으면 사용자의 키 입력이 Studio로 들어갈 수 있다).
 
 ## 작업 방식
@@ -58,6 +59,6 @@ SimpleMinerTycoon은 하나의 회사처럼 움직인다. 사용자(안정민)�
 - Studio는 하나뿐이다. 여러 에이전트가 동시에 일할 때는 각자 맡은 폴더·스크립트만 고치고, 플레이테스트(`start_stop_play`)는 한 번에 한 에이전트만 한다.
 - 아트 레퍼런스(블록 조립 곡괭이, 스타일 샘플)는 Studio `ServerStorage.ArtReference`에 있다. Workspace에는 실제 게임 오브젝트만 둔다.
 - 구현한 뒤에는 플레이테스트로 동작과 Output 오류를 확인하고 결과를 보고한다.
-- Studio 작업물은 사용자가 Studio에서 저장(Ctrl+S 또는 Roblox에 게시)해야 남는다. 큰 작업을 마치면 저장을 안내한다.
+- Studio 작업물은 저장해야 남는다. 저장은 PM이 `save_place`로 한다(CEO 승인, 2026-11-14). 작업 하나나 웨이브가 독립 검수를 통과한 뒤에 저장하고, 고칠 때마다 저장하지 않는다(저장마다 플레이스 버전이 생긴다). 다른 에이전트가 Studio를 쓰는 동안에는 저장하지 않는다(`studio_id`가 바뀐다). 작업 에이전트는 저장하지 않는다. 도구가 `NeedsUserAction`을 돌려주면 CEO에게 Ctrl+S를 부탁한다. Roblox에 게시하는 일은 CEO만 한다.
 - 백업: 작업 단위가 끝날 때마다 모든 레포(hq, dev, design, security)를 커밋·푸시하고, `docs/HANDOFF.md`의 '지금 상태'와 `docs/claude-memory/`(메모리가 바뀌었으면)를 갱신한다. 다른 PC에서 git만 받아 이어갈 수 있어야 한다.
 - 구현 워크플로의 작업 에이전트는 커밋·푸시·HANDOFF 갱신과 (플레이테스트 작업이 아니면) Play를 하지 않고, 새 스크립트는 계획 3장 규칙 1로 만든다. 이 규칙과 계획 8장 공통 (0)이 위의 일반 규칙(고칠 때마다 커밋, 구현 뒤 플레이테스트, `multi_edit`로 새 스크립트 만들기, 작업 단위마다 백업)보다 우선한다. 커밋·푸시와 HANDOFF 갱신은 PM이 웨이브마다 한다(CEO 승인 Q29, 2026-11-10).
