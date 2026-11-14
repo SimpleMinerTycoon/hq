@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-14 15:46 (웨이브 2c 끝남, Studio 저장함(버전 104). 웨이브 2b 워크플로 `smt-wave2b-t10-smoke`(run ID `wf_8bf9aaf3-a1f`, 15:44 시작)가 돌고 있다: T10 플레이테스트 → PM 독립 검수)
+마지막 갱신: 2026-11-14 17:17 (웨이브 2b(T10 플레이테스트) 끝남: 막는 결함 0, 승인 기준 1만 열림. Studio는 버전 104 그대로. 고치기 묶음 웨이브 2d `smt-wave2d-t10-fix`를 시작하는 중: 정보보안 검토 + 디자인 고치기 → 개발 고치기 → PM 독립 검수 Play)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -83,17 +83,23 @@
     3. PM이 스크립트 58개 = dev 미러, 임시 인스턴스 0, `shared` 키 0을 확인하고 **`save_place`로 저장했다(15:38, 버전 104).**
     4. 커밋: design `2eeb4bd`(키트 3개, README, 레벨 디자인 본문 v0.2.3, T09 부록, 검수 화면 6장 `docs/screenshots/2026-11-14-wave2c/`). dev `54fdcfa`, security `a73a471`은 그대로다.
     5. 남은 minor는 PM 5차 결정 W2-40~W2-45로 정했다(결정 문서 7장, 계획 14.6): 문 앞 반경 18 유지(기둥 가림은 T10이 캐릭터 카메라로 본 뒤 정함), 절벽 소나무 높이 기준, 나무 여유, Edit 카메라는 도구로 되돌릴 수 없음, 글 minor 고침, 구리 끝 큐브 색.
+  - **웨이브 2b `smt-wave2b-t10-smoke`(run ID `wf_8bf9aaf3-a1f`)가 11-14 17:01에 끝났다.** T10 플레이테스트(Play 8번) → PM 독립 검수(확인 Play 1번). 판정은 불합격이고 이유는 승인 기준 1 하나다.
+    1. 되는 것: 부팅, Mock 프로필 로드, 리모트 11개, 서비스 2개, 충돌 그룹, QA 브리지(허용·`Denied`·자기 제거), 보안 라이브러리 연결, 맵 걷기, 곡괭이 두 개. 정직한 이동 128초에 `MOVE_*` 0. Stop 오류 0. 아바타 R15. Play 카메라는 캐릭터를 따라간다.
+    2. 결함(결정 문서 8.2): major 3 = D1 BootCheck `Streaming` 행이 Play에서 FAIL(게임 스크립트는 `StreamingEnabled`만 읽을 수 있다), D2 PromptGuard가 정직한 홀드를 거절(실제 이벤트 순서가 HoldBegan → HoldEnded → Triggered), D4 설정 패널 줄 잘림. minor 7 = 구리 끝 큐브 색, 키오스크 점프 진입, 허용 목록 `[Engine]`, 로그 모드 중복 집계, 간판 뒷면, 문서 기대값, T10 시험의 작은 빈틈.
+    3. PM 6차 결정 W2-46~W2-55(결정 문서 8.3, 계획 14.6)로 처리 방법을 정하고 계획 4.4 PromptGuard 계약·2장 스트리밍 줄·G-20·3장 `BarrierOnly` 위치, 이월 문서 13장을 고쳤다.
+    4. Studio는 바뀌지 않았다(PM 확인: Edit, 속성 0, 임시 인스턴스 0, 스크립트 58개 = dev 미러). 저장하지 않았다. 레포 커밋은 hq뿐이다.
+    5. 결과 원본과 T10 출력은 이 PC의 세션 임시 폴더(`…/scratchpad/wave2b_result.json`, `…/scratchpad/t10/`)에 있다. 보안 세부라 커밋하지 않는다.
+    6. 새 도구: `ops/tools/sigs_digest.py`와 `ops/tools/sigs_digest_studio.luau`(Studio 스크립트 전체와 dev 미러를 요약 한 줄로 대조). 지금 값은 `count=58 digest=3acb9f19 bytes=4236`.
 - 노션 'CEO 승인 요청' 페이지는 계획과 맞췄다(웨이브 10개, 작업 36개, 보안 게이트 경과, 결정 체크리스트 Q1~Q29·L1~L4). 바로잡기 에이전트가 CEO가 직접 체크한 줄을 지웠는데, 노션 변경 기록으로 확인하고 PM이 되살렸다(최종 검수 문서 9절). 노션을 고치는 작업은 앞으로 '사람이 직접 고친 곳은 지우지 않는다'를 지시에 넣는다.
 
 ## 3. 다음 할 일
 
-1. 웨이브 2b(Play) **실행 중**(`smt-wave2b-t10-smoke`, run ID `wf_8bf9aaf3-a1f`, 11-14 15:44 시작, 예상 2~3시간. 스크립트 사본 `ops/workflows/`): T10 기초 스모크 플레이테스트 + PM 독립 검수. Studio를 쓰는 에이전트는 T10뿐이다. 기준은 `docs/plans/reviews/2026-11-14-t10-carry.md`(12장이 앞 장보다 우선, C-62~C-74)와 W2-20~W2-26.
-   - 웨이브 시작 커밋: hq `56edf56`, dev `54fdcfa`, design `2eeb4bd`, security `a73a471`.
-   - T10은 `99_validate`를 다시 돌리지 않는다(W2-24). 프롬프트에 웨이브 2c 검수의 결과 줄을 적었다.
-   - T10 출력(부팅 줄, 복제 목록 덤프)은 이 PC의 세션 임시 폴더 `…/scratchpad/t10/`에 남는다(커밋하지 않는다. 계정 이름을 가린 덤프를 security 레포로 옮길지는 검수 뒤 정한다).
-   - 끝나면 PM이 보고와 검수를 읽고 결함을 부서별로 나눠 고치게 한 뒤 커밋·푸시·저장한다. 저장 전에 `ServerStorage` 속성(QA_BOOT_DELAY, QA_FORCE_LIVE)이 비었는지 본다.
-   - 이 실행이 끊기면: `get_studio_state`가 Edit인지 보고(Play면 멈춘다), `ServerStorage:GetAttributes()`가 비었는지, dev 레포 `git status`, 임시 인스턴스와 `shared` 키를 확인한 뒤 T10을 처음부터 다시 돌린다(Play 상태는 이어갈 수 없다).
-2. 웨이브 2b가 끝난 뒤: T10이 찾은 결함과 보기 문제(문 앞 시야 W2-40, 구리 끝 큐브 W2-45, 설정 패널 맨 아래 줄)를 고치기 묶음으로 처리하고, 웨이브 3(T11~T17, Z5b. 8.1 표 D3 = 11-15)을 준비한다. 웨이브 3 프롬프트는 계획 8장과 결정 문서 3장·6장·7장을 따른다.
+1. 웨이브 2d(고치기 묶음, `smt-wave2d-t10-fix`): 범위는 결정 문서 8.4다.
+   - 정보보안팀(문서만): W2-47·W2-48 계약 검토, 레드팀 계획·기준서 문장, 허용 목록 `[Engine]`. 디자인팀(Edit): 설정 패널(W2-49), 구리 끝 큐브(W2-50), 키오스크 벽(W2-51). 개발팀(Edit, 보안 검토 뒤): BootCheck(W2-46), PromptGuard(W2-47), MovementGuard 로그 모드(W2-48). PM 독립 검수(Edit + Play, 고치기 1회까지).
+   - 웨이브 시작 커밋: dev `54fdcfa`, design `2eeb4bd`, security `a73a471`, hq는 이 HANDOFF 갱신 커밋.
+   - 통과하면 T10 승인 기준 1이 닫히고 웨이브 2가 끝난다. PM이 dev·design·security·hq를 커밋·푸시하고 `save_place`로 저장한다. 저장 전에 서비스 속성 0, 임시 인스턴스 0(`ServerStorage.__Stage_G2d` 포함), 스크립트 요약 = dev 미러를 본다.
+   - 이 실행이 끊기면: `get_studio_state`가 Edit인지 보고(Play면 멈춘다), 세 레포의 `git status`·`git diff`로 어디까지 고쳤는지, Studio의 임시 인스턴스와 `shared` 키, 스크립트 요약과 dev 미러가 같은지(다르면 Studio가 원본이다)를 확인한 뒤 남은 작업만 이어서 한다.
+2. 웨이브 2가 끝난 뒤: 웨이브 3(T11~T17, Z5b. 8.1 표 D3 = 11-15)을 준비한다. 웨이브 3 프롬프트에 결정 문서 8.5의 여덟 가지를 넣는다. 그때 CEO에게 3번 요청과 웨이브 3 전 질문을 알린다.
 3. CEO 요청(웨이브 2가 모두 끝난 뒤 PM이 '지금 해 주세요'라고 알린다. 에이전트가 Studio를 쓰는 동안에는 설정 창을 열지 않는다): Q13 설정 네 가지. 이 Studio에는 '게임 설정'이 없고 '파일 > 체험 설정'이 있다.
    - `ServerScriptService`의 LoadStringEnabled 꺼짐
    - '파일 > 체험 설정 > 보안': 서드파티 텔레포트 꺼짐, 복사 허용 꺼짐, 'Studio의 API 서비스 이용 활성화' 켜짐
