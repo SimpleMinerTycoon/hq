@@ -2,7 +2,7 @@
 
 다른 PC나 새 Claude Code 세션에서 이 프로젝트를 이어갈 때 가장 먼저 읽는 문서다. 작업 단위가 끝날 때마다 '2. 지금 상태'를 갱신한다.
 
-마지막 갱신: 2026-11-14 15:42 (웨이브 2c 끝남, Studio 저장함(버전 104). 웨이브 2b(T10 플레이테스트)를 시작하는 중)
+마지막 갱신: 2026-11-14 15:46 (웨이브 2c 끝남, Studio 저장함(버전 104). 웨이브 2b 워크플로 `smt-wave2b-t10-smoke`(run ID `wf_8bf9aaf3-a1f`, 15:44 시작)가 돌고 있다: T10 플레이테스트 → PM 독립 검수)
 
 ## 1. 새 PC 준비 (처음 한 번)
 
@@ -87,8 +87,8 @@
 
 ## 3. 다음 할 일
 
-1. 웨이브 2b(Play): T10 기초 스모크 플레이테스트 + PM 독립 검수(`smt-wave2b-t10-smoke`). Studio를 쓰는 에이전트는 T10뿐이다. 기준은 `docs/plans/reviews/2026-11-14-t10-carry.md`(12장이 앞 장보다 우선, C-62~C-74)와 W2-20~W2-26.
-   - 웨이브 시작 커밋: dev `54fdcfa`, design `2eeb4bd`, security `a73a471`, hq는 이 HANDOFF 갱신 커밋.
+1. 웨이브 2b(Play) **실행 중**(`smt-wave2b-t10-smoke`, run ID `wf_8bf9aaf3-a1f`, 11-14 15:44 시작, 예상 2~3시간. 스크립트 사본 `ops/workflows/`): T10 기초 스모크 플레이테스트 + PM 독립 검수. Studio를 쓰는 에이전트는 T10뿐이다. 기준은 `docs/plans/reviews/2026-11-14-t10-carry.md`(12장이 앞 장보다 우선, C-62~C-74)와 W2-20~W2-26.
+   - 웨이브 시작 커밋: hq `56edf56`, dev `54fdcfa`, design `2eeb4bd`, security `a73a471`.
    - T10은 `99_validate`를 다시 돌리지 않는다(W2-24). 프롬프트에 웨이브 2c 검수의 결과 줄을 적었다.
    - T10 출력(부팅 줄, 복제 목록 덤프)은 이 PC의 세션 임시 폴더 `…/scratchpad/t10/`에 남는다(커밋하지 않는다. 계정 이름을 가린 덤프를 security 레포로 옮길지는 검수 뒤 정한다).
    - 끝나면 PM이 보고와 검수를 읽고 결함을 부서별로 나눠 고치게 한 뒤 커밋·푸시·저장한다. 저장 전에 `ServerStorage` 속성(QA_BOOT_DELAY, QA_FORCE_LIVE)이 비었는지 본다.
