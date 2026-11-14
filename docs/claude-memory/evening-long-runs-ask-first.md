@@ -1,0 +1,20 @@
+---
+name: evening-long-runs-ask-first
+description: "Before starting a multi-hour Studio-modifying workflow in the evening, ask the CEO first. On 2026-11-14 they chose \"내일 아침에\" over an overnight run."
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: cf993e27-f72d-4a60-9045-d8c348e96f9b
+  modified: 2026-11-14T10:41:44.087Z
+---
+
+On 2026-11-14 around 19:40, I offered to start the wave 3 build that night (4 to 6 hours, needs the PC and Studio left on) and said I would start when ready unless told otherwise. The CEO answered "내일 아침에" (tomorrow morning).
+
+**Why:** The CEO gave no reason. My interpretation: the PC is normally turned off at night. On 2026-11-10 they told me twice to stop because the PC was being shut down, so an unattended overnight run would probably be cut off mid-build.
+
+**How to apply:**
+- When a workflow that modifies Studio would run for hours into the night, do not make "start when ready" the default. Ask first and put "next morning" as the recommended option.
+- Use the evening for work that is safe to interrupt: read-only preflights, PM decisions, writing the next workflow script.
+- I only get a turn when the CEO sends a message or a background task finishes. Tell them exactly what to do and say in the morning (PC on, Studio open with the game, then one message to me).
+
+Related: [[ceo-wrapup-means-stop-now]], [[ceo-delegates-decisions]]

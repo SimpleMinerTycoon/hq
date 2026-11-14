@@ -18,7 +18,7 @@ The CEO's "작업 마무리지어" or "작업 중단해" means "I'm about to shu
   1. Stop the workflow.
   2. Commit the changed files in all four repos as an "interrupted snapshot" and push them.
   3. Write in HANDOFF where the work stopped and how to continue it.
-- If Studio work was in progress, ask the CEO to save.
+- If Studio has unsaved work, deal with it before the PC goes off. Since 2026-11-14 the PM can save with the `save_place` tool (CEO approved). If the tool returns `NeedsUserAction`, ask the CEO to press Ctrl+S. If the work is unverified, say so and record it in HANDOFF.
 - End by clearly telling the CEO they can turn off the PC.
 
-Related: [[simpleminer-tycoon-project]], [[ceo-delegates-decisions]]
+Related: [[simpleminer-tycoon-project]], [[ceo-delegates-decisions]], [[evening-long-runs-ask-first]]
