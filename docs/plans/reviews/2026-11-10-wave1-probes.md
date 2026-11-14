@@ -15,6 +15,7 @@
 | ⑥ | StarterGui | `ShowDevelopmentGui`(true)·`ScreenOrientation`(Sensor) 같은 값 쓰기 됨 | T06 첫 단계 가능. PM이 웨이브 1 시작 전에 `ShowDevelopmentGui = false`를 먼저 써 두었다(T05 스크린샷이 기다리지 않게) |
 | ⑦ | `StarterGui.ShowDevelopmentGui` 저장 여부(15:31 Studio 멈춤 뒤 강제 종료하고 다시 열어 확인) | 플레이스에 저장되지 않는다. 다시 열면 `true`로 돌아온다 | PM이 Studio를 열 때마다 `false`로 다시 쓴다(전체 화면 Loading 판이 다른 작업의 화면을 가리지 않게. 계획 14.5) |
 | ⑧ | `ScriptContext:SetTimeout(2)`(같은 사고 뒤 확인) | 호출은 되지만 MCP `execute_luau`로 실행한 코드에는 듣지 않는다(6초짜리 반복이 끝까지 돌았다). 값은 60으로 되돌려 두었다 | 멈춘 반복을 끊는 엔진 안전망이 없다. 계획 8장 공통 (9)(a)~(c)로 막는다 |
+| ⑨ | Edit의 `Players`와 스크립트로 읽을 수 없는 설정(2026-11-14 PM 확인, 웨이브 1 마무리 2차) | Edit의 `Players`에 편집 중인 계정 1명이 있다. `Lighting.Technology`·`StarterPlayer.GameSettingsAvatar`·`ServerScriptService.LoadStringEnabled`는 스크립트로 읽을 수 없다. `Lighting.LightingStyle`·`PrioritizeLightingQuality`는 읽힌다(지금 값 `Soft`, `true`) | Edit에서 실제 플레이어를 건드리지 않는다(계획 8장 공통 (10)). 읽을 수 없는 설정은 CEO가 Studio 화면에서 확인한다(Q13). 조명 안내 문구는 웨이브 2 사전 점검(디자인)이 정한다(계획 14.5 W1-93) |
 | 참고 | `Lighting.Technology` | 읽기 불가(RobloxScript 권한) | CEO가 속성 창에서 ShadowMap으로 바꾼다(Q13) |
 | 참고 | `ServerScriptService.LoadStringEnabled` | 스크립트에서 보이지 않음 | CEO가 속성 창에서 꺼져 있는지 본다(Q13) |
 | 참고 | `HttpService.HttpEnabled` | false | 보안 기준과 맞음 |
