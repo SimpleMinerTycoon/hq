@@ -8,3 +8,6 @@ departments/
 __pycache__/
 *.pyc
 ~$*
+
+# 영상·이미지 산출물(용량이 커서 git에 올리지 않는다. 이 PC에만 있다)
+media/
