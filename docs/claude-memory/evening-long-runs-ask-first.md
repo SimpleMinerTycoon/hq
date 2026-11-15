@@ -17,4 +17,6 @@ On 2026-11-14 around 19:40, I offered to start the wave 3 build that night (4 to
 - Use the evening for work that is safe to interrupt: read-only preflights, PM decisions, writing the next workflow script.
 - I only get a turn when the CEO sends a message or a background task finishes. Tell them exactly what to do and say in the morning (PC on, Studio open with the game, then one message to me).
 
+Second data point: on 2026-11-15 at 16:40 I asked whether to run a 1.5-hour Studio-modifying fix step that evening (ending around 20:00) or the next morning. The CEO answered "다음에 이어서하자" at 16:49. So even a run starting before 17:00 was not wanted that day. Earlier the same afternoon they were happy to cooperate on a short interactive job (re-recording a trailer, about 15 minutes).
+
 Related: [[ceo-wrapup-means-stop-now]], [[ceo-delegates-decisions]]

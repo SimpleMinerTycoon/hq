@@ -1,6 +1,6 @@
 ---
 name: ceo-wrapup-means-stop-now
-description: "When the CEO says \"작업 마무리지어\" or \"작업 중단해\", they are about to leave or shut down the PC. Stop running work within minutes and back up; don't wait for workflows to finish."
+description: "When the CEO says \"작업 마무리지어\", \"작업 중단해\" or \"다음에 이어서하자\", they are done for now (usually about to shut down the PC). Stop running work within minutes and back up; don't wait for workflows to finish."
 metadata:
   node_type: memory
   type: feedback
@@ -20,5 +20,7 @@ The CEO's "작업 마무리지어" or "작업 중단해" means "I'm about to shu
   3. Write in HANDOFF where the work stopped and how to continue it.
 - If Studio has unsaved work, deal with it before the PC goes off. Since 2026-11-14 the PM can save with the `save_place` tool (CEO approved). If the tool returns `NeedsUserAction`, ask the CEO to press Ctrl+S. If the work is unverified, say so and record it in HANDOFF.
 - End by clearly telling the CEO they can turn off the PC.
+
+- "다음에 이어서하자" is the same kind of signal (2026-11-15 16:49). I had asked whether to run a Studio-modifying fix step that evening; the CEO answered with this instead of picking an option. I stopped the read-only preflight that had been running for 11 minutes, confirmed the four repos and Studio had nothing unsaved, updated HANDOFF and ended the turn. That it means "done for the day" is my reading; the CEO did not say why.
 
 Related: [[simpleminer-tycoon-project]], [[ceo-delegates-decisions]], [[evening-long-runs-ask-first]]
