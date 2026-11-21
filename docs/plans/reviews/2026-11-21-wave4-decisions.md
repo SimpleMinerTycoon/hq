@@ -1701,3 +1701,76 @@ major는 모두 1장 결정과 2장·3장에 반영했다. minor 가운데 T18�
 - **XA-03**(교차 감사, 4a, major) `_Dev` 스토어는 Studio이고 속성 `QA_PERSIST`가 있고 `DEV_STORE_ALLOWED`가 true일 때만 열린다. 지금 값은 false라 K5-11(재접속 복원), G-18(`_Dev` 왕복과 `deadSessionProbe`), G-29, Q-18의 답이 모두 BLOCKED가 된다. 이월 문서 2장·4.4·5장에는 이 일이 없다. HANDOFF(11-21)는 'PM이 4a에서 true로 바꾼다'고 적었지만, 4a 초안 FS의 맡은 경로와 행에는 `Tables.Data`가 없다. 워크플로 밖에서 손으로 바꾸면 완결성 점검의 '달라진 스크립트 = 작업 보고의 합' 대조가 어긋난다. → FS에 한 줄짜리 행을 더한다(예: DEV-01. `owns`에 `ServerScriptService.Server.Tables.Data`, '이 한 칸만'). 기준 문서에 해제 근거를 적는다: 검토 조건 1의 서명 64,654 · 2,242 · 99ed40b8이 vendor 파일과 같다(11-21에 다시 쟀다), API 접근 켜짐은 PM이 부팅 출력으로 확인. 검수 사례: 속성이 없으면 여전히 Mock이다(`DataService._decideMode(true, false, true) == 'Mock'`), Edit의 ServerStorage 속성 0. T18M 게시 때는 true 그대로 둔다(라이브는 이 칸을 읽지 않는다. T19·T20도 `_Dev`를 쓴다).
 - **XA-04**(교차 감사, T18, major) (1) 초안은 한 번의 실행 안에서만 묶음 요약(`before`)과 보고(`reports`)를 넘긴다. README대로 CEO 묶음을 `parts`만 바꿔 따로 돌리면, CEO 묶음은 앞 실행의 결함과 넘긴 것을 모르고, 끝 검수는 앞 실행의 보고를 못 봐서 G-01~G-20 판정과 '빠진 항목' 세기를 할 수 없다. (2) 묶음이 보고 없이 끊기면 다음 묶음으로 넘어가는데, 묶음을 시작할 때 Edit의 ServerStorage 속성을 보는 문장이 없다. `QA_PERSIST`·`QA_FORCE_LIVE`·`QA_BOOT_DELAY`가 남으면 다음 묶음의 부팅이 조용히 바뀐다(Dev 스토어, QA 없음, 지연). → 인자 둘을 더한다: `prior`(앞 실행의 요약 배열. `before`의 시작 값)와 `priorFile`(앞 실행의 전체 보고 JSON 경로. 검수가 읽는다). 묶음마다 전체 보고를 `outDir`에 JSON으로도 남긴다(계정 번호 가림). 묶음 프롬프트 맨 앞에 '시작 확인: Edit 상태, ServerStorage 속성 0(남았으면 지우고 보고에 적는다), 스크립트 요약 값'을 넣는다.
 
+## 9. 4a 결과와 그 뒤의 PM 판정 (2026-11-21 18:50에 끝남. 4a 뒤에 더한 장)
+
+이 장은 4a가 끝난 뒤에 PM이 썼다. 앞 장(1~8장)의 문장과 값이 이 장과 다르면 이 장이 이긴다.
+
+### 9.1 결과
+
+- 워크플로 `ops/workflows/smt-wave4a-fix.js`, run ID `wf_2744613b-c49`, 17:27~18:50, 에이전트 12개. 작업 다섯(FS·FA·FB·FD·DOC)이 모두 검수 1회에 통과했고, 정보보안 SCAN이 RT-57 스캐너 v1.2를 Studio에서 확정했고(자체 시험 241건 통과), 완결성 점검이 통과했다(blocker 0, major 0, minor 12).
+- 바뀐 것: 스크립트 14개(서버 6: `QA.Commands.Mining`, `Core.Log`, `MiningService`, `NodeService`, `TutorialService`, `Tables.Data`. 클라이언트 8: `ActionController`, `HudController`, `MiningFeedback`, `ModalManager`, `NodeUi`, `ObjectiveController`, `SettingsController`, `ShopController`), 맵은 `Workspace.Zone1.Secrets`만(`SpireBack` 상자와 가림 바위 `Rock1`), 디자인 키트 파일 셋과 문서 셋, 정보보안 문서 하나. 새 스크립트 0, 계약 변경 0. 더한 이름은 W4-06의 시험 이음매 여섯뿐이고 새 인스턴스는 런타임의 `TouchHint.Pin.Pulse`(UIScale) 하나다(Edit의 StarterGui는 웨이브 3과 글자까지 같다).
+- 값: 스크립트 요약 `count=98 digest=52dbdb73 bytes=7691`(4a 전 `digest=59519009`). snapshot 해시는 `Secrets`만 `8cb52adb/69` → `80169378/69`이고 나머지 열한 곳은 웨이브 3 값 그대로다. `99_validate` 기본 실행 RESULT PASS 53 / FAIL 0 / WARN 0 / SKIP 0. RT-57 v1.2 전체 스캔은 FAIL 0, 목록 36(ServerScriptService)·0·0이다.
+- `SpireBack` 실측: 상자 피벗 (-2.5, 1.31, -318), `SpireBack_Rocks.Rock1` (-7.0, 1.41, -314.5), 길 13.24, 노드 38.78, 소품·랜드마크 8.51, 절벽 면 장식과의 분리축 최소 1.38(겹침 0). W4-11의 통과 기준을 모두 넘는다. 화면 확인은 못 했다(Studio 창이 최소화돼 캡처가 하얗다). T18 K8-06에서 찍는다.
+- 커밋: dev `c26526e`, design `52736f4`, security `695833e`. Studio 저장: 2026-11-21 18:54, PM이 `save_place`로 했고 버전은 169이다(저장 위치는 Team Create로 나왔다. 앞 저장 151에서 번호가 뛴 까닭은 확인하지 못했고 Team Create의 자동 저장으로 짐작한다).
+- PM 독립 확인(18:52, 저장 전): Studio 요약 = 미러 요약, shared 키 0, `ServerStorage` 속성 0, 임시 인스턴스 0, `IncomingReplicationLag` 0, `ShowDevelopmentGui` false, `Secrets` 자손 68, 위 좌표. dev·design·security의 diff를 읽어 2장의 행과 W4-06 이음매 밖의 코드 변경이 없음을 봤다. 바뀐 파일 21개와 커밋 메시지에서 계정 이름·번호 대조 0건.
+
+### 9.2 4a 뒤의 PM 판정
+
+| 번호 | 판정 |
+|---|---|
+| W4-24 | **4a-C10 읽는 법.** `ShopController._requestBuy`는 2장 VT17-5 문장대로 `handleReply`도 pcall로 감쌌다. 4a-C10의 'pcall로 감싸는 것은 refresh·playStamp·scrollTo뿐'과 글자가 다르지만 받아들인다. 근거: `pending = nil`과 `lastReplyAt` 기록이 그 pcall보다 앞에 있고 ShopBuy 전송 줄은 바뀌지 않아 구매 잠금과 전송 횟수에 영향이 없다. 4a-C10은 '표시 갱신(refresh)과 응답 처리(handleReply), playStamp·scrollTo를 감싼다. `_buyPlan` 판정과 invoke 전송은 감싸지 않는다'로 읽는다. 정보보안팀은 T19 사전 검토에서 이 문장을 확인한다 |
+| W4-25 | **4a-C09의 '크기 상한'.** `MiningFeedback`의 `brokenAt`(2초 지나면 지움)과 `matcher.early`(맞춤 창 0.25초가 지나면 지움)는 시간으로만 정리한다. 채우는 쪽이 서버 이벤트(NodeBroken)와 내 MineHit뿐이라 T18 동안은 이 시간 정리를 상한으로 받아들인다. 건수 상한(early 8, brokenAt 32)은 T18 뒤 고치기 묶음에 넣는다 |
+| W4-26 | **디자인 문서의 작은 고침.** 검수가 짚은 문장 셋(VDOC-1~3: UI 스펙 6.4의 `Setting_Guide`를 읽는 쪽, 5.6.1의 입력 `E`·`X`, 변경 기록 행의 절 번호, 레벨 디자인 새 줄의 빼기 글자 17자)과 `build/README.md`의 설계 원본 버전(v0.2.6)은 PM이 커밋 전에 고쳤다(design `52736f4`에 들어 있다). 기준 문서 2.5 목록 밖의 낡은 문장 일곱 곳(VDOC-4. UI 스펙 6.2 트리의 `TouchHint.Pin` 아래 `Pulse` 포함)은 T19 전 문서 묶음에서 고친다 |
+| W4-27 | **T18 뒤 고치기 묶음 후보(4a가 남긴 것).** ① `MiningFeedback.playBreak`의 nodeId nil·NaN 가드 한 줄(VFA-1) ② `SettingsController.onAttribute`의 baseline 조건(VFB-2: 메아리가 1초 넘게 늦으면 다시 누른 설정 하나가 버려진다) ③ `ShopController.onModalChanged`에서 상점을 열 때 `coinOverride = nil`(VFB-3) ④ W4-25의 건수 상한 ⑤ T18에서 보이면: 패드 A로 구매할 때 캐릭터가 점프하면 모달이 열린 동안 ButtonA를 Sink, 깨진 뒤 HP 바가 1.6초 남으면 `NodeUi`의 attach·refresh 순서 |
+| W4-28 | **알려진 한계로 적는다.** VT15-12의 예측 맞춤은 늦은 MineHit 뒤에는 연출이 도착 때 나고, 스윙 간격이 0.45초 이하인 곡괭이에서는 손을 뗄 때까지 그렇게 이어질 수 있다. 빠른 곡괭이(4단계 이상)가 들어오기 전에 맞춤 창(`matchWindowMs`)과 함께 다시 정한다. `playBreak`는 실제로 깨진 노드에만 부른다(깨지지 않은 노드에 부르면 그 노드의 내 타격 연출이 1초 빠진다) |
+| W4-29 | **스캔 운영.** 작업 에이전트의 자기 범위 스캔은 고친 스크립트만 돌린다. `ServerScriptService` 전체 뿌리 스캔은 정보보안 SCAN과 완결성 점검만 한다(전체 스캔은 `QAOwners`의 Source를 메모리에서 읽는다. 이번 출력에는 경로·줄 번호·규칙 이름뿐이었고 걸린 줄은 없었다) |
+| W4-30 | **2장 밖 변경.** 머리 주석 네 곳(`MiningFeedback`, `NodeUi`, `ActionController`, `HudController`)과 FD·DOC가 보고한 문장 일관성 수정은 받아들이고 기록만 한다(동작하는 코드가 아니다) |
+| W4-31 | **T18을 나눠 돌린다.** 먼저 묶음 A만 돌려 부팅과 '최소화된 창에서 입력 도구가 듣는지'를 본다. 그 결과로 B~F의 순서를 정한다(입력이 안 들으면 값으로만 보는 D·E를 앞에 두고 정직한 15분이 든 C·F는 CEO가 창을 띄운 뒤로 미룬다). 4a가 넘긴 확인(9.4)은 워크플로의 `prior`로 묶음마다 넘긴다 |
+
+### 9.3 이렇게 읽는다 (앞 장과 다른 문서에 남은 4a 전 값)
+
+- `SpireBack` 상자는 (-2.5, -318), 가림 바위 `Rock1`은 (-7.0, -314.5), `Secrets` 해시는 `80169378/69`다. 이월 문서(`2026-11-15-wave3-carry.md`) 0장·3.8, 계획 W3-50 행과 A-Z5b, 이 문서 2.3·2.4·3.4·3.8에 남은 (0, -318)과 `8cb52adb/69`는 4a 전 값이다.
+- 스크립트 요약은 `count=98 digest=52dbdb73 bytes=7691`다. `digest=59519009`는 4a 전 값이다.
+- `forceHit`의 `userId`는 -100 이하 정수만 받는다. 그 밖(양수, 0, -99, 소수, 실제 계정 번호)은 `BadArgs`가 정상이다. `userId`를 빼면 대상 플레이어가 친다. 이월 문서 4.1의 '다른 플레이어 id도 받는다'는 4a 전 동작이다.
+- 부팅 줄은 `nodes ready nodes=<만든 수> slots=<슬롯 수>`다(기대 `nodes=192 slots=192`). 이월 문서 4.2의 3번은 4a 전 모양(`nodes=192` 하나)이다.
+- `Core.Log`의 사본 시험: `TestLog`가 없는 폴더에서도 오류가 나지 않는다. 다만 `Log.summary`를 부르려면 `SessionMetrics` 스텁이 필요하다(VT14-3b. 4a에서 고치지 않았다). 이월 문서 4.4의 'TestLog 스텁' 문장은 이렇게 읽는다.
+- 평소 Play의 저장 모드는 여전히 Mock이다. `DEV_STORE_ALLOWED = true`여도 Edit의 `ServerStorage`에 `QA_PERSIST`가 없으면 Dev 스토어를 쓰지 않는다. 묶음 D가 끝나면 그 속성을 지우고 속성 0개를 확인한다(남으면 다음 Play가 모두 Dev 스토어를 쓴다).
+- 이 문서의 길 거리 '13.24'는 `99_validate` 행에는 13.2로 나온다. 절벽 면 장식 모서리 '0.82'는 실측 0.83(0.8267)이다.
+- 2.3 VT17-5 확인 사례의 'Config 한 칸을 nil로'는 표가 얼어 있어 쓸 수 없다. 오류 주입은 '가짜 sfx가 `ui_deny`에서 던지게' 하는 방법을 쓴다.
+- hq 문서가 적은 디자인 문서 줄 번호는 밀렸다(레벨 디자인 649·737·753·1193 → 650·738·754·1214, `BarrierOnly` 행 509 → 510). 줄 번호 대신 절 제목으로 찾는다.
+- FB 작업이 편집 세션에 끊지 못한 `LogService.MessageOut` 연결 1개를 남겼다(Studio를 다시 열면 사라지고 저장에는 들어가지 않는다). Play를 시작하면 출력 창이 비워지므로 Play의 `[SMT][Shop]` 줄과 섞이지 않는다.
+
+### 9.4 T18이 이어받는 확인 (완결성 점검이 모은 30건)
+
+묶음마다 자기 항목 id에 해당하는 줄을 같이 본다. 워크플로가 이 목록을 `prior`로 묶음마다 넘긴다.
+
+- K2-11 부팅 줄: Play 시작 뒤 Server 출력에서 '[SMT][Node][I] nodes ready nodes=192 slots=192'를 찾는다. 기대: nodes(만든 수)와 slots(슬롯 수)가 둘 다 192이고 Workspace.Nodes 자식 수와 OreNode 태그 수도 192. nodes가 작으면 'node build failed <키>' 오류 줄이 같이 있어야 한다.
+- K2-13 노드 id 상한(그 Play의 맨 마지막): advanceNodeIds { n = 2147483647 }로 다음 id를 2147483646까지 올리고 리스폰으로 id를 다 쓴 뒤, 살아 있는 노드에 forceRespawn { id }. 기대: { ok = true, count = 0, ids = {} }, nodes { ids = { id } }로 본 그 노드가 dead = false·hp 그대로, MineStart해도 NodeGone·MINE_NONODE 없음, 'node id exhausted' 오류 줄은 전체 1줄. 죽은 노드에 부르면 count 0이고 죽은 채.
+- K2-12 앞 forceHit의 userId: 살아 있는 노드에 forceHit { nodeId, times = 1, userId = x }. x가 77, 1, 0, -99, -100.5, 실제 계정 번호이면 { ok = false, code = 'BadArgs' }이고 nodes의 hp·가방·nodeStats 그대로. x가 -100, -101이면 ok = true(가짜 기여자). userId를 빼면 대상 플레이어가 친다. 다인 보상 재현은 -100 이하 가짜 기여자와 CEO 계정을 섞고 끝나면 setRewardMode를 LastHit으로 되돌린다(T18-C13).
+- 틈 2: Play(Studio)에서 forceHit·forceRespawn·setNodeHp·advanceNodeIds·state가 4a 전처럼 열려 있는지 본다(K2-12·K2-13이 돌면 된다). 게시본에서 닫히는 것은 Play로 만들 수 없으니 T18M의 부팅 줄 qa=absent(G-28)와 T21 수동 점검으로 본다.
+- VT14-1 (K5-08): 목표 단계가 상점·'없음'으로 넘어갈 때와 상인·노드 안내로 바뀔 때 화살표와 길 안내가 4a 전과 같게 보이는지. 기대: 보이는 동작은 같다(GuideKind만 바뀌고 같은 좌표의 GuideTarget은 다시 쓰지 않는다).
+- VT14-3 (K3-06, K5-11): 출력의 '[SMT][Beat] uid=<UID> t=<초> kind= id='와 '[SMT][Trip] uid=<UID> t=<초> ...' 줄에서 t가 0이 아니고 키 순서·모양이 4a 전과 같은지, testLogDump의 beats·trips가 쌓이는지.
+- DEV-01 (G-18, K5-11, K2-10 둘째 회차, G-29): 평소 Play의 부팅 줄은 mode=Mock 그대로. PM이 Edit에서 ServerStorage에 QA_PERSIST = true를 둔 Play에서만 mode=Dev가 나오고 _Dev 왕복·재접속 이어하기·deadSessionProbe를 본다. 그 회차가 끝나면 QA_PERSIST를 지우고 ServerStorage 속성 0개를 확인한 뒤 저장한다(남기면 다음 Play가 모두 Dev 스토어를 쓴다).
+- K2-06 (VT15-13): 돌을 20번 깨며 깨짐 소리 뒤 1초 안에 같은 노드의 hit 소리가 또 나는지, 한 방 컷에서 평범한 '-N'이 따로 뜨는지 센다(SoundService.SmtSfx의 hit·break·break_one과 PlayerGui의 World_FloatText 8개를 읽기만). 기대: 깨진 뒤 1초 안 hit 0번, 한 방 컷 글자 1개('-N' + 한 방). MineHit이 NodeBroken보다 먼저·나중에 온 횟수도 적는다. 글자만('한 방!') 나오면 그때 노드 기록이 사라졌는지 적는다.
+- K2-05 (VT15-12): 지연 0.15초 회차는 hit 소리 수와 서버 타격 수(state.mining.hitsTotal)의 차이가 1 이하이고 소리가 타격 순간에 나는지. 지연 0.25초 회차는 창 가장자리라 일부가 두 번 나거나 MineHit 도착 때(스윙 시작 뒤 0.4~0.5초) 날 수 있다. 횟수와 소리 시점, 소리가 한 번도 안 난 타격 수를 적는다. 곡괭이 2단계(간격 0.48초)로도 한 번 본다.
+- K2-07 (VT15-14): 주변에 다른 광석이 없을 때 돌을 깨고 World_NodeHp.Enabled가 false가 되는 시각을 매 프레임 읽는다. 기대: 약 0.15~0.2초. 다음 광석이 있으면 바로 옮겨 붙고 계속 켜져 있다. 1.6초쯤 남으면 깨진 직후 setTarget 전에 refresh가 먼저 불린 순서(가방 속성 신호)인지 시각을 적는다.
+- N1 (터치 에뮬레이터 회차, CEO가 기기 화면을 바꿔 줄 때): PlayerGui.Hud.Canvas.TouchHint.Pin 아래 Pulse(UIScale)가 정확히 1개인지, 첫 힌트 뒤 Pulse.Scale을 0.25초 간격으로 읽어 3초 동안 1.0~1.06, 그 뒤 1.0인지, 힌트가 다시 뜨면 새로 3초 맥동하는지, 판매 모드에서 맥동이 끊겨 다시 시작하지 않는지 본다. 이펙트 줄이기를 켠 Play에서는 1 고정. 허용 목록 비교는 Pulse가 생긴 뒤에도 unlisted=0이어야 한다. 에뮬레이터를 못 쓰면 BLOCKED로 적고 T18M 실폰이 이어받는다.
+- K7-07 (N2): 상인을 등진 채 판매해 HudFx.Canvas.FlyLayer에 생기는 Fly 칩의 처음 Position을 읽는다. 기대: 레이어 가로 가운데·세로 60%를 UI 배율로 나눈 값(PC 1080p, 배율 1.5이면 (640, 432)). 배율이 1이 아닌 화면 크기 둘에서 본다. 광석 칩도 한 번. WorldToViewportPoint와 AbsolutePosition 차이(인셋)가 보이면 고치기 묶음에 올린다.
+- 기준선 (T18-C11): 4a 뒤 첫 Play가 11-15 기준선(점수 0, 신호 0, 드롭 0, 오류 0)보다 나쁘면 4a가 건드린 14개 스크립트를 먼저 본다. 정직한 회차의 state.remote(MineStart·MineStop·SettingsSet·ShopBuy 건수 모양)가 4a 전과 같은지 본다.
+- K4-09 (VT17-3, 패드): 패드 Y로 상점을 열고 십자키, Next 카드에서 A, B를 차례로 누른다. 기대: 첫 선택은 첫 카드(Card_1)이고 닫기 단추가 아니다. A로 구매가 되고 캐릭터가 점프하지 않는다(점프하면 고치기 묶음에서 모달이 열린 동안 ButtonA를 Sink). B로 닫으면 선택이 풀린다. 설정의 첫 선택은 Rows의 첫 줄(Row_LowFx). 스크롤 틀 자체(CardScroller, Rows)가 선택되는지와 '다음!' 카드에서 스크롤이 밀리는지도 적는다(VT17-3b 판단 자료).
+- K4-09 둘째 가지 (Edit에서 Start 연결을 못 본 부분): 마우스로 상점을 연 뒤 패드 버튼을 누르면 첫 카드가 선택된다. 카드 하나를 골라 둔 채 마우스를 건드렸다가 패드로 돌아오면 고른 카드가 그대로다. 입력 도구가 입력 방식을 못 바꾸면 T18M 때 실제 패드로 확인한다.
+- K4-08 (VT17-4·5, 지연 0.25초 회차): 곡괭이 2단계 구매를 누르고 바로 가방 탭으로 바꾼다(코인이 모자란 상태로도 한 번). 기대: 가방 2단계 단추 글자는 '구매', 보이는 구매 단추는 모두 잠긴 채, 응답 뒤 가방 카드에 스탬프·흔들기 없이 토스트와 소리만, 서버가 받은 ShopBuy는 (Pickaxe, 2) 한 번, 응답 뒤 0.5초가 지나면 다음 구매가 된다. 탭을 안 바꾸면 곡괭이 카드에 스탬프(코인 부족이면 흔들기).
+- K4-10 (VT17-7): 설정에서 이펙트 줄이기를 켜고 상점·설정을 열고 닫는다(눈 또는 screen_capture). 기대: 뒤 어둡게가 약 0.1초에 서서히 어두워지고 패널은 떠오르지 않고 바로 제자리. 끄면 0.15초 페이드와 패널 18dp 떠오름. 딤 페이드만으로 충분한지 적는다.
+- K5-05 (P10): 첫 판매로 목표 3단계를 끝낼 때 goal_done 소리가 한 번만(토스트가 뜰 때) 나는지 세고 시각을 적는다. 영수증 때문에 토스트가 0.6초 미뤄져도 두 번 들리지 않아야 한다.
+- VT17-1: 설정에서 이펙트 줄이기·길 안내·화면 크기·언어를 한 번씩 바꾸고 닫은 뒤 서버 state.remote의 SettingsSet 처리 건수를 본다. 기대: 입력 1건당 1번, 접속 때와 패널을 열 때 0건, REMOTE_BADARGS·속도 제한 0.
+- VT17-5·6: Play 동안 출력에 '[SMT][Shop] 구매 대기 표시 오류'·'응답 처리 오류'·'구매 뒤 표시 오류' 줄이 0줄인지(보이면 그 사건을 보고한다). 구매 뒤 상점을 닫았다 다시 열 때 머리 코인이 실제 코인과 같은지.
+- K8-06 SpireBack 겹침: Studio 창을 앞에 둔 상태에서 동쪽 (7, 5, -311)에서 (-2.5, 2.5, -318)을 본다(카메라 잠금). 기대: 상자 어느 부분도 절벽 면 장식에 안 묻히고(가장 가까운 간격 1.38) 반짝이 (-2.5, 5.46, -318)·(-2.0, 6.26, -318)이 벽에 안 걸린다. 앞에서 볼 때는 (-2.5, 4, -311)을 쓴다((-2.5, 4, -306)은 수정 첨탑 안이다).
+- K8-05 SpireBack까지 걸어가기: 길 끝에서 (-2.5, -313.5)까지 걸어간다. 기대: 닿는다, 카메라가 절벽에 안 낀다(절벽 콜라이더 앞면 z -322, 상자 중심에서 4.0). 서는 자리의 바닥은 슬랩 윗면 0.40이다. 상자 뒤쪽 모서리 둘이 슬랩보다 0.16 떠 있는데 눈에 띄면 적는다.
+- K9-08 허용 목록 비교: Workspace.Zone1.Secrets 아래 DISABLED 개수 기대 69(폴더 1 + 자손 68: Part 51, Model 8, Attachment 4, Folder 5).
+- T18 시작 값: 스크립트 요약 count=98 digest=52dbdb73 bytes=7691, Secrets 해시 80169378/69(나머지 열한 곳은 웨이브 3 값), 맵 지문 BasePart 1,449·합 (-6669.09, 12177.31, -173080.35), 태그 Ground 14·Cache 4·BarrierOnly 11·OreSpawn 192. 99_validate와 snapshot을 T18에서 다시 돌리려면 조각(lib/00_common, data/zone1_layout, 99_validate)을 다시 올려야 한다(지금 Studio에는 없다).
+- K8-07: NorthEastLedge 디딤돌을 점프 없이 걸어서 오른다((54, 0.4, -100)에서 동쪽으로 Step1 → Step4 → 턱). 윗면 사슬은 0.40 → 1.30 → 2.30 → 3.30 → 4.20 → 5.00(한 칸 최대 1.00)이다. 기대: 걸어서 턱 윗면 5.0에 선다. 못 오르면 레벨 디자인 6.3의 '걸어서도 오른다' 문장을 고친다.
+- K1-09와 설정 화면: Studio Play에서 로딩 화면 VersionLabel과 설정 Footer 글자를 Client에서 읽는다. 기대: '빌드 0 · 서버 studio'.
+- K7-05·K2-07 월드 GUI 구조: Client에서 PlayerGui.World_NodeHp의 자식(Scale, Root > Pop·NameChip·HpTrack·HeavyChip)과 Adornee(Workspace.ClientFx.NodeHpAnchor), World_FloatText 8개(Scale, Root > Main·Sub), FloatAnchor 8개를 읽고 HP 바가 노드 윗면 위 1.4에 뜨는지 본다. 기대: UI 스펙 5.4 트리와 같다.
+- 판매 연출과 토스트 구조: 판매 직후 PlayerGui.World_SellReceipt의 Size가 240x200이고 Root(CanvasGroup)·Pop·Card(폭 200, Position (0.5,0,1,-20))인지, 외곽선과 합계 팝이 잘리지 않는지. 토스트가 떠 있을 때 Toasts.Canvas.ToastStack 직계가 Frame Toast_<id>이고 그 안에 CanvasGroup Group(Position (-16,-8), Size (1,32,1,16))이 있는지.
+- 빈 가방 판매 입력: 상인 12스터드 안에서 가방 0kg으로 E(패드 X)를 누른다. 기대: Sell 전송 0, 토스트 toast.nothing_to_sell과 흔들기(3초 쿨다운).
+- Z5a(웨이브 5로 넘김): 서버가 읽는 SpireBack 위치는 GetPivot (-2.5, 1.31, -318), 프롬프트 자리는 (-2.5, 3.96, -318)이다. 좌표 표를 따로 만들면 x = -2.5를 쓴다(조건 4a-C15).
