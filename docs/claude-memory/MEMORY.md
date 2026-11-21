@@ -4,4 +4,4 @@
 - [CEO delegates decisions](ceo-delegates-decisions.md) — "알아서 최적화로 진행해" means: adopt PM recommendations, record as delegated, keep going
 - [Preserve human edits in Notion](notion-preserve-human-edits.md) — check version history before agents rewrite Notion; never clear the CEO's checks
 - [CEO wrap-up means stop now](ceo-wrapup-means-stop-now.md) — "작업 마무리지어"·"다음에 이어서하자" = done for now, usually shutting down the PC: stop workflows, snapshot-commit and push within minutes
-- [Evening long runs: ask first](evening-long-runs-ask-first.md) — CEO chose "내일 아침에" over an overnight Studio build (2026-11-14); don't default to starting long runs at night
+- [Evening long runs: ask first](evening-long-runs-ask-first.md) — ask before starting Studio-modifying runs in the evening; the answer varies ("내일 아침에" on 2026-11-14, "오늘 계속 작업해" on 2026-11-21)
