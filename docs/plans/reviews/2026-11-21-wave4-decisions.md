@@ -986,6 +986,7 @@ CEO는 11-21 16:30에 "이어서 진행해", 16:5x에 "오늘 계속 작업해",
 - 창 상태: Play를 켠 뒤 Client에서 1초 동안의 `RenderStepped` 횟수를 한 번 잰다. 20 미만이면 Studio 창에 포커스가 없거나 창이 최소화된 것이다(약 15fps). 그 사실을 보고의 numbers에 적고 계속한다. 창을 직접 띄우거나 포커스를 주지 않는다. `screen_capture`가 하얗게만 나오면(창 최소화) 화면으로 판정하는 항목은 '못 봄(창 최소화)'으로 적고, 같은 것을 Client 데이터모델의 값(요소가 있는지, `Visible`·`Enabled`·`AbsolutePosition`·`AbsoluteSize`·글자)으로 볼 수 있으면 그것으로 '일부'를 적는다. 포커스를 잃는 순간 채굴 홀드가 풀릴 수 있다(MiningInput의 `WindowFocusReleased`): 타격 수가 모자라면 `state.remote.handled`의 `MineStop`이 손을 떼지 않았는데 늘었는지 본다.
 - 입력 도구가 듣는지 첫 Play에서 먼저 본다: `character_navigation`으로 5스터드 걷기, `user_keyboard_input`의 `ButtonR2` 0.5초. 안 들으면 입력이 필요한 항목을 '못 봄'으로 적고 서버 QA와 `state`로 볼 수 있는 것만 한다.
 - 정직한 15분이 유효하려면(W4-21): 그 Play에서 값을 바꾸는 QA 명령 0, 15분 동안 깬 노드 30개 이상·판매 3회 이상·구매 1회 이상. 모자라면 20분까지 늘린다. 창이 최소화돼 15fps로 돈 회차는 그 사실을 적는다. 그 조건에서 상한표를 통과하면 통과로 적고, 넘으면 '일부(15fps)'로 적어 PM이 포커스가 있는 상태에서 다시 돌릴지 정한다.
+- Play 중의 Server·Client 데이터모델에서는 3.2 T-1의 기록기처럼 `shared.__T18…` 키를 써도 된다(Stop하면 사라진다). Edit의 `shared`에는 아무것도 남기지 않는다. 증거 파일은 묶음 지시문의 `outDir` 아래에 둔다(3.2 E-1의 't18/<회차>/'는 그 폴더 아래로 읽는다).
 - 끝낼 때: 보고(StructuredOutput)와 같은 내용을 `outDir`의 `T18-<묶음>-report.json`으로도 남긴다(계정 번호를 가린다. 워크플로가 끊겨도 남게).
 
 ### 3.1 묶음 표
