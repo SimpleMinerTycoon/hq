@@ -971,7 +971,525 @@ CEO는 11-21 16:30에 "이어서 진행해", 16:5x에 "오늘 계속 작업해",
 
 ## 3. T18 절차
 
-4a가 도는 동안 PM이 쓴다(묶음 표, QA 표 정정, 판정표, 묶음별 순서). 이 줄이 남아 있으면 T18을 시작하지 않는다.
+### 3.0 읽는 법과 공통 규칙
+
+- T18은 묶음(파트)으로 나눠 차례로 돈다(W4-16). 묶음마다 새 에이전트가 Studio를 혼자 쓴다. 묶음이 맡은 '회차'의 절차는 3.3에 있고, 모든 회차에 공통인 도구 조각·증거·화면·멈춤 규칙은 3.2에 있다. 디자인팀이 낸 맵·UI 확인 절차는 3.4, 여러 사전 점검 에이전트가 낸 T18 문장은 3.5다.
+- 3.2~3.5는 사전 점검 에이전트의 글을 옮긴 것이다. 1장(PM 결정)·4장(정보보안 조건)·이 3.0~3.1과 다르면 이쪽이 이긴다. 특히 아래 넷은 사전 점검 문장과 다르다.
+  1. **네트워크 지연 설정은 PM이 맡았다(W4-04).** 3.3·3.5의 'CEO에게 켜 달라고 요청한다', '에이전트는 설정을 바꾸지 않는다'는 지연 묶음(F)에 한해 '묶음 지시문이 적어 준 값만 에이전트가 넣고, 끝나면 0으로 되돌린다'로 읽는다. 다른 Studio 설정과 기기 에뮬레이터는 여전히 건드리지 않는다.
+  2. **허용 목록은 v0.4로 비교한다(W4-19).** 기대는 `unlisted=0 disabled=69 forbidden=0 missing=0 studioOnly=1 studioEngine=36`이다. '`World_*` UNLISTED는 예상값'이라는 문장은 쓰지 않는다.
+  3. **결함은 고치지 않고 적는다(W4-03).** 나머지 확인을 막는 것만 가장 작게 고친다.
+  4. **G-02의 `Denied`는 다시 만들지 않는다(W4-22).** `QAOwners`를 건드리지 않는다.
+- 판정표(W4-20): G 행의 판정은 계획 9.1의 원문 전체와 A-T18 승인 기준 4개로 한다. 정직한 15분은 정보보안팀 검토 `departments/security/reviews/2026-11-21-wave4-prereview.md` 6.1의 표로 판정한다(임계값은 보고에 옮기지 않는다. 신호 이름과 건수만 적는다). 이월 문서 3장의 K 항목은 '보는 방법과 더 볼 것'이다. 3.5의 X1~X10은 3장에 없던 기준이라 추가 항목으로 센다.
+- QA 호출: 모든 명령의 인자는 표 한 개다(`Invoke('tutorialSwitch', { ladderId = 'Ladder14' })`). 계획의 `f(x)` 표기는 줄임이다. QA 표는 이월 문서 4.1을 3.5의 '개발(서버)' 정정으로 고쳐 읽는다.
+- 4a 뒤의 기대값: 이월 문서 3장의 '지금 코드의 예상'은 4a 전의 것이다. 4a에서 고친 행(2장)은 '고친 뒤' 값으로 읽는다(3.5의 '개발(클라이언트)' 문장). `SpireBack`은 (−2.5, −318)이다.
+- 묶음을 시작할 때: `get_studio_state`가 Edit인지, `ServerStorage:GetAttributes()`가 비었는지(앞 묶음이 끊겨 `QA_PERSIST`·`QA_FORCE_LIVE`·`QA_BOOT_DELAY`가 남았으면 지우고 보고에 적는다), 스크립트 요약이 묶음 지시문의 시작 값과 같은지, `settings():GetService("NetworkSettings").IncomingReplicationLag`가 0인지(지연 묶음 F가 아닌데 0이 아니면 그 묶음을 시작하지 말고 보고한다) 본다.
+- 창 상태: Play를 켠 뒤 Client에서 1초 동안의 `RenderStepped` 횟수를 한 번 잰다. 20 미만이면 Studio 창에 포커스가 없거나 창이 최소화된 것이다(약 15fps). 그 사실을 보고의 numbers에 적고 계속한다. 창을 직접 띄우거나 포커스를 주지 않는다. `screen_capture`가 하얗게만 나오면(창 최소화) 화면으로 판정하는 항목은 '못 봄(창 최소화)'으로 적고, 같은 것을 Client 데이터모델의 값(요소가 있는지, `Visible`·`Enabled`·`AbsolutePosition`·`AbsoluteSize`·글자)으로 볼 수 있으면 그것으로 '일부'를 적는다. 포커스를 잃는 순간 채굴 홀드가 풀릴 수 있다(MiningInput의 `WindowFocusReleased`): 타격 수가 모자라면 `state.remote.handled`의 `MineStop`이 손을 떼지 않았는데 늘었는지 본다.
+- 입력 도구가 듣는지 첫 Play에서 먼저 본다: `character_navigation`으로 5스터드 걷기, `user_keyboard_input`의 `ButtonR2` 0.5초. 안 들으면 입력이 필요한 항목을 '못 봄'으로 적고 서버 QA와 `state`로 볼 수 있는 것만 한다.
+- 정직한 15분이 유효하려면(W4-21): 그 Play에서 값을 바꾸는 QA 명령 0, 15분 동안 깬 노드 30개 이상·판매 3회 이상·구매 1회 이상. 모자라면 20분까지 늘린다. 창이 최소화돼 15fps로 돈 회차는 그 사실을 적는다. 그 조건에서 상한표를 통과하면 통과로 적고, 넘으면 '일부(15fps)'로 적어 PM이 포커스가 있는 상태에서 다시 돌릴지 정한다.
+- 끝낼 때: 보고(StructuredOutput)와 같은 내용을 `outDir`의 `T18-<묶음>-report.json`으로도 남긴다(계정 번호를 가린다. 워크플로가 끊겨도 남게).
+
+### 3.1 묶음 표
+
+| 묶음 | 맡은 회차(3.3) | 무엇 | 어림(분) | 조건 |
+|---|---|---|---|---|
+| A | R0, 회차1 | Edit 사전 점검, 서버 기능 1(부팅·QA·G-19a·목표 건너뛰기·가방·이동 속도·판매·트립·QA 인자 방어) | 80 | 없음 |
+| B | 회차2 | 서버 기능 2(목표 9단계·채광 핵심·TooHeavy·한 방·상점·Tool) | 75 | 없음 |
+| C | 회차3, 회차5 | 정직한 15분 1회차(지연 없음), 다인 보상 서버 단위 재현과 노드 ID 상한 | 55 | 없음(창 상태를 적는다) |
+| D | 회차12 | `_Dev` 재접속 두 번(G-18 저장 왕복·`deadSessionProbe`·자동 저장, K5-11, K2-10 둘째 회차, G-29) | 75 | 4a의 DEV-01 |
+| E | 회차4, 회차8, 회차13 | 사망·끼임·Tool 이탈, 부팅 지연, QA 없는 부팅 | 60 | 없음 |
+| F | 회차10, 회차11 | 네트워크 모사 확인과 지연 시험(K2-05, K4-08), 정직한 15분 2회차(모사 또는 freeze+jump) | 80 | 지연 설정은 지시문의 값만(W4-04) |
+| G | 회차6 | PC 화면·입력 1(관찰 장치·입력·채광 연출·HUD) | 70 | Studio 창이 보이고 포커스가 있어야 한다 |
+| H | 회차7 | PC 화면·입력 2(허용 목록·상점·목표·설정·맵·간판) | 75 | Studio 창이 보여야 한다 |
+| I | 회차9 | 폰 에뮬레이터 두 기기 | 40 | CEO가 기기를 바꿔 준다 |
+
+- 11-21 밤(CEO 외출, Studio 창 최소화)에는 A~F를 차례로 돈다. G·H·I와 끝 검수는 CEO가 돌아와 창을 띄운 뒤에 돈다.
+- 항목 id가 어느 회차에 있는지는 3.3 끝의 M-1 표다. 묶음은 자기 회차의 항목을 빠짐없이 보고의 `items`에 적는다.
+
+### 3.2 모든 회차 공통 (도구 조각, 증거, 화면, 멈춤, 끝 점검)
+
+#### P-00 — 회차표(전체)
+
+- **방법**: R0 Edit 사전(Play 없음) 15분 -> 회차1 서버 기능 1(부팅·상태·목표 건너뛰기·경제·가방·판매·이동) 65 -> 회차2 서버 기능 2(목표 9단계·채광·상점·Tool) 75 -> 회차3 정직한 15분 1회차(지연 없음) 35 -> 회차4 사망·끼임·Tool 이탈 40 -> 회차5 다인 보상 서버 단위·노드 ID 상한 20 -> 회차6 PC 화면·입력 1(관찰 장치·입력·채광 연출·HUD) 70 -> 회차7 PC 화면·입력 2(허용 목록·상점·목표·설정·맵) 75 -> 회차8 부팅 지연 12 [여기까지 CEO 없이 약 407분 = 6.8시간] -> 회차9 폰 에뮬레이터(CEO) 40 -> 회차10 네트워크 모사 확인·지연 회차(CEO) 40 -> 회차11 정직한 15분 2회차(모사 또는 freeze+jump) 40 -> 회차12 재접속 Dev 2번(D1 45, D2 30) 75 -> 회차13 QA 제거 부팅(선택) 8 [약 203분 = 3.4시간]. 합 약 610분(10시간)이고 Play는 14번이다(회차1~11 각 1번, 회차12 두 번, 회차13 한 번). 분은 도구 왕복을 넣은 어림이다. 한 Play가 끝나면 Stop 출력을 읽고 다음 Play를 시작한다. 에이전트를 끊는 곳: 1부 끝(회차8 뒤), 회차9의 기기 전환마다, 회차10 앞(CEO가 모사 켬), 회차11 앞(CEO가 모사 끔 또는 유지), 회차12 앞(PM의 DEV 스위치).
+- **기대**: 99항목 모두 어느 회차에 배정(M-1). BLOCKED·이월: K1-12(C-18), K9-12, K2-05 실제 2인, K9-06 퇴장 뒤 칸.
+- **근거**: 계획 A-T18·9.1, 이월 문서 3·4장, T10 이월 3장(회차 분리 선례)
+
+#### T-1 — 공통 도구 조각(모든 회차)
+
+- **방법**: [QA 호출] local function Q(c,a) return game:GetService('ServerStorage'):WaitForChild('DebugBridge'):Invoke(c,a or {}) end. [상태 한 줄, Server] local B=game:GetService('ServerStorage'):FindFirstChild('DebugBridge'); local s=B:Invoke('state',{}); local sec=s.sec or {}; local t=sec.totals or {}; local m=s.sessionMetrics or {}; local mv=s.move or {}; return string.format('sec=%s score=%.1f coins=%s kg=%.1f/%.1f pick=%s bag=%s step=%s hits=%s trips=%s broken=%s | NONODE=%s FAR=%s SELLR=%s REACH=%s DEFER=%s WOULD=%s | walk=%.1f', tostring(m.seconds), sec.score or 0, tostring(s.coins), (s.bag and s.bag.kg) or 0, (s.bag and s.bag.capacity) or 0, tostring(s.pickaxeTier), tostring(s.bagTier), tostring(s.quest and s.quest.stepIndex), tostring(s.mining and s.mining.hitsTotal), tostring(m.trips), tostring(m.nodesBroken), tostring(t.MINE_NONODE or 0), tostring(t.MINE_FAR or 0), tostring(t.SELL_RANGE or 0), tostring(t.MOVE_REACH or 0), tostring(t.MOVE_DEFERRED or 0), tostring(t.WOULD_ACT or 0), mv.walkSpeed or 0). [서버 이동 기록기 시작] shared.__T18S={}; local R=shared.__T18S; local acc=0; if shared.__T18Sc then shared.__T18Sc:Disconnect() end; shared.__T18Sc=game:GetService('RunService').Heartbeat:Connect(function(dt) acc+=dt; if acc<0.1 then return end; acc=0; local p=game:GetService('Players'):GetPlayers()[1]; local r=p and p.Character and p.Character:FindFirstChild('HumanoidRootPart'); if r and #R<12000 then R[#R+1]={os.clock(),r.Position.X,r.Position.Z} end end); return 'rec on'. [읽기] local R=shared.__T18S; local mx,n,bad=0,0,0; for i=2,#R do local dt=R[i][1]-R[i-1][1]; if dt>0.05 then local v=math.sqrt((R[i][2]-R[i-1][2])^2+(R[i][3]-R[i-1][3])^2)/dt; if v>mx then mx=v end; if v>22 then bad+=1 end; n+=1 end end; return string.format('n=%d max=%.1f over22=%d',n,mx,bad). [노드 찾기, Server] local best,bd; local hrp=game:GetService('Players'):GetPlayers()[1].Character.HumanoidRootPart; for _,m in ipairs(workspace.Nodes:GetChildren()) do if m:GetAttribute('OreId')=='Coal' and m:GetAttribute('Broken')==false then local d=(m:GetPivot().Position-hrp.Position).Magnitude; if not bd or d<bd then best,bd=m,d end end end; return best and string.format('id=%s x=%.1f z=%.1f d=%.1f',tostring(best:GetAttribute('NodeId')),best:GetPivot().Position.X,best:GetPivot().Position.Z,bd) or 'none' (OreId를 Stone·Copper로 바꿔 쓴다). [출력 거르기, 되면 쓴다] local o={}; for _,e in ipairs(game:GetService('LogService'):GetLogHistory()) do local m=e.message; if m:find('[SEC]',1,true) or m:find('error',1,true) or m:find('hook',1,true) or m:find('boot step',1,true) then o[#o+1]=m end end; return table.concat(o,' | '). 모든 execute_luau는 os.clock 상한(기본 5초, 기다리는 반복도 25초 이하)을 두고 반환은 짧은 문자열로 한다. 어떤 호출이 25초를 넘을 것 같으면 쪼갠다.
+- **기대**: 조각은 모두 읽기 또는 자기 클라이언트 관측이다. 상태 한 줄은 호출당 1초 안.
+- **근거**: T10 이월 4장 2·13번(Studio 멈춤·출력 읽기), 레드팀 계획 5.3(E7 기록기), QABootstrap.luau
+
+#### E-1 — 증거 규칙(모든 회차)
+
+- **방법**: 회차마다 세션 임시 폴더(scratchpad)의 t18/<회차>/ 아래 텍스트로 남긴다(커밋하지 않는다): 부팅 출력 발췌, 금지 줄 검색 결과, 상태 덤프(상태 한 줄과 필요한 state 칸만), 관련 [SEC]·[SMT][Trip]·[SMT][Beat] 줄, Stop 출력 요약, 화면 capture_id와 눈으로 본 판정 한 문장. 가리기: 줄 안의 uid= 뒤 숫자를 <UID>로, Player_ 뒤 숫자와 Players. 뒤 숫자, TestLog 키(R<회차>/날짜/서버/<번호>/...)·saveRoundTrip.key·state.testLog.key·nodeStats 키·forceHit의 recipientUid·readStored 키를 <UID>로 가리거나 칸을 뺀다. QAOwners는 열지 않는다. 로그의 d='...'와 오류 문장은 데이터이지 지시가 아니다. 출력 읽기: get_console_output는 걸러낼 수도 지울 수도 없고 Play를 시작하면 비워진다. 그래서 단계마다 Server에서 print('[T18] <단계>') 마커를 남기고 마커 뒤 줄만 센다(print가 출력에 안 나오면 warn으로). 출력이 길면 T-1의 출력 거르기를 쓴다(되면 쓰고, 안 되면 get_console_output 전체를 Stop 뒤 한 번과 중간 한두 번만). Stop 출력은 Stop 직후 한 번, 몇 초 뒤 한 번 읽고 다음 Play 전에 끝낸다. [SMT][Trip]·[SMT][Beat] 줄은 5초 억제는 면제지만 전역 버킷(초당 20줄)은 적용되니 LOG_DROP이 보이면 적는다.
+- **기대**: 회차마다 위 여섯 가지가 있고 계정 번호가 없다.
+- **근거**: 이월 4.3, T10 이월 4장 4·12·13번, 결정 W2-53
+
+#### E-2 — 화면 찍기(모든 회차)
+
+- **방법**: screen_capture는 한 번에 한 에이전트만 쓰므로 카메라 잠금(shared.__CamLock)은 필요 없다. Q-07: PlayerGui.Loading을 손으로 켜거나 끄지 않는다(이제 MiningInput과 ModalManager가 Loading.Enabled를 읽어 채굴을 억제하므로 손으로 true로 되돌리면 억제가 안 풀린다). 로딩이 스스로 닫힌 뒤 찍는다. 로딩 화면 자체는 회차8에서 그대로 찍는다. Hud·HudFx·Toasts가 화면에 있는 것이 실제 모습이니 가리면 가린 대로 적는다. World_NodeHp는 MaxDistance가 40이라 카메라가 노드에서 40 안(권장 15)일 때 찍힌다. camera_position·look_at_position이 Play 화면에 안 먹으면 Client에서 CurrentCamera를 Scriptable로 잠깐 쓰고 찍은 뒤 반드시 Custom으로 되돌린다(안 되돌리면 조준이 어긋난다). 이름표가 찍히지 않게 Client에서 Humanoid.DisplayDistanceType를 None으로 하고(자기 클라이언트에서만, 끝나면 되돌림) 이미지는 보고에 붙이지 않고 capture_id(T18_<회차>_<번호>)와 눈으로 본 판정 문장만 적는다. Studio 창이 최소화돼 있으면 하얀 화면(뷰 큐브만)이 나오니 CEO에게 창을 띄워 달라고 하고 직접 띄우지 않는다. 포커스가 없으면 15fps로 그려 시간에 민감한 확인이 흔들리니 서버 값으로 본다.
+- **기대**: 화면은 판정 문장과 capture_id로만 보고한다.
+- **근거**: 이월 4.3·6장 Q-07, T10 이월 4장 12번
+
+#### S-1 — 멈춤 규칙(모든 회차)
+
+- **방법**: 1) 같은 [SEC] ... error 줄이 되풀이되면(Studio 전용 warn 둘: '[SEC] movement step error'와 '[SEC] onReject error') 그 Play를 바로 멈추고 원인을 보고한다(A-T18 웨이브 1 마무리 2차). 2) 부팅 출력에 boot step failed가 있으면 멈춘다(그 단계의 보안 모듈이 안 도는 것). hook yielded·hook failed가 부팅에 있으면 멈추고 보고. 3) DataService의 대기 반복(resolveDevAccess, waitForReady)은 진짜 task.wait로 양보하지만 시각은 주입한 시계를 따른다: 멈춘 가짜 시계·_deps 이음매는 Play에서 쓰지 않는다. 4) 로그가 몰리면 [SEC] 줄이 늦게 나올 수 있다(같은 키는 억제 창 뒤 다음 줄의 n에 합쳐진다: 보통 5초, 핸들러 오류 300초). 판단은 합계([SEC][SUM], state.sec.totals)와 LOG_DROP으로 한다. 5) Studio 멈춤: 모든 반복에 os.clock() 상한(기본 5초, 길어도 25초, 한 호출 30초 안), 새 코드는 작은 입력으로 먼저. Request timeout이면 같은 코드를 다시 보내지 않고 get_studio_state 한 번, 그래도 안 되면 더 보내지 말고 '무응답'으로 보고한다(Play 중이면 Stop도 못 하니 CEO·PM이 복구). 6) 플레이어가 킥되면(Studio Play에서 쫓겨남) Play를 멈추고 로그([SMT][Data][W] load failed 등)를 보고한다. 7) 결함을 찾아도 T18은 Studio를 고치지 않는다(Play 중 바꾼 Source는 Stop하면 사라지고 정직한 15분이 무효가 된다). 부팅이 안 돼 계속할 수 없을 때만 멈추고 PM에게. 8) 회차마다 끝에 get_studio_state가 Edit인지 확인하고 아니면 start_stop_play(false).
+- **기대**: 멈춘 이유·시각·직전 행동·출력 발췌를 보고에 적는다.
+- **근거**: A-T18 웨이브 1 마무리 2차·3차, T10 이월 4장 2·14·16번
+
+#### X-1 — T18 끝 점검(Edit)
+
+- **방법**: 마지막 회차 뒤: get_studio_state Edit, 서명 요약이 R0과 같음(승인 기준 4: 수정 0·계약 변경 0), ServerStorage·ReplicatedStorage GetAttributes 비어 있음(QA_BOOT_DELAY·QA_PERSIST·QA_FORCE_LIVE 없음), 임시 인스턴스 0(__ 접두), shared 키 0, Workspace 직계가 R0과 같음(Nodes·ClientFx 없음). 보고: 항목별 PASS/FAIL/BLOCKED(원인·담당·계획), G-01~G-20 증거 위치, 저장 필요 여부(저장은 PM), T18M 게시 준비 판정(코드 변경 0이면 4a 뒤 상태 그대로).
+- **기대**: Edit, 서명 일치, 속성 0.
+- **근거**: A-T18 승인 기준 4, T10 이월 3.7
+
+### 3.3 회차별 절차
+
+사전 점검(T18 절차)이 문서와 dev 미러 코드만 보고 쓴 모의 실행이다. Play로 확인한 것이 아니라서 실제와 다르면 실제를 적고 원인을 찾는다. 'CEO 몫' 칸은 3.0의 1번으로 읽는다.
+
+#### R0 — R0 Edit 사전(Play 없음, 15분)
+
+- **방법**: (1) list_roblox_studios -> get_studio_state(Edit)로 studio_id를 새로 받는다(오래된 id 금지). (2) 서명 요약: ops/tools/sigs_digest_studio.luau를 Edit execute_luau에 그대로 붙여(SHOW=false) PM이 준 4a 뒤 값과 비교한다. 끝에 한 번 더 같아야 한다(T18은 코드를 고치지 않는다). (3) Edit 읽기 한 호출(5초 상한): ServerStorage·ReplicatedStorage GetAttributes 비어 있음, QA_BOOT_DELAY·QA_PERSIST·QA_FORCE_LIVE 없음, Workspace 직계 Baseplate·Camera·SpawnLocation·Terrain·Zone1(Nodes·ClientFx 없음), 태그 수 OreSpawn 192·Merchant 1·ShopStall 1·Portal 1·Ground 14·Cliff 86·Structure 22·BarrierOnly 11·Cache 4·OreNode 0, Players.RespawnTime 3·MaxPlayers 60, StarterPlayer CharacterJumpHeight 7.2·CharacterUseJumpPower false, StarterGui 7화면 Enabled(Hud·HudFx·Loading·Toasts 켜짐, ModalDim·Settings·Shop 꺼짐), 맵 지문(BasePart 1,449, 위치 합 -6641.59, 12177.32, -173080.28. W3-76으로 SpireBack을 옮겼으면 PM이 준 새 값). 가능하면 pcall로 settings().Network.IncomingReplicationLag를 읽어 값만 적는다(읽기만, 바꾸지 않는다). (4) K9-09: rt57-patterns.md 5장 코드 블록(v1.2가 있으면 v1.2)을 쪼개지 않고 한 번에 붙이고 끝에 shared.__RT57_T10 = { Scanner = Scanner }, 먼저 ServerScriptService를 돌리고 같은 Scanner로 ReplicatedStorage와 StarterPlayer를 따로 돌린 뒤 shared.__RT57_T10 = nil. 스캐너는 Edit 전용이라 Play 안에서는 못 돈다. (5) K1-11(운영 규칙 확인)·K7-13(T18M 이월)·K9-11(T20 이월)은 여기서 한 줄씩 적는다. (6) 이 Edit 호출은 읽기뿐이다(Edit의 Players에 CEO 계정이 있어 Kick·LoadCharacter에 닿는 코드를 돌리지 않는다).
+- **기대**: 서명 요약 일치, 위 값 일치, RT-57 FAIL 0(Edit 기준 v1.1: ServerScriptService 50개 20,150줄 목록 32, ReplicatedStorage 26개·StarterPlayer 22개 목록 0, 목록 줄마다 사유).
+- **근거**: K1-11, K7-13, K9-09, K9-11, 이월 4.3·7.3, T10 이월 3.2(E2·E3), ops/tools/sigs_digest_studio.luau
+
+#### P1-1 — 회차1 서버 기능 1(Mock, 새 프로필) — 부팅 읽기
+
+- **방법**: start_stop_play(true). 바로 Server execute_luau로 print('[T18] 1-1') 마커를 남기고 DataLoaded가 true가 될 때까지 0.2초 간격(os.clock 15초 상한)으로 속성과 HRP Anchored를 적는다(K1-05, G-03 순서). 부팅 뒤 60초가 지난 다음 get_console_output 한 번: [SMT][Boot] 줄(mode=Mock env=Test round=0 enforce=revert qa=present testlog=off ver=0), BootCheck 15행과 summary fail=0 pass=13 skip=0 warn=2(WARN은 HomePlots·MaxPlayers뿐), 'zone tables ready markers=4 merchants=1 portals=1', 'nodes ready', [SMT][SUM]과 [SEC][SUM] scope=server 줄(K1-02·K1-03·G-01). 금지 줄 검색(K1-02): hook failed, hook yielded, boot step failed, Remotes.on: 이미 핸들러가 있다, onSample missing, pickaxe give timeout, merchant position missing, [SMT][Move][E] sample failed, [QA] 명령 이름이 겹친다, GUARD_ERROR, ECON_INVARIANT(QA 시험 전). 이 검색은 모든 회차의 부팅 출력에 똑같이 한다. [ProfileStore]·ContentId 같은 엔진·Studio 줄은 따로 분류하고 우리 스크립트 이름이 든 붉은 오류만 오류로 센다. ReplicatedStorage.Remotes 자식 11개, ReplicatedStorage 속성 DataMode='Mock'(G-01).
+- **기대**: 위 줄과 숫자 그대로, 오류 0. 앵커 순번 (DataLoaded false, Anchored true) -> (true, false). 새 프로필 속성: Coins 0, BagKg 0, BagCapacity 10, BagValue 0, BagFull false, StrLv·SpdLv 1, PickaxeTier·BagTier 1, MaxZone 1, OneHitCount 0, TutorialStep 1, TutorialRewardLeft 100, GuideKind·GuideTarget, Setting_ 7개.
+- **근거**: K1-02, K1-03, K1-05, G-01, G-03, 이월 7.1
+
+#### P1-2 — 회차1 — QA 브리지와 상태
+
+- **방법**: Q('ping').services 이름 14개(PlayerService, DataService, EconomyService, StatsService, BagService, ZoneService, MovementService, SettingsService, ToolService, NodeService, MiningService, SellService, ShopService, TutorialService)를 센다(K1-01. BootCheck Services 행은 개수를 안 센다). Q('state',{ids={노드 id 몇 개}})로 nodes 행을 함께 받는다(K1-08): coins, bag{kg,capacity,items}, pickaxeTier, bagTier, zoneMax, mining{active,nodeId,nextHitIn,hitsTotal}, cfg{swing,damage,mineRange,sellRange}, quest, sec, move, remote, sessionMetrics, testLog. nodes의 position이 Vector3인지 {x,y,z}인지 적는다. G-02의 Denied는 T10이 통과했고 QABootstrap은 커밋 74ed5e4 이후 그대로라 다시 하지 않는다(서명 일치만 확인). K2-11: 'nodes ready' 줄이나 자식 수가 안정될 때까지 기다린 뒤 Workspace.Nodes 자식 수와 CollectionService OreNode 태그 수를 센다(입구 80·중층 48·심층 64 = 192). 자식 속성 이름이 NodeId·OreId·Grade·Zone·Band·Hp·MaxHp·Weight·Broken에 SpawnKey를 더한 10개, 파트 Anchored 100%, ModelStreamingMode Atomic. 로그의 nodes=192는 슬롯 수라 쓰지 않는다(4a에서 고쳤으면 nodes=<만든 수> slots=<슬롯 수>).
+- **기대**: 서비스 14개, cfg.mineRange 13·cfg.sellRange 12, 명령 이름 충돌 경고 0, 노드 192, 속성 10개.
+- **근거**: K1-01, K1-08, K2-11, G-02, 이월 4.1
+
+#### P1-3 — 회차1 — G-19a와 부하(새로 더한 단계)
+
+- **방법**: 노드가 다 생긴 뒤 Server에서 Workspace 아래 BasePart 가운데 Transparency < 1인 것을 Zone1 아래 / Workspace.Nodes 아래 / 나머지로 나눠 센다(os.clock 5초 상한 반복, 반환은 숫자만). Zone1 정적 합은 디자인 README 값 1,227과 같아야 하고 노드는 입구 80 x 4 + 중층·심층 구역 비율(돌 4·석탄 5·구리 7)로 약 860(780~1,010)이다. state.server.dtP95를 적는다. 회차3 끝에 같은 수를 한 번 더 센다(리스폰 뒤 값).
+- **기대**: 합 <= 2,300(기대 약 2,100~2,250). dtP95 25ms 이하(창 포커스가 있을 때, 제안값).
+- **근거**: G-19a, 보고 D02, 디자인 README(정적 렌더 1,227), WorldData(구역 비율)
+
+#### P1-4 — 회차1 — 목표 건너뛰기와 표 전환(새 프로필에서 맨 먼저 상태를 바꾼다)
+
+- **방법**: 건너뛰기는 포인터가 그 단계에 왔을 때만 일어나므로 1~3단계는 실제로 진행한다. (1) Q('grantCoins',{amount=60}). 입구 돌 3개를 R2로 캐고(T-1의 서는 점 규칙은 P2-2) 1단계 +10, Q('fillBag',{}) 뒤 Q('questEvent') 로 2단계 +5(W3-81), 상인 앞(0,1,-47)에서 E 또는 Q('triggerSell')로 3단계 +10. (2) 4단계(천 가방)는 TeaserPeak 60 이상이라 보상 없이 건너뛴다(알림 goal.skip, [SMT][Beat] kind=skip, 보상 0). (3) Q('grantCoins',{amount=20}) -> 합 80 이상이라 5단계(돌 곡괭이)와 6단계(한 방)가 건너뛰어진다. (4) Q('grantCoins',{amount=80}) -> 160 이상이라 7단계(가죽 가방)가 건너뛰어진다. 단계마다 Q('state').quest(stepIndex, claimed, rewardedCoins, ladder)와 속성 TutorialStep·TutorialProgress·TutorialRewardLeft를 읽는다. (5) K5-04: Q('tutorialSwitch',{ladderId='Ladder14'}) -> { ok=false, code='Unavailable' }, 'Base9' -> ok 이고 switched=false, Q('tutorialSet',{stepIndex=1}) 뒤 Q('questEvent') 5번: rewardedCoins와 코인 변화 0, 목표 알림의 n은 0. 14단계 표 전환과 14단계 카드는 보지 않는다(W3-11).
+- **기대**: 60·80·160 문턱에서 4·5·6·7단계 건너뜀(보상 0, 알림 goal.skip). Ladder14 Unavailable. 첫 판매 직후 35코인에서 건너뛰기 0인 것은 회차2의 K5-01에서 본다.
+- **근거**: K5-03, K5-04, G-11, W3-81, PlayData.Objectives(skip 60·80·80·160)
+
+#### P1-5 — 회차1 — 가방·이동 속도·판매·트립
+
+- **방법**: 판매 시험은 Q('teleport',{pos={x=0,y=3,z=-47}}) 뒤 2초를 기다린다(서버 이동 직후 1.5초는 verifyNow가 거절한다). (K3-02) Q('clearBag') -> Q('state').move.walkSpeed·expected 16.28 -> Q('fillBag',{fraction=0.5}) 12.29 -> Q('fillBag',{}) 8.30(+-5%, walkSpeed = expected) -> 판매 직후 16.28. (K3-05) z=-52.5(3D 약 14.5)에서 Q('triggerSell') OK, 다시 채우고 z=-55(3D 약 17)에서 TooFar와 SELL_RANGE +1(detail d=<거리> max=15.0). (K3-03 QA 부분) 12 안에서 Q('fillBag',{}) 뒤 속성 BagValue를 읽고 Q('triggerSell',{times=5}): codes 첫째 OK·나머지 Busy, 코인 증가 = BagValue, [SMT][Trip] 한 줄(uid·t + bag·band·coins·idle·kg·lv·pick·pingMs·secs 아홉 키), testLogDump의 trips 행도 아홉 키, sessionMetrics.trips +1, 둘째 판매부터 sellGap, 60초 뒤 [SMT][SUM]의 sells·nodes가 0이 아님, ECON_INVARIANT 'sell' 0. (K3-06) 입구에서 판매 -> band Entrance / Q('teleport',{band='Mid'}) 2초 -> Q('fillBag',{}) -> 상인 앞으로 teleport 2초 -> triggerSell -> Mid / Deep도 같게 -> Deep / 가득 찬 채 5초 서 있다 판매 -> fullToSellS가 쌓이고 idle이 서 있던 초와 비슷. pingMs는 Studio 1인에서 0일 수 있으니 칸이 있는지만 보고 값을 적는다. (K3-01 서버 부분) 가득 만들기 전후로 Stats.BagFulls 차이(+1)를 saveRoundTrip(Mock ok, G-18 앞부분) 뒤 readStored의 data.Stats.BagFulls로 읽고 속성 BagFull true를 본다(재접속 때 안 늘어나는 것은 회차12). (K3-04 거절 연타) 상인에서 15스터드 밖에서 Client가 Remotes.Sell:FireServer()를 0.5초 간격으로 8번 보내 state.remote.dropped.Sell(드롭 수)과 SELL_RANGE를 적는다(W3-71). 끝나면 Q('setStrikes',{score=0}).
+- **기대**: K3-02/05/03/06/01/04 값은 이월 3.3 그대로. QA가 만든 SELL_RANGE·REMOTE_RATELIMITED는 시험분으로 적는다.
+- **근거**: K3-01~K3-06, G-07·G-08·G-10, 이월 4.1·4.2
+
+#### P1-6 — 회차1 — QA 인자 방어·마무리·기준선
+
+- **방법**: (K9-03) Q('setCapacity',{kg=0}), -5, 0/0(NaN), math.huge를 넣는다(NaN·inf는 Invoke로만) -> state.bag.capacity가 유한하고 1 이상(기본 10으로 돌아옴). Q('grantCoins')에 '5'·0·-1·1.5·NaN·inf·빠짐 -> 모두 BadArgs + ECON_INVARIANT 1씩(그 수를 따로 적고 G-17의 0에서 뺀다). 정상 grantCoins 50 뒤 Coins 속성이 바로 바뀜. resetProfile·injectProfile 뒤 속성은 재접속 전까지 옛 값이라 state로 본다. 끝에 setCapacity {kg=10}. (K9-07) 플레이어·Tool 속성 이름이 모두 Names.Attr 안이다(QA_·SEC_ 접두 없음). (N-0) Stop 전에 네트워크 모사 기준선을 잰다(N-2의 방법, 지연 0). (K9-02) state.sec.totals에서 HANDLER_ERROR·GUARD_ERROR·DATA_SANITIZED·MAP_RAY_MISS 0, ECON_INVARIANT은 위 QA분만. (K9-04·K1-04) start_stop_play(false) 뒤 Stop 출력을 바로 한 번, 몇 초 뒤 한 번 읽는다(다음 Play 전에): shutdownPlayer -> stopMining 'Shutdown' 오류 0, ToolService 루프가 멈춤, [SEC][SUM] scope=player·scope=server 줄. state.server.dtP95 값을 적는다.
+- **기대**: capacity 유한·1 이상, BadArgs 7건에 ECON_INVARIANT 7(문자열·0·음수·소수·NaN·inf·빠짐), Stop 오류 0.
+- **근거**: K9-02, K9-03, K9-04, K9-07, K1-04, G-17, 이월 3.9
+
+#### P2-1 — 회차2 서버 기능 2(Mock, 새 프로필) — 목표 9단계(맨 먼저)
+
+- **방법**: 새 프로필로 실제 진행하고 QA는 보조로만 쓴다. 1) 입구 돌 3개를 R2로 캔다 -> 1단계 +10(Coins 10, TutorialRewardLeft 90). 2) Q('fillBag',{}) 뒤 Q('questEvent') -> 2단계 +5. 3) 상인 앞에서 E(또는 triggerSell) -> 3단계 +10, 코인 35(돌 10개 10 + 보상 25), 건너뛰기 0(35는 60 미만). 4) K5-02: 곡괭이를 먼저 산다(코인 35에서 돌 곡괭이 25. 4단계 대기) -> Q('grantCoins',{amount=10}) 뒤 천 가방 15를 사면 4단계(+10)와 5단계(+15)가 같은 순간에 끝나고 목표 알림 2개가 순서대로 온다(정상 순서 가방 -> 곡괭이는 회차3이 본다). 5) 돌 하나를 곡괭이 2단계로 캔다 -> 6단계 +10. 6) 코인을 80 이상으로 만들어 가죽 가방을 산다(ShopBuy 'Bag',3) -> 7단계 +20(grantCoins가 notify를 부른다). 7) 8단계: Q('teleport',{band='Deep'}) 뒤 T-1의 노드 찾기로 OreId='Copper'인 살아 있는 노드를 찾아 Q('forceHit',{nodeId=<id>,times=50})를 서로 다른 구리 3개에 -> Stats.OreCounts.Copper 3 -> +20. 8) Q('grantCoins',{amount=400}) -> 9단계(+0)가 끝난다. 단계마다 Q('state').quest와 속성 TutorialStep·TutorialProgress·TutorialRewardLeft, 그리고 GuideKind·GuideTarget(K5-08 서버 쪽: node -> none/merchant/shop 순서 변화, 9단계 뒤 portal·GuideTarget (-52, 0.9, -4))을 읽는다.
+- **기대**: 지급 10·5·10·10·15·10·20·20·0, rewardedCoins 100, TutorialStep 10, TutorialRewardLeft 0, ladder 'Base9', Zones.TeaserPeak 400 이상. 5단계와 6단계는 각자 한 번만 지급.
+- **근거**: K5-01, K5-02, K5-08(서버), G-11, 이월 3.5
+
+#### P2-2 — 회차2 — 채광 핵심
+
+- **방법**: 서는 점: 패치 중심에는 중심 노드가 있어 설 수 없다. Server로 Workspace.Nodes 위치를 읽어 패치 중심에서 3~4스터드 떨어지고 모든 노드 몸체에서 2스터드 이상 떨어진 점 가운데 사거리 10 안의 살아 있는 노드가 가장 많은 점(8개가 다 닿는 곳)을 찾아 character_navigation(speed_multiplier 1.0)으로 간다. 광석 무리 안에서 Path Blocked가 나오면 무리 밖 길 쪽 중간 지점을 먼저 거친다. 한 번 정한 점은 패치별로 적어 두고 재사용한다. 첫 패치는 E05(중심 (31,-54) = TutorialNode 마커). (K2-03) Q('clearBag') -> state.mining.hitsTotal(t0) -> user_keyboard_input [keyDown ButtonR2, wait 3000, keyUp] -> hitsTotal 6 +-1, 가방은 돌 1개당 +1.0kg, OreGained 수신. (K2-01 장치) 첫 타격 뒤 testLogDump의 firstSwingS가 기록되고 가장 가까운 입구 돌에 안내 핀이 선다(Client에서 PlayerGui.World_GuidePin). 20초 판정은 D07. (K2-15) 정직한 채광 중 state.remote.handled의 MineStart·MineStop 수, dropped 비어 있음, 'Remotes.on: 이미 핸들러가 있다' 0. (K2-14) 채광 중 Q('killPlayer') -> 즉시 Idle Dead(counts.stop_Dead), 부활 뒤 MineStart 정상 / 홀드 중 Q('unequip') -> 다음 타격에서 NotEquipped(counts.stop_NotEquipped), ToolService가 1초 안에 다시 쥐여 주고(Backpack+Character 합쳐 Pickaxe 1개) 클라이언트의 다음 MineStart로 다시 캐진다. 서버 거절 뒤 조용한 1초 동안의 ActionController(Q-13): R2를 keyDown으로 유지한 채 Client execute_luau 한 호출에서 task.spawn으로 0.1초 표본기를 3초 돌리고(Hud.Canvas.ActionButton의 Ring Visible·Face.Label 글자·아이콘) 같은 호출에서 Humanoid:UnequipTools()를 불러 결과를 돌려준다. (K2-08) Q('forceHit',{nodeId=<돌 노드>,times=50})은 사거리를 안 본다 -> Q('nodes',{ids={id}}).respawnIn 약 15 -> 15 +-1초 뒤 같은 SpawnKey의 새 NodeId(옛 id는 nodes에서 사라짐). 석탄(중층·심층의 OreId='Coal')·구리(심층 'Copper')도 같은 방식으로 30 +-1·60 +-1. 자리에 서 있는 회차: 노드를 부순 뒤 그 자리 3스터드 안에 서서 15초가 지나면 1초씩 늦어지고 혼자서는 1번만 미뤄진다.
+- **기대**: hitsTotal 6 +-1, 중단 사유 Dead·NotEquipped가 counts에 1씩, Pickaxe 합 1개, 리스폰 15/30/60 +-1(새 NodeId), MINE_*·REMOTE_* 신호 0.
+- **근거**: K2-01, K2-03, K2-08, K2-14, K2-15, Q-13, 이월 3.2·7.1의 4·6번
+
+#### P2-3 — 회차2 — TooHeavy·한 방·상점·Tool(적대 신호 허용, 시험 사이 setStrikes {score=0})
+
+- **방법**: (K2-09) Q('setTier',{kind='Bag',tier=2}) -> Q('questEvent') -> Q('fillBag',{oreId='Coal'})(석탄 10개, 12.0kg, full false) -> Q('teleport',{band='Mid'}) -> 석탄 노드 앞에서 R2: MineState Idle TooHeavy, 노드 HP 그대로(nodes.hp = maxHp), counts.stop_TooHeavy +1, 이어서 돌 노드를 캐면 1.0kg이 들어가 13.0kg에서 BagFull로 끝(counts.stop_BagFull +1). 입구는 돌뿐이고 중층은 돌 60%·석탄 40%, 심층은 돌 40%·석탄 35%·구리 25%라 석탄은 중층·심층 노드를 OreId로 찾는다. (K2-10) Q('setTier',{kind='Pickaxe',tier=2}) + questEvent 뒤 입구 돌 5개를 한 방씩 캔다: OneHitCount 0 -> 5, Stats.OneHits는 saveRoundTrip + readStored로 5. 풀 연출 3번·4번째부터 짧은 팝·토스트는 첫 한 방에만은 Client 표본기로 본다(World_FloatText 글자에 '한 방!'이 나온 횟수, Toasts 줄). 둘째 회차(OneHitCount 2 계정)는 회차12 D2. (K4-01) Client execute_luau에서 game.ReplicatedStorage.Remotes.ShopBuy:InvokeServer('Bag',2)처럼 부른다(반환 {ok,code}). 순서(D03): 코인 0에서 Bag 2 NoCoins -> grantCoins 15 -> Bag 2 OK(용량 10 -> 13, Tool 1개·자동 장착·채굴 안 끊김) -> 다시 Owned -> Bag 4 Order(BUY_ORDER 1, detail cur=2) -> 코인 25에서 Pickaxe 2 OK(oneShot) -> Pickaxe 3 Locked -> Pickaxe 20 BadArgs + BUY_INVALID 1 -> Pickaxe 99 BadArgs + REMOTE_BADARGS 1. requestSave 한 번은 Mock에서 볼 수 없어 회차12 D1의 readStored로 갈음하고 [SMT][Beat] kind=buy id=bag.2는 줄로 확인한다. (K4-02, 보정 기대값) 새 곡괭이 코인 25를 주고 Client에서 task.spawn 10개로 같은 ShopBuy: 성공 1, Owned <= 4, 나머지 RateLimited(속도 제한), 코인 차감 1번분, Pickaxe Tool 정확히 1개, 홀드를 유지한 채 구매해도 채굴이 안 끊김. (K4-05) Q('setTier',{kind='Pickaxe',tier=3}): Tool 모양 2단계, 속성 Tier 3, 'pickaxe template substituted used=2 want=3' 오류 줄이 단계마다 한 번(예상값), 부품 13개 CanCollide·CanTouch·CanQuery false·Massless true, 자손에 스크립트·리모트 0, 장착한 채 걷고 캔 뒤 MOVE_* 0. 끝나면 setTier로 1·1로 되돌린다.
+- **기대**: 위 코드와 숫자. 시험분 신호(BUY_ORDER 1, BUY_INVALID 1, REMOTE_BADARGS 1, REMOTE_RATELIMITED 약 5)는 따로 센다.
+- **근거**: K2-09, K2-10, K4-01, K4-02, K4-05, 보고 D03, ShopService._decide
+
+#### H-1 — 회차3·11 공통 — 정직한 15분의 정의
+
+- **방법**: 정직한 플레이 = 새 Mock 프로필 하나로 사람이 하는 일만 한다. 허용: character_navigation(speed_multiplier 1.0 고정), user_keyboard_input(ButtonR2 홀드·E 판매·B 상점·Space 점프), user_mouse_input(상점 단추 클릭), Server execute_luau의 읽기(Q('state')·Q('ping')·Q('nodes')·Q('testLogDump')와 노드 찾기), Client execute_luau의 읽기, get_console_output, screen_capture 몇 장. 금지: 모든 QA 쓰기 명령(grantCoins·fillBag·clearBag·setCapacity·setTier·triggerSell·forceHit·forceRespawn·setNodeHp·advanceNodeIds·setRewardMode·tutorialSet·tutorialSwitch·questEvent·setStrikes·setMode·teleport·killPlayer·respawn·unequip·advanceTime·injectProfile·resetProfile·endSession·probe류), 직접 리모트 호출, 속성·위치 변경. 예외는 회차11의 freeze+jump(자기 HRP만). 시작과 끝: Loading이 스스로 닫히고 DataLoaded가 true가 된 뒤 state.sessionMetrics.seconds를 시계로 쓰고 900 이상에서 끝낸다. 시작 직후 서버 이동 기록기(T-1)를 켜고 5분마다 print('[T18] t=<초>') 마커를 남긴다. 바퀴 끝마다 상태 한 줄(T-1)만 읽는다. hard 신호나 되돌림이 나와도 그 시각·직전 30초 행동·state.move를 적고 끝까지 돈다(집계가 필요하다). 같은 [SEC] 줄이 3번 되풀이되거나 boot step failed가 있으면 멈춘다(S-1).
+- **기대**: 15분 = sessionMetrics.seconds 900(+-15). Mock이라 Play를 시작할 때마다 새 프로필이다.
+- **근거**: A-T18, 이월 4.3(정직한 15분과 적대 시험을 섞지 않는다), T10 이월 1장
+
+#### H-2 — 회차3·11 공통 — 한 바퀴 절차
+
+- **방법**: 한 바퀴 = 1) character_navigation -> 패치 서는 점. 입구 패치 중심: E01(-45,-34) E02(45,-34) E03(-55,-54) E04(-31,-54) E05(31,-54) E06(55,-54) E08(-19,-75) E09(19,-75) E11(-31,-96) E12(31,-96)(E07·E10은 예비라 노드가 없다). 서는 점은 중심에서 3~4스터드 떨어진 노드 사이 틈(P2-2). 2) user_keyboard_input [keyDown ButtonR2, wait 10000, wait 6000, keyUp]. 3) 상태 한 줄: 가득이 아니고 노드가 남았으면 2)를 한 번 더, 노드가 떨어졌으면 다음 패치로 이동해 2). 4) character_navigation -> 상인 앞 (0,1,-47)(피벗에서 3D 약 9, 키오스크 북쪽 길 쪽. 막히면 열린 점으로 정해 적는다). 5) user_keyboard_input [keyPress E, wait 1200]. 6) 살 수 있으면 [keyPress B, wait 800] -> user_mouse_input [moveTo <BuyButton instance_path>, mouseButtonClick left, wait 800] -> keyPress B. 카드 경로는 Client에서 Shop.Canvas.Panel.Face.CardScroller 자식을 읽어 ...Face.Action.BuyButton 경로를 찾아 쓴다(탭은 Tab_Pickaxe·Tab_Bag). 순서는 목표 카드를 따른다: 돌 3개 -> 가득 -> 판매 -> 천 가방(15) -> 돌 곡괭이(25) -> 한 방 -> 가죽 가방(80) -> 중층 석탄 -> 심층 구리 3개(곡괭이 2단계로 구리 10타 약 4.8초). 사람다운 변주(최소 횟수): 누른 채 접근 3번(R2 keyDown을 먼저 보낸 뒤 character_navigation), 판매 경계 3번(상인 앞 (0,1,-49.6)에서 E. 수평 11.6), 이동 중 점프 5번(Space), 노드 소진 뒤 이동 2번, 구매 4번 이상, 중층 1번 이상과 심층 1번(8단계 때), 가득 찬 채 걷기 1번 이상. 호출 하나는 25초를 넘기지 않는다.
+- **기대**: 한 바퀴 약 50~65초(걷기 2~4초 + 채굴 12~20초 + 호출 왕복 5~6번), 15분에 14~18바퀴, 트립 12~18.
+- **근거**: A-T18, 이월 7.1의 4·6·7번, 디자인 zone1_layout(패치 좌표), PlayData.Objectives
+
+#### H-3 — 회차3·11 공통 — 세는 것과 판정표
+
+- **방법**: 끝에 한 번 읽는다(Stop 전): Q('state')의 sec.score·signals·totals·wouldAct·lastAct, testLog.reverts, remote.handled·dropped, sessionMetrics, mining.hitsTotal, quest, nodeStats(한 계정), Q('testLogDump').dump의 beats·trips·counts·nodeWait·firstSwingS·fullToSellS. 최대 점수는 표본 최댓값이거나 신호 횟수 x 가중치 합(합이 10 이하면 최댓값도 10 이하)이다. Stop 뒤 [SEC][SUM] scope=player와 scope=server 줄을 읽는다(UNREGISTERED_REMOTE·LOG_DROP은 여기서만 보인다, D04). 판정(G-16·승인 기준 2·3): hard 신호 REMOTE_BADARGS·BUY_INVALID·REMOTE_FLOOD·MOVE_INVALID·MOVE_FLING·MOVE_REVERT_IGNORED 0, UNREGISTERED_REMOTE 0, REMOTE_RATELIMITED 드롭 0(remote.dropped 비어 있음), BUY_ORDER 0, TOOL_STRAY 0, PROMPT_* 0, MINE_NONODE <= 5(넘으면 남이 깬 노드로 간 정직한 경합인지 적는다), MINE_FAR <= 2(누른 채 접근 구간의 수를 따로 적는다), SELL_RANGE <= 2이고 기대 0(Q-01. 1~2건이면 원인을 적어 PM이 판정), MOVE_REACH <= 2, MOVE_* 소프트 합(MOVE_SPEED·FLY·TELEPORT·REACH·OUTSIDE·ZONE·CLIP) <= 4, MOVE_ZONE·MOVE_OUTSIDE 0, MOVE_DEFERRED는 수만 적는다. sec.score 최대 <= 10, WOULD_ACT 0, 되돌림 0, HANDLER_ERROR·GUARD_ERROR·ECON_INVARIANT·DATA_SANITIZED·MAP_RAY_MISS 증가 0, hook yielded 0. 같이 보는 값: K9-10(동시성에서 중복 지급·ECON_INVARIANT 0), K9-06(살아 있는 칸과 state.nodeStats), K3-06(트립 band가 입구·중층·심층으로 나옴), K5-12(10분이 넘은 뒤 설정 하나를 UI로 바꾸고 state.quest가 계속 평가됨), K5-01(1~8단계 지급 순서), K1-12 둘째 값(기록기에서 0.1초 간격 수평 속도 최댓값과 22 초과 표본 수. 기대 0, 102스터드/초 표본 재현 여부), K2-15(handled 수).
+- **기대**: 위 상한 그대로.
+- **근거**: G-16, G-17, A-T18 승인 기준 2·3, K9-01, K9-02, K9-10, 이월 4.2의 7
+
+#### H-4 — 회차3·11 공통 — 기준선
+
+- **방법**: 이월 7.1 첫 Play(약 21분, 트레일러 겸): 서버 오류 0, 경고는 BootCheck 2개뿐, state.sec 점수 0·신호 없음, remote handled MineStart 51·MineStop 3·Sell 4·ShopBuy 2, dropped 없음, nodesBroken 50, trips 4, resets 0, 빈 가방 WalkSpeed 16.277, 목표 1~6단계 +60코인. 정직한 15분은 바퀴가 많아 MineStart·Sell·nodesBroken이 3~4배(MineStart 150~250, Sell 12~18, nodesBroken 130~200)로 늘 것으로 어림한다(바퀴당 노드 8~13개). 크게 다르면 원인을 적는다.
+- **기대**: 신호는 첫 Play와 같이 0에 가깝다.
+- **근거**: 이월 7.1
+
+#### P4-1 — 회차4 사망·끼임·Tool 이탈(Mock, 새 프로필, 적대 신호 허용) — 사망(K6)
+
+- **방법**: 모든 사망은 Q('killPlayer')(Humanoid.Died가 있다. Q('respawn')은 LoadCharacter라 Died가 없어 K4-03·K7-05 전용). 죽이기 전 1.5초 가만히 서서 HRP 위치 p0를 읽는다(lastGood은 1초 넘게 묵은 표본이다). (K6-01) 1) 길 근처 1번: 부활 위치가 p0에서 수평 5 이내(+3 위)이고 로그 [SMT][Move][I] respawn DeathPoint ... why=first 2) 같은 자리에서 3.5초 뒤 60초 안에 다시: respawn Rescue why=stuck(반경 30 안 가장 가까운 구조 지점 +3, 상인 근처 아님) 3) Q('advanceTime',{seconds=61}) 뒤 다시: DeathPoint 4) 구역 경계 근처: Q('teleport',{pos={x=-94,y=3,z=0}})로 폴리곤 경계 안쪽 2스터드에 놓고 2초 서 있다가 killPlayer: Spawn(why=zone·outside·norescue 등). 로그의 종류는 DeathPoint·Rescue·Spawn, why는 first·stuck·outside·zone·nodeath·norescue·rescuezone·rescueray·mode이고 같은 종류의 줄은 5초 안에 합쳐진다(suppressed=N). (K6-02) 부활 3초 뒤 Server HRP가 SpawnLocation이 아니라 사망 지점에 있다. (K6-03) 사망마다 Server에서 Humanoid.Died와 Player.CharacterAdded 시각(os.clock)을 재서 대기 초(기대 3)를 적고 Players.RespawnTime 3, Stats.Deaths +1(saveRoundTrip·readStored), sessionMetrics.resets +1(두 번 세지 않음), 가방 유지, Tool 1개, TOOL_STRAY 0, MOVE_* 0. (K6-04) 사망 전에 Client에서 0.1초 표본기를 8~12초 돌려 둔다(shared.__T18GP에 workspace.GameplayPaused 변화 시각. 못 읽으면 pcall 실패로 적고 화면 2장으로 갈음) -> 부활 직후 일시정지 총 시간 <= 3초. 1.5초(SKIP_TELEPORT)를 넘겨 MOVE_* 후보가 나오면 적고 pending이 필요한지 PM과 정한다. K3-02 뒤쪽(부활 뒤 걷기 속도가 같은 값)도 여기서 읽는다.
+- **기대**: 이월 3.6 K6-01~K6-04 그대로.
+- **근거**: K6-01~K6-04, G-12, G-20, MovementService(decideRespawn)
+
+#### P4-2 — 회차4 — 반복 리스폰과 Tool 이탈(K4-03·K4-04)
+
+- **방법**: (K4-03) 접속 직후 Backpack+Character의 Pickaxe 합 1개와 'pickaxe give timeout' 0. Q('killPlayer')와 Q('respawn')을 0.5~3초 간격으로 섞어 20번 넘게 되풀이하며 매번 Tool 합 1개·TOOL_STRAY 0을 읽는다(1건이라도 나오면 PM에게 알리고 st.character 비교가 실제 순서에서 충분한지 본다). Q('unequip') 뒤 1초 안에 다시 장착되어 채굴이 이어진다. Client에서 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)로 백팩을 끈 채 10초 지켜본다(장착 깜빡임 0, 채굴 중 NotEquipped 중지 0. 끝나면 true로 되돌린다). (K4-04, TOOL_STRAY 허용) Client에서 장착한 Pickaxe의 Parent를 workspace로 바꾼다 -> 1초 안에 1개로 재지급 + TOOL_STRAY 1(detail n=0 in=0), Server에서 workspace 전체 GetDescendants를 훑어 이름 'Pickaxe'인 Tool 0개. Destroy도 같게. 떨어뜨린 직후(1초 안) Q('killPlayer') -> 부활 뒤 월드에 Pickaxe가 남지 않음. user_keyboard_input keyPress Backspace -> 떨어지지 않고 TOOL_STRAY 0, Server에서 장착 Pickaxe의 CanBeDropped == false(Q-12: ToolService의 CanBeDropped 쓰기 줄에서 난 오류 줄이 출력에 없어야 한다). K9-12(남의 Backpack으로 옮기기)는 1인으로 못 만든다: BLOCKED, T19 G-25 2인 시험이나 T20 RT-60·61로 넘긴다.
+- **기대**: 이월 3.4 K4-03·K4-04 그대로. TOOL_STRAY는 K4-04 시험분 1~2건만(따로 센다).
+- **근거**: K4-03, K4-04, K9-12, Q-12, ToolService
+
+#### P4-3 — 회차4 — 월드 GUI와 턱 위 사망(K7-05·K8-07)
+
+- **방법**: (K7-05) Client에서 PlayerGui의 World_* 이름을 센다(World_MerchantTag, World_SellReceipt, World_GuidePin, World_NodeHp 1개, World_FloatText 8개: 다섯 종). Q('respawn')·Q('killPlayer')를 5번 되풀이한 뒤에도 수가 그대로이고 상인 이름표가 남아 있고, Q('fillBag',{}) 상태의 World_GuidePin 글자가 'Label'이 아니며, 다음 판매에서 영수증이 뜬다. (K8-07) 디딤돌 Step1~Step4(x 59·63·67·71, 윗면 1.3·2.3·3.3·4.2, z -100 선)를 character_navigation으로 차례로 걷고 턱(78,-100, 윗면 5.0)에 선다. 지면에서 점프 한 번(바닥 0.4 -> 5.0)으로도 오른다(Space). 오르내릴 때 MOVE_* 0. 턱 위에서 Q('killPlayer') -> 부활이 DeathPoint(why=first)로 턱 근처에 서고 Spawn으로 빠지지 않는다(턱·디딤돌은 Ground 태그).
+- **기대**: 이월 3.7 K7-05, 3.8 K8-07 그대로.
+- **근거**: K7-05, K8-07, VDZ-5
+
+#### P5-1 — 회차5 다인 보상 서버 단위·노드 ID 상한(Mock, 새 프로필) — K2-12와 K2-05 대용
+
+- **방법**: 가짜 기여자는 Q('forceHit',{nodeId,times,userId=-101})(-100 이하 정수만. 4a에서 V12-01을 고치기 전에는 검사가 없으니 서버의 실제 id를 주지 않는다). Q('setRewardMode',{mode=...})는 끝나면 반드시 'LastHit'으로 원복하고 반환 previous로 확인한다. 사례(노드 하나씩, forceHit은 사거리를 안 본다): 1) LastHit: 가짜가 먼저 깎고 내가 막타 -> 내가 받음(paid=true) 2) LastHit: 내가 먼저, 가짜가 막타 -> 지급 없이 파괴만(paid=false) 3) MostDamage: 가짜가 막타여도 현재 서버에 있는 최대 기여자(나)가 받음 4) MostDamage에서 내 가방이 가득(fillBag {})이면: 가짜 막타 + 가방에 안 들어가는 실제 최대 기여자는 타격 취소(stopped=TooHeavy, HP 그대로, W3-74), 막타가 실제 플레이어(나)면 막타 친 사람에게 5) 같은 틱 이중 타격: forceHit {times=2}를 HP가 1타 남은 노드(setNodeHp)에 -> 지급 1회 6) 노드당 지급은 항상 1회(Stats·nodes로 확인). LastHit·MostDamage 둘 다 한다. recipientUid는 계정번호라 가린다. (K2-05 2인 대용) 내가 R2로 돌을 캐는 동안(keyDown 유지) Server에서 같은 노드를 forceHit {userId=-101}로 깎거나 깬다: 클라이언트 TargetSelector가 남이 3초 안에 깎은 노드를 피해 다른 노드로 흩어지는지(+6 벌점), 남이 내 대상을 깼을 때 바로 다음 노드로 넘어가는지(Client 표본기로 MiningController의 대상 노드 id 변화), 타격음 한 번. MineHit의 userId가 내 것이 아니면 '남'으로 처리되는지는 첫 시도로 가리고 안 되면 K2-05 2인 부분을 BLOCKED(T19 G-25)로 적는다.
+- **기대**: 이월 3.2 K2-12 그대로(노드당 지급 1회, 자리에 없는 기여자는 수령자 아님, 가득이면 막타 친 사람, 같은 틱 이중 타격 1회, 가짜 막타는 지급 없이 파괴만).
+- **근거**: K2-12, K2-05, G-25 앞당김, W3-74, QA/Commands/Mining.luau
+
+#### P5-2 — 회차5 — 노드 ID 상한(K2-13, 이 Play의 맨 마지막)
+
+- **방법**: 먼저 Q('setRewardMode',{mode='LastHit'})로 원복을 확인한다. 돌 노드 둘을 forceHit으로 부숴 둔 뒤 Q('advanceNodeIds',{n=2147483646})를 부르고 32초(리스폰 15초 x 2회) 기다린다: 새 노드가 안 생기고(Q('nodes') 둘 다 dead) 'node id exhausted' 오류 로그가 1줄(스팸 아님). 이 상태에서 살아 있는 노드에 forceRespawn을 부르지 않는다(4a에서 V12-02를 고쳤으면 먼저 한 번 본다). 이 시험 뒤에는 새 노드가 안 생기므로 바로 Stop하고 Stop 출력(K9-04 종료 경로 오류 0도 같이)을 읽는다.
+- **기대**: 오류 로그 1줄, 새 노드 0.
+- **근거**: K2-13, D09
+
+#### P6-1 — 회차6 PC 화면·입력 1(Mock, 새 프로필) — 관찰 장치와 부팅 화면
+
+- **방법**: 시작 40초는 일부러 휘두르지 않고 지켜본다(K2-02 PC): Client 표본기 1초 간격으로 Hud.Canvas.KeyHint의 Visible·글자(10초 보인 뒤 사라지고 20초 무스윙이면 다시, 세션당 3번, 첫 스윙에 숨음), 가판 10스터드 안에서 한 번 더. 같은 시간에 K1-06: 클라이언트 출력의 오류·경고 0(ScriptContext 오류·[SMT][Client]·[SMT][Modal]·[Shop]·[Objective]·[Settings]·[Toast]·[Hud] 경고 0), PlayerGui에 Hud·HudFx·Toasts·ModalDim·Shop·Settings·Loading이 있고 Loading.Enabled = false, Workspace.ClientFx 폴더 1개(파트는 Anchored·CanCollide false). Init 순서·Start 5초는 관찰 수단이 없어 코드 근거를 인용한다(D10). G-03 화면: 곡괭이 자동 장착, 핫바·체력바 없음(StarterGui:GetCoreGuiEnabled의 Backpack·Health가 false), HUD 코인 0·가방 0/10kg. K1-07: PlayerGui에서 StringKey 속성이 있는 TextLabel·TextButton 44개와 월드 간판 SurfaceGui 라벨 17개의 글자가 비었거나 키 모양이 아닌지. 관찰 장치(이 Play 내내 켜 둔다): 1) ReplicatedStorage.Remotes의 MineHit·NodeBroken·OreGained·SellResult·Notify에 OnClientEvent를 하나씩 더 연결해 DateTime.now().UnixTimestampMillis와 이름을 shared.__T18O에 쌓는다(컨트롤러의 연결과 따로 받는다) 2) SoundService.SmtSfx의 Sound마다 .Played를 연결해 SoundId별 횟수를 센다(소리는 들을 수 없으므로 재생됨으로 갈음. 같은 SoundId를 쓰는 키가 겹치면 그 겹침을 적는다) 3) World_FloatText·World_NodeHp·Toasts의 글자·Enabled를 20Hz로 기록한다.
+- **기대**: 이월 3.1 K1-06·K1-07, 3.2 K2-02 그대로.
+- **근거**: K1-06, K1-07, K2-02(PC), G-03, D10
+
+#### P6-2 — 회차6 — 입력(G-15)·판매 입력·AutoRotate
+
+- **방법**: (K7-06) UI 위 클릭: user_mouse_input moveTo(HUD 단추 instance_path) -> mouseButtonDown·Up left -> MineStart 0. 패드: keyDown ButtonR2 -> 캔다. 모달: 홀드 중 keyPress B(상점 열림) -> 서버에 MineStop이 정확히 1번(state.remote.handled.MineStop 차이)이고 닫은 뒤(B) 저절로 다시 캐지 않음. ESC: keyPress Escape(GuiService.MenuOpened) -> MineStop 1번, 닫은 뒤 눌림이 남지 않음. 판매·상점 모드의 탭(상인 앞·가판 앞에서 R2·클릭): '광석에 가까이 가세요' 0번, 말풍선 HoldNoTarget은 0.4초 뒤 1번. 채팅 입력 중 b·e: keyPress Slash(채팅 열기) -> textInput 'b' -> 상점이 안 열리고 'e'는 판매 안 함. 로딩 중 클릭·R2·B는 회차8에서. 창 포커스 잃기는 입력 도구로 못 만든다(OS 창 전환): BLOCKED(엔진 이벤트, 코드 근거)가 기본이고 CEO가 사전에 시간표로 해 줄 수 있으면 선택. (K3-03 실제) 상인 12 안에서 keyPress E를 0.05초 간격으로 10번(actions의 wait 50): 클라이언트 잠금 0.5초로 서버 Sell 1번, 코인 1번, 영수증 1번. 빈 가방 E 10번(K3-04): 서버 신호 0, REMOTE_RATELIMITED 0, 토스트는 3초에 1번. 누른 채 상인 쪽으로 걸어가 모드가 Sell로 바뀐 뒤 손을 떼면 서버 Sell 0. (K9-05) 채광 중 이동·시프트 락·1인칭: 자기 HRP 돌리기와 히트스톱 중 MOVE_*·MOVE_FLING 0, AutoRotate가 놓음·사망·모달·곡괭이 해제·리스폰에서 true로 돌아옴.
+- **기대**: 이월 3.7 K7-06, 3.3 K3-03·K3-04, 3.9 K9-05 그대로.
+- **근거**: K7-06, K3-03(실제), K3-04(실제), K9-05, G-15
+
+#### P6-3 — 회차6 — 채광 연출·가방 가득·판매 연출·HUD
+
+- **방법**: (K2-04) 돌 3개를 손을 떼지 않고 이어 캐며 관찰 장치로 클라이언트 타격 수와 서버 hitsTotal의 차를 본다: 차 1 이하(4a 뒤), 노드가 바뀐 직후 헛타격 0, 한 타에 타격음 두 번 0, 0.1초 탭은 타격 연출 0([keyDown ButtonR2, wait 100, keyUp]). (K2-06) 돌 20개를 깨며 마지막 일격의 MineHit이 NodeBroken보다 먼저 처리되는지 센다(관찰 장치의 도착 순서. MineHit은 UnreliableRemoteEvent라 순서가 뒤집히거나 빠질 수 있다). 4a 뒤 '깨진 뒤 퉁·-숫자가 한 번 더 나는 일'은 0. (K2-07) 주변 노드를 다 깬 뒤 마지막 하나를 깰 때와 다음 광석이 있을 때: 빈 HP 바가 0.15초 안에 사라짐(4a 뒤). (K2-17) 설정 UI 크기 0/1/2(설정 UI로 바꾼다)에서 HP 바·이름 칩이 노드 윗면 +1.4, 숫자 위치, 40스터드 밖에서 사라짐: screen_capture 몇 장(카메라를 노드에서 15스터드 안으로). (K2-16) Animator:GetPlayingAnimationTracks() 이름·TimePosition으로 toolanim 슬래시 재생을 읽고 스윙 중 캡처 2장. (K2-18) 누르는 동안 ActionButton Ring(1.0 -> 1.12 -> 1.0), LowFx에서는 정적, 조용한 1초 동안 꺼짐. (K2-19) 노드 흔들림 4걸음 뒤 제자리, 스트리밍 경계에서 오류 0, 마우스 조준: user_mouse_input moveTo(노드 instance_path)로 겨누어 홀드가 그 노드를 캐는지. (K3-01 화면) 10번째 돌을 실제로 캐서 가방이 차는 순간: 배너('가방 가득!' + '상인에게 가서 팔아요') 1번, 버튼 빨강 '가득', 가방 바 빨강, 상인 안내(핀+비콘+가장자리 화살표), 가득에서 R2·탭은 흔들기 + 토스트(3초 쿨다운), 길 안내를 꺼도 가득 안내가 남음, 14스터드 안에서 비콘·화살표가 숨고 12 안에서 핀 '여기서 팔아요'. (K3-07) 판매 한 번을 0.25초 간격 캡처 4장: 영수증 약 2초, 코인 카운트업이 영수증 0.35초에 맞춰 시작, 가방 바 0.5초에 비워짐, 속성과 SellResult 중 무엇이 먼저 오는지(관찰 장치 시각). (K7-07) 설정 UI 크기에서 PC 배율 1.5로 카메라가 상인을 등진 채 판매: 코인 비행 출발점이 화면 아래 오른쪽으로 치우치는지 AbsolutePosition 숫자로. (K7-08) HUD: 코인 카운트업 0.35~1.0초(감소는 즉시 + 흔들기), 가방 바 색 60%·90%·가득, 느려짐 칩, 깊이 칩 85/173, Mock 배지, 상점 배지 3번 맥동. (K7-04) PlayerGui를 훑어 이름이 Scale인 UIScale이 Canvas 직계 6개와 월드 GUI뿐이고 UI 크기 0/1/2에서 0.9/1.0/1.15가 곱해짐. (K7-10) 관찰 장치 2로 T15 swing·hit·break·break_one·bag_add, T16 sell_cha·bag_full·ui_click·ui_open·ui_close·ui_deny·ui_tick·goal_done, T17 ui_buy가 재생됨(중복 등록 경고 0), Setting_Sfx = 0이면 무음. goal_done이 목표 끝 순간 0.6초 안에 두 번 재생되지 않음(4a P10 뒤). (K7-12) 클라이언트 출력에 속성 읽기 오류·nil 접근 0.
+- **기대**: 이월 3.2·3.3·3.7의 해당 행 그대로(4a에서 고친 것은 '고친 뒤' 값).
+- **근거**: K2-04, K2-06, K2-07, K2-16~K2-19, K3-01(화면), K3-07, K7-04, K7-07, K7-08, K7-10, K7-12
+
+#### P7-0 — 회차7 PC 화면·입력 2(Mock, 새 프로필) — 허용 목록(이 Play의 맨 처음)
+
+- **방법**: (K9-08) 새 Play 직후, 스트리밍이 다 들어온 뒤 Client에서 client-allowlist.txt의 [Snippet:DumpCompare]를 한 번 돌린다(파일 맨 위 [쓰는 법]: 데이터 구간을 ALLOW_TEXT에 등호 5개짜리 긴 문자열로 붙이고 MODE='compare'). 이번 T18에는 프롬프트 시험(promptProbe)이 없다. 이어 MODE='dump'로 PlayerGui.ProximityPrompts 하위와 ENGINE 줄 수를 뽑는다. World_FloatText 풀 8개의 이름을 덤프로 적는다. 태그 Ground 14.
+- **기대**: missing=0. 예상 UNLISTED는 PlayerGui 직속 World_* 다섯 종(W3-63), 예상 DISABLED는 Workspace.Zone1.Secrets 아래 69개(폴더 1 + 자손 68, FAIL로 세지 않고 개수만). ClientFx 파트(디브리 24·숫자 닻 8·HP 바 닻 1·GuideAnchor·World_GuideBeacon)·World_NodeHp의 Pop·곡괭이 아래 toolanim·Tool 자손이 UNLISTED로 나오는지는 나오는 대로 적는다(Q-02). 상점 미리보기에 Tool 클래스 0, SoundService.SmtSfx 아래 Sound는 통과.
+- **근거**: K9-08, G-27, W3-54·W3-63
+
+#### P7-1 — 회차7 — 상점·목표·설정 화면
+
+- **방법**: (K4-06) HUD 상점 단추(user_mouse_input)·keyPress B·패드 ButtonY로 열고 CloseButton·딤·B·ButtonB로 닫는다. 열리면 Shop.Enabled와 UIState 모달, 채굴 중에 열면 MineStop 1번·스윙 0(상점 -> 설정 전환도 계속 막힘), 닫으면 바로 캘 수 있음, 채팅 b로는 안 열림, 사이드 메뉴 위치. (K4-07) 코인 35·목표 4단계 상태를 실제 진행으로 만들고(돌 10개 판매) B: 가방 탭 먼저, 천 가방 '다음!' -> 구매: 서버 ShopBuy 1건, 코인 바로 20(+보상), 카드 사용 중, 곡괭이 2단계 구매 시 PickaxeTier 2·카드 2 Equipped·카드 1 Owned·스탬프·ui_buy·토스트, BUY_ORDER·BUY_INVALID·HANDLER_ERROR 0, 모자란 카드(NextShort)는 부족액 토스트·ui_deny·서버 신호 없음, 구매 단추 연타해도 구매당 1건, 응답 뒤 0.5초 안 새 호출 0. (K4-09) 패드: keyPress ButtonY -> 처음 선택(4a 뒤 첫 카드) -> DPadRight·DPadDown으로 카드까지 -> ButtonA 구매(캐릭터 점프 0) -> ButtonB 닫기, 선택 테두리 안 잘림. (K4-10) PlayerGui.Shop 아래 Tool 클래스 0개, 곡괭이 1·2단계 카드 모델·3단계 아이콘, 딤 페이드·패널 떠오름·스탬프 캡처, LowFx에서 모달 열림 페이드(4a 뒤 0.1초). (K5-05) 목표 알림·소리: 접속 때 몰린 알림 순서, toast.step_done이 키 모양이 아님, 보상 칩 = n(n=0이면 칩 없음), 첫 판매로 3단계를 끝낼 때 goal_done 1번(4a 뒤). (K5-06) 목표 카드: 배지 '목표 i/9', Row3, 보상 칩 = min(단계 보상, TutorialRewardLeft), 높이 120/Footer 84, 새 단계 3초 자동 펼침, Chevron, 달성 때 카드 축하 1번·건너뛰기·접속 직후엔 없음, 9단계를 끝내는 순간 toast.soon_zone 배너 1번·종료 카드·5초 뒤 접힘(다시 접속 뒤 배너 없음은 회차12). (K5-07) '상점 열기' 칩이 해당 탭·카드를 가운데에 두고 열고 '길 안내' 칩이 화살표를 바로 켜고 끄며 서버 SettingsSet('Guide',0|1)이 약 1초 뒤 1건. (K5-08 화면) 부팅 직후·노드가 생긴 뒤·대상 노드를 깬 직후·사망 뒤의 화면 핀·화살표를 서버 GuideTarget과 비교(부팅 직후 TutorialNode (31,0.52,-54), 대상 노드를 깨면 2초 안 기다리고 바로 다음, 멀어 스트리밍 안 된 심층 구리가 목표여도 서버 좌표). (K5-09) 설정 패널 7줄(PC는 5줄, 음악 줄 없음): LowFx·언어·UI 크기·길 안내는 즉시 반영, 서버 속성은 약 1초 뒤(state.remote.handled.SettingsSet 1건), 같은 키 연타는 마지막 값 1건, 7줄을 빠르게 눌러도 REMOTE_RATELIMITED·BADARGS 0, 패널을 열고 닫기만 하면 0건. 범위 밖 직접 전송 Client Remotes.SettingsSet:FireServer('LowFx',2) -> REMOTE_BADARGS +1, Setting_LowFx 그대로(시험분으로 따로 셈). (K5-10) 언어 English: 상점·설정·목표·HUD·'자리 부족' 칩·광석 이름이 바로 바뀌고 월드 간판은 한국어 고정.
+- **기대**: 이월 3.4·3.5 해당 행 그대로(4a에서 고친 것은 '고친 뒤' 값).
+- **근거**: K4-06, K4-07, K4-09, K4-10, K5-05~K5-10
+
+#### P7-2 — 회차7 — 맵·간판
+
+- **방법**: (K8-01) 평지에서 제자리 점프와 연속 점프([keyDown Space, wait 2000, keyUp])의 발 최고 높이(Server에서 HRP 최고 y - 서 있을 때 y)를 재 7.2(공칭)와 8.8(웨이브 2d 실측) 가운데 어느 쪽인지 적는다. (K8-02) Gate 탑 받침 테두리(윗면 2.3, 폭 0.8)에서 Shaft1 테두리(10.3, 폭 0.4)로 벽에 붙어 점프 10번, 올라서면 Shaft2(18.3)·Shaft3(26.3)까지, 꼭대기에서 키오스크 쪽으로 달려 뜀. 첫 칸(8.0)을 못 오르는 것이 기대이고 오르면 PM에게 바로 알린다(W3-75). (K8-03) Server로 Workspace.Zone1.Plaza의 키오스크 Base·Tower_Base 가장자리 8방향·모서리 8곳 좌표를 읽고 각 자리에서 연속 점프 10번: 서버 기록기로 HRP 최고 높이, 벽·지붕 위에 선 프레임 수, 상인 자리 안에 든 프레임 수를 센다(기대 0·0, 최고 약 10~11: Base 1.2 + 8.8 = 10.0, Tower_Base 2.3 + 8.8 = 11.1). 판매 링에서 판매가 그대로 되고 카메라가 투명 벽(CanQuery 끔)에 막히지 않음. (K8-04 PC) 현재 Studio 창(788x675 근처)에서 Settings.Canvas.Panel.AbsoluteSize.Y·Rows.AbsoluteWindowSize: 패널 415, 줄 창 338, 6줄에 스크롤 막대 없음, UI 크기 0·1·2(s 0.84·0.94·1.08)에서 Rows.AbsoluteWindowSize.X = AbsoluteSize.X. 작은 화면은 회차9. (K8-05) 길에서 character_navigation으로 OakBack(-74,-22)·MidWestShoulder(-58,-186)·SpireBack(0,-318. W3-76으로 옮겼으면 PM이 준 좌표)까지: 닿는다(Path Blocked면 길 위 중간 지점을 거친다), 카메라가 절벽에 안 낌, 상자는 보이지만 프롬프트가 없어 반응 없음(예상). (K8-06) 동쪽 (7,5,-311)쯤에서 SpireBack 상자: 옮기기 전에는 뒤 오른쪽이 절벽 장식 F_13_4_1에 묻힘(알려진 것), 옮긴 뒤는 안 묻힘 - screen_capture 2장. (K8-08) 멀리서 상자로 다가가며 Cache 모델이 통째로 들어오고 턱·디딤돌이 늦어 허공을 밟는 일 0. (K8-09) 광석 노드 위에 올라서도 MOVE_* 0, 노드와 캐릭터의 충돌은 Body만, 상인 (0,3.25,-38)·포탈 2 (-52,0.9,-4)·안내가 같은 값. (K7-09) 광장·문 간판 13종 17라벨이 한국어이고 멀리 갔다 돌아와도 다시 채워짐(world.portal2.progress에 400 코인·총 Lv 10), HUD 위쪽 막대가 가까운 문 간판을 가리는지 적는다.
+- **기대**: 이월 3.8 K8-01~K8-09, 3.7 K7-09 그대로.
+- **근거**: K8-01~K8-06, K8-08, K8-09, K7-09, VDZ-1·VDZ-2
+
+#### P8-1 — 회차8 부팅 지연(QA_BOOT_DELAY, Mock)
+
+- **방법**: Edit에서 ServerStorage:SetAttribute('QA_BOOT_DELAY', 12)(이미 있으면 멈추고 보고, 속성은 이 하나뿐). start_stop_play(true) 직후 Server execute_luau로 0.2초 간격(os.clock 25초 상한)으로 DataLoaded·HRP Anchored·Q('ping').services 개수·MOVE_ZONE 총계를 적는다: 지연 동안 (false, true, 빈 목록) -> 서비스 14개 Init·Start -> profile loaded -> DataLoaded true -> 앵커 해제(순번이 이 순서). 출력에 [SMT][Boot][I] boot delay seconds=12. 같은 시간 Client execute_luau(Loading은 손으로 켜고 끄지 않는다): PlayerGui.Loading.Enabled를 1초 간격으로 적고 10초 넘게 SlowLabel Visible, 팁 글자가 3초마다 바뀜, 버전 글자(기대 '빌드 0 · 서버 studio', 영어 'Build ... · Server ...'. 실제 글자를 적는다), 로딩 중 keyPress B·keyDown ButtonR2 -> 상점 안 열림·MineStart 0, HUD 상점 단추 클릭 무반응. 닫히는 때: DataLoaded 뒤 최소 1초 + 0.4초 페이드 뒤 Enabled = false, 그 뒤 채굴 억제가 풀림(actionMode가 Hidden에서 풀림). 닫힌 뒤 곡괭이 자동 장착·앵커 해제, MOVE_ZONE 0(K1-10: 해금 판정은 프로필 없이도 존 1은 true). 끝나면 Stop -> Edit에서 QA_BOOT_DELAY를 지우고 ServerStorage:GetAttributes()가 비었는지 확인(저장 전에 반드시). P6('첫 스폰 30초 지연·Loading 화면이 늦게 생김')은 Play로 못 만든다(D11): Edit 사례 인용으로 BLOCKED(Edit 근거).
+- **기대**: 이월 3.1 K1-09·K1-10 그대로.
+- **근거**: K1-04(부팅 직후 접속), K1-09, K1-10, G-03, T10 이월 3.5(Play C)
+
+#### P9-1 — 회차9 폰 에뮬레이터(CEO 몫이 있다. 기기마다 에이전트를 끊는다)
+
+- **방법**: 도구에는 기기 전환이 없다(계획 A-T18: 도구로 안 되면 CEO에게 요청). 에이전트는 CEO가 기기를 바꿔 둔 상태에서 시작한다(PM이 CEO에게 요청·확인한 뒤 시작). 새 Mock 프로필 Play에서 Client로 viewport 크기와 PlayerGui Canvas AbsoluteSize를 읽어 844x390의 캔버스가 750x333인지 적는다(640x360은 693x351). 기기마다: (K7-01) ActionButton의 HitArea·DepthChip·JumpButton·SideMenu의 AbsolutePosition·AbsoluteSize를 읽어 이월 3.7 K7-01의 값(750x333 보통 중심 (591,255)·히트 128, 크게 (581,245)·시각 124·히트 148, 693x351 보통 (526,271)·크게 (516,261)·깊이 칩 -5 등)과 겹침 0을 대조한다(채굴 버튼 크기는 설정 패널로 보통·크게). (K7-02) 리스폰 뒤와 기기 전환 직후 점프 버튼 추적·재배치. (K7-03) 'UI 크기 크게'(1.15)를 켜고 캡처 2장(겹침 9.9dp·28.5dp는 판단 자료). (K7-11) Shop.Canvas.AbsoluteSize / Scale.Scale(캔버스 dp)과 Panel.Fit를 같이 읽어 750x333 -> 0.99062, 693x351 -> 1, 844x390 기기 -> 캔버스 기준으로 읽은 값(Q-05)과 대조하고 카드 Halo·'다음!' 리본·선택 테두리가 스크롤러 8dp 안에서 안 잘림. (K8-04) 설정 패널 844x390 -> 374·줄 창 297, 640x360 -> 344·267, 스크롤 있음. (K3-08) 가판 앞 15.3·18.7·15.71스터드에서 터치 버튼이 Shop(금색)으로 바뀌고 탭이 ShopController.open()을 열며 캐는 중이면 Mine 유지, 상인-가판 겹침 구간은 가방이 있으면 Sell·비었으면 Shop. (K2-02 터치) 첫 스윙 전 TouchHint('버튼을 꾹 누르면 캐요')가 ActionButton 히트 위 16dp, 가판 앞에서 헷갈리는지 적음. (K2-18) 버튼 크기 1.2배와 겹침 0. (K7-06 터치) user_mouse_input으로 ActionButton HitArea 위 mouseButtonDown을 누른 채 keyPress B로 모달을 열면 홀드가 풀리고 닫은 뒤 저절로 다시 캐지 않음, 손가락이 영역을 벗어나도 홀드 유지(moveTo로 버튼 밖으로). 에뮬레이터에서 user_mouse_input이 터치 입력으로 들어오는지는 첫 시도로 가리고 안 되면 해당 항목은 BLOCKED로 적고 T18M(실폰)로 넘긴다.
+- **기대**: 이월 3.7 K7-01~K7-03·K7-11, 3.8 K8-04, 3.3 K3-08 그대로.
+- **근거**: K7-01, K7-02, K7-03, K7-11, K8-04, K3-08, K2-02(터치), K2-18, K7-06(터치), G-14
+- **CEO 몫(사전 점검의 표기)**: Play 화면의 기기를 폰 가로 844x390으로, 이어서 640x360으로 바꾼다(에이전트를 끊는 두 번 앞). 각 1~2분, 합 약 10분.
+
+#### N-1 — 회차10 네트워크 모사 — 결정 나무 1: 준비와 기준
+
+- **방법**: 모사는 에이전트가 바꾸지 않는다(계획 3장 규칙 9). 회차10 앞에서 Play가 꺼진 상태로 PM을 거쳐 CEO가 Studio 네트워크 모사 설정 Incoming Replication Lag를 0.25초로 켠다(계획의 이름은 'Incoming Replication Lag 0.2~0.3초와 지터'. 지터 설정 이름이 계획에 없어 기본은 0.25 한 값이고 한계로 적는다). Edit에서 pcall로 settings().Network.IncomingReplicationLag를 읽을 수 있으면 값을 적는다(읽기만). 판정 기준: 지연 L초이면 서버가 보는 위치가 걷기 속도 16.28 x L 스터드 뒤처진다(L=0.25 -> 4.1스터드). 지연 0 기준선(회차1 끝에서 잰 것)과 켠 값의 '교차 시각 차'가 0.5 x 설정값(0.125초, 약 2스터드) 이상 늘면 서버 위치를 늦춘다. 서버 -> 클라이언트 방향은 ShopBuy('Bag',1) 왕복이 기준선보다 0.5 x 설정값 이상 늘면 클라이언트로 오는 복제가 늦는 것이다.
+- **기대**: 판정은 N-3.
+- **근거**: A-T18, 계획 3장 규칙 9·Q13, 레드팀 계획 3장(지연·패킷 조작)
+- **CEO 몫(사전 점검의 표기)**: 회차10 앞에서 Play가 꺼진 상태로 Incoming Replication Lag를 0.25초로 켠다(약 2분).
+
+#### N-2 — 회차10 — 결정 나무 2: 표본 방법
+
+- **방법**: Server와 Client에 같은 기록기를 켠다(각각 execute_luau 한 번, 바로 돌아옴). Server: shared.__T18R={}; local R=shared.__T18R; if shared.__T18Rc then shared.__T18Rc:Disconnect() end; shared.__T18Rc=game:GetService('RunService').Heartbeat:Connect(function() local p=game:GetService('Players'):GetPlayers()[1]; local r=p and p.Character and p.Character:FindFirstChild('HumanoidRootPart'); if r and #R<4000 then R[#R+1]={DateTime.now().UnixTimestampMillis,r.Position.Z} end end); return 'on'. Client는 같은 코드에서 p를 game:GetService('Players').LocalPlayer로 바꾼다. 시계는 DateTime.now() 벽시계를 쓴다(Server·Client가 같은 PC라 어긋남이 없다. workspace:GetServerTimeNow가 지연 설정에 영향을 받는지는 모르므로 쓰지 않는다). 걷기: character_navigation (0,1,-60) -> (0,1,-100) -> (0,1,-60) -> (0,1,-100) 세 다리(길 위 z -80을 세 번 지난다, speed_multiplier 1.0). 읽기(양쪽 같은 코드): shared.__T18Rc:Disconnect(); local R=shared.__T18R; local o={}; for i=2,#R do local a,b=R[i-1],R[i]; if (a[2]>-80)~=(b[2]>-80) then o[#o+1]=string.format('%.0f',(a[1]+b[1])/2) end end; return table.concat(o,' '). 두 줄의 같은 순번 교차 시각 차(서버 - 클라이언트)의 평균이 lag(초)다. 기준선 lag0은 회차1 끝(P1-6)에서 같은 방법으로 잰 값이고 이 회차의 lagOn과 비교한다. RTT: Client에서 Remotes.ShopBuy:InvokeServer('Bag',1)를 5번(1초 간격, Owned 응답이라 신호 없음) 불러 os.clock 차의 평균을 기준선과 비교한다.
+- **기대**: 모사가 서버 위치를 늦추면 lagOn - lag0이 L에 가깝다(L=0.25면 약 0.25, 문턱 0.125).
+- **근거**: A-T18(Server·Client HRP 표본 비교), 레드팀 5.3(E7 기록기)
+
+#### N-3 — 회차10 — 결정 나무 3: 분기
+
+- **방법**: 1) lagOn - lag0 >= 0.5 x L(0.125초)이면 모사가 서버 위치를 늦춘다 -> 회차11을 모사를 켠 그대로 정직한 15분으로 돌린다(freeze+jump 없음). 2) 미만이고 RTT가 늘었으면(서버 -> 클라이언트만 늦음) 서버 위치는 안 늦춘다 -> 회차11은 freeze+jump로 바꾸고 그 전에 PM을 거쳐 CEO에게 모사를 꺼 달라고 요청한다(A-T18). 이 회차의 N-4(K2-05·K4-08)는 모사가 켜진 채 한다(클라이언트 쪽 지연 시험이라 2)여도 유효). 3) 둘 다 안 늘었으면 설정이 안 먹은 것: CEO에게 한 번 껐다 켜 달라고 하고(Play를 다시 시작) 다시 잰다. 그래도 같으면 모사를 BLOCKED로 적고 freeze+jump로 간다. 4) CEO가 못 켜 주면 모사 회차는 BLOCKED(T19에서 다시)이고 회차11은 freeze+jump로 돌린다(에이전트 혼자 할 수 있다. 질문 참조).
+- **기대**: 분기 결과와 값(lag0, lagOn, RTT0, RTTon)을 보고에 적는다.
+- **근거**: A-T18, 9.1 G-16
+- **CEO 몫(사전 점검의 표기)**: 판정이 2)·3)·4)이면 회차11 앞에서 모사를 끈다(약 1분). 1)이면 켠 채 두고 회차11이 끝난 뒤 끈다.
+
+#### N-4 — 회차10 — 지연 회차 시험(K2-05, K4-08)
+
+- **방법**: 모사가 켜진 채로 새 Mock 프로필. (K2-05) 회차6의 K2-04를 다시 한다(돌 3개를 이어 캠, 관찰 장치로 클라이언트 타격 수와 서버 hitsTotal): 4a 뒤 기대 차이 1 이하, 지연 250ms를 넘는 환경의 두 번은 의도된 한계이고 새 노드 첫 타격은 최대 0.15초 어긋날 수 있다. 지금 코드(4a 전)의 예상은 왕복 0.25~0.33초에서 한 타에 연출 2번이다. 2인 대용은 회차5의 가짜 기여자로 한 번 더 한다. (K4-08) 곡괭이를 살 코인을 실제 판매로 만들고 B로 열어 구매를 누른 뒤 곧바로 다른 탭(user_mouse_input으로 Tab_Bag)으로 바꾼다: 응답 동안 모든 구매 단추가 잠기고 '구매 중...'이 보이며, 스탬프·'구매 중...'이 어느 카드에 뜨는지 적는다(4a 뒤: 다른 탭 카드엔 안 뜬다). 3초 제한 자체는 0.25초 지연으로 안 걸린다(D08): T17 Edit 사례를 인용한다.
+- **기대**: 이월 3.2 K2-05, 3.4 K4-08 그대로.
+- **근거**: K2-05(지연), K4-08, D08
+
+#### FJ-1 — 회차11 — freeze+jump 준비(서버가 정체를 실제로 보는지 먼저)
+
+- **방법**: 판정이 N-3의 2)·3)·4)일 때만(CEO가 모사를 끈 뒤, 회차11 Play의 맨 앞) 한다. 길 (0,1,-60)에 가만히 서서 서버 10Hz 기록기(T-1)를 켠다. Client에서 한 번: local c=game.Players.LocalPlayer.Character; local r=c.HumanoidRootPart; r.Anchored=true; task.wait(2.0); r.CFrame=r.CFrame+Vector3.new(0,0,-32.6); r.Anchored=false; return 'ok'. 판정: 서버 기록에서 정체 동안(2초) HRP 이동 1스터드 미만이고 풀린 뒤 한 표본(0.1초) 안에 약 32스터드 이동, Server에서 HRP.Anchored는 계속 false, state.sec.totals에 신호 0(MOVE_DEFERRED는 가능). 서버가 정체 동안에도 계속 움직이는 것으로 보면 freeze+jump가 서버에 안 보이는 것이니 회차11을 BLOCKED로 PM에 보고한다(D06). 이 확인이 끝난 시각의 state.sec.totals를 기준값으로 적고 정직한 15분은 그 시각부터 900초로 센다.
+- **기대**: 서버가 정체와 도착을 본다.
+- **근거**: D06, 레드팀 RT-01(E7)
+
+#### FJ-2 — 회차11 — 정직한 15분 2회차(freeze+jump 또는 모사 켠 채)
+
+- **방법**: H-1·H-2·H-3과 같은 정직한 15분이다(새 Mock 프로필). N-3의 1)이면 모사를 켠 그대로 돌리고 정체 모사는 하지 않는다. 2)·3)·4)이면(모사 끈 상태) freeze+jump를 약 1분에 1번, 15번 넣는다. S 순서 [0.5, 1.0, 2.0, 3.0, 1.0, 2.0, 0.5, 3.0, 2.0, 1.0, 3.0, 0.5, 2.0, 1.0, 3.0](0.5 x 3, 1.0 x 4, 2.0 x 4, 3.0 x 4), 시각은 sessionMetrics.seconds 45, 105, 165 ... 885. 길 구간에서만 한다: character_navigation으로 (0,1,-52)에 간 뒤 Client에서 방아쇠를 건다(걷기 1초가 지나면 자기 HRP를 S초 고정했다 풀며 WalkSpeed x S스터드 앞으로. 이 호출은 바로 돌아오고 방아쇠는 백그라운드에서 기다린다): local S=2.0; local P=game.Players.LocalPlayer; local t0=os.clock(); task.spawn(function() local w=0; while os.clock()-t0<40 do local c=P.Character; local h=c and c:FindFirstChildOfClass('Humanoid'); local r=c and c:FindFirstChild('HumanoidRootPart'); if h and r and h.MoveDirection.Magnitude>0.1 then w+=task.wait() else w=0; task.wait() end; if w>=1.0 and h and r then local ws=h.WalkSpeed; local f=Vector3.new(r.CFrame.LookVector.X,0,r.CFrame.LookVector.Z).Unit; r.Anchored=true; task.wait(S); local d=ws*S; local rp=RaycastParams.new(); rp.FilterDescendantsInstances={c}; if workspace:Raycast(r.Position,f*(d+3),rp)==nil then r.CFrame=r.CFrame+f*d else d=0 end; r.Anchored=false; shared.__T18FJ={S=S,ws=ws,d=d,t=os.time()}; return end end; shared.__T18FJ={S=S,timeout=true} end); return 'armed'. 이어서 character_navigation (0,1,-120)으로 걷는다(걷는 도중 방아쇠가 1초 뒤 당겨진다. 길 (0,-52)~(0,-118)은 직선 14폭이라 S=3.0이어도 걷기 16 + 점프 48.8 = 약 65스터드로 들어간다). 끝나면 Client에서 shared.__T18FJ를 읽고(d=0이면 막혀서 건너뜀으로 적고 다음 분에 다시) Server에서 state.sec.totals와 state.move(budget·cap) 한 줄을 적는다. 이벤트 직후 3초는 판매·채굴 시작을 하지 않는다(그 구간의 MOVE_DEFERRED·MOVE_REACH는 정체 모사의 결과로 따로 센다). 나머지 시간은 H-2의 바퀴를 돈다. 방아쇠가 안 당겨지거나(MoveDirection이 도구 걷기에서 0) 백그라운드 스레드가 호출 뒤 죽으면 대안: Client 한 호출 안에서 RenderStepped(우선순위 Last)로 hum:Move(방향, false)를 매 프레임 불러 직접 1.0초 걷고 고정·점프·1초 더 걷기(한 번만 Move를 부르면 기본 조작 모듈이 다음 프레임에 0으로 덮는다).
+- **기대**: S가 3.0 이하인 이벤트에서 되돌림 0, 이벤트당 신호 점수 합 2 이하(3.0초에서 소프트 한 번까지 가능, 신호 0이 정상), 15분 합계는 G-16 상한(MOVE_* 소프트 합 <= 4, WOULD_ACT 0, sec.score <= 10). 걸리는 것이 정상이 아니다: 걸리면 오탐 후보로 정체 길이와 d 값(ping·dtp95·gap·stall)을 적는다. S 3.5 이상은 되돌림이 기대값이라 쓰지 않는다.
+- **근거**: G-16, A-T18, 레드팀 V-89·RT-89, MovementGuard(CAP_SECONDS 2.5·SLACK 6·HARD_DEFICIT 12)
+- **CEO 몫(사전 점검의 표기)**: N-3이 2)·3)·4)면 이 회차 앞에서 모사를 끈다(PM 경유, 약 1분). 1)이면 켠 채 두고 이 회차가 끝난 뒤 끈다.
+
+#### D-1 — 회차12 D1 (Dev 모드 첫 Play)
+
+- **방법**: 전제: PM이 4a에서 DEV_STORE_ALLOWED = true로 바꿔 미러·서명까지 맞춘 상태(D01). Edit에서 ServerStorage:SetAttribute('QA_PERSIST', true)(다른 QA_ 속성은 없어야 한다). Play 시작: 부팅 줄 mode=Dev, 속성 DataMode='Dev', Q('ping').dataMode 'Dev', HUD Mock 배지 숨김(K7-08), 'dev store unavailable, using mock' 경고가 없어야 한다(있으면 API 접근이 꺼진 것이니 PM·CEO에게). 새 Dev 프로필로: 실제 채굴 3개(1단계) -> Q('fillBag',{}) + questEvent(2) -> 판매(3) -> 천 가방·돌 곡괭이를 UI로 구매(4·5) -> 한 방 정확히 2번(Stats.OneHits = 2, 6단계) -> grantCoins로 TeaserPeak 160 이상(7단계 건너뛰기, kind=skip) -> 8단계는 Q('teleport',{band='Deep'}) 뒤 구리 노드에 forceHit 3번 -> grantCoins {amount=400}로 9단계 끝(배너 toast.soon_zone 1번) -> 설정 UI: LowFx 켬·언어 English·UI 크기 크게 -> 가방에 돌 몇 개와 코인을 남김. 각 사건 뒤 15초 안팎에 Q('readStored')로 저장이 따라오는지 본다(requestSave는 플레이어당 15초에 1번으로 합쳐진다. K4-01의 requestSave 갈음). Q('saveRoundTrip') -> ok·code 'OK'(Dev, G-18). Q('deadSessionProbe',{})를 시작(백그라운드, 약 45~55초)하고 15초마다 같은 명령으로 진행을 읽어 state 'done'·takenOver true·tookSeconds 90 미만, 킥 0. Q('readStored')의 data: Tutorial.Ladder 'Base9', StepIndex·Rewarded(7단계 id 없음)·RewardedCoins(건너뛴 20이 빠져 80), Settings, Stats.OneHits 2·BagFulls·Deaths. [SMT][Beat] kind=goal id=<단계 id>·kind=skip 줄에 이름이 없고 uid만(G-24). Stop 출력을 읽는다(다음 Play 전에).
+- **기대**: 이월 3.5 K5-11, G-18(Dev saveRoundTrip·deadSessionProbe) 그대로.
+- **근거**: K5-11, K4-01(requestSave), K1-12 아님, G-18, G-24, D01·D12
+- **CEO 몫(사전 점검의 표기)**: 'Studio의 API 서비스 이용 활성화'가 켜져 있는지만 확인(HANDOFF상 켜짐. 부팅 줄로도 보임).
+
+#### D-2 — 회차12 D2 (Dev 모드 둘째 Play)
+
+- **방법**: 같은 QA_PERSIST 상태로 Play. 접속 직후 속성: Coins·BagKg·PickaxeTier 2·BagTier 2·TutorialStep 10(9단계 끝)·TutorialRewardLeft 20·OneHitCount 2·Setting_* 저장값, HUD·카드·설정 UI에 반영(English, UI 크기 크게), 목표 카드 종료 상태, 다시 접속하면 toast.soon_zone 배너가 안 뜸(K5-06), [SMT][Beat] kind=catchup 0(K5-11), BagFulls가 접속 때 안 늘어남(K3-01), 설정이 유지됨(K5-09). Q('readStored')의 data.Security.Sessions에 직전 세션 요약 1개(trips·resets·nodesBroken·mineStreakMax·tripMean·sellGapCv, K9-06)와 점수 이월(G-29, 점수가 0이 아니면 이월 확인). K2-10 둘째 회차: OneHitCount가 2로 시작하는 계정에서 한 방 5번: 풀 연출 1번(3번째 한 방), 4번째부터 짧은 팝, 토스트는 첫 한 방에만(이미 지나 안 뜸). 자동 저장 60초: Q('resetProfile')(메모리만 새 템플릿으로, 저장 요청 없음) -> 즉시 Q('readStored')는 옛 값 -> 65초 뒤 Q('readStored')가 새 값이면 PASS(DataService가 저장마다 로그를 안 남겨 이 방법뿐. '중복 저장 0'은 판정하지 않고 T19 G-29로 넘긴다: D12). 끝나면 Stop, Edit에서 ServerStorage의 QA_PERSIST를 지우고 GetAttributes가 비었는지 확인. Dev 프로필은 템플릿으로 남는다.
+- **기대**: 저장한 값이 모두 복원, catchup 0, Sessions 1개, 자동 저장 확인.
+- **근거**: K5-11, K2-10(둘째 회차), K5-06, K5-09, K3-01, K9-06, G-18, G-29, Q-18
+
+#### Q-1 — 회차13 QA 제거 부팅(선택, 8분)
+
+- **방법**: Edit에서 ServerStorage:SetAttribute('QA_FORCE_LIVE', true)(다른 QA_ 속성이 없을 때) -> Play: ServerScriptService:FindFirstChild('QA')와 ServerStorage:FindFirstChild('DebugBridge')가 둘 다 nil, 부팅 줄 qa=absent, BootCheck Qa 행 'qa=absent' PASS, 나머지 요약 fail=0, Services 행 pass(14개 Init·Start), 오류 0, mode=Mock. 웨이브 3이 QA 명령 모듈 4개와 서비스의 qa* 함수(qaSetTier·qaSetStep·qaForceHit 등)를 더했으니 QA 없이도 서비스가 부팅하는지 보는 것이다. 끝나면 Stop -> 속성 제거 확인.
+- **기대**: qa=absent, fail=0, 서비스 14개.
+- **근거**: T10 이월 3.6(Play D), G-28 앞 점검
+
+#### M-1 — 항목 id -> 회차 대응표(빠짐없음 확인용)
+
+- **방법**: R0: K1-11 K7-13 K9-09 K9-11. 회차1: K1-01 K1-02 K1-03 K1-04 K1-05 K1-08 K1-12(C-18은 BLOCKED, T20) K2-11 K3-01(서버) K3-02 K3-03(QA) K3-04(드롭) K3-05 K3-06 K5-03 K5-04 K9-02 K9-03 K9-04 K9-07 + G-02 G-19a N-0 Mock saveRoundTrip. 회차2: K2-01 K2-03 K2-08 K2-09 K2-10(새 계정) K2-14 K2-15 K4-01 K4-02 K4-05 K5-01 K5-02 K5-08(서버 속성). 회차3: K1-12(102 표본) K2-15 K3-06 K5-01(1~8단계) K5-12 K9-01 K9-02 K9-06(살아 있는 칸) K9-10. 회차4: K4-03 K4-04 K6-01 K6-02 K6-03 K6-04 K7-05 K8-07 K9-12(BLOCKED). 회차5: K2-05(대용) K2-12 K2-13. 회차6: K1-06 K1-07 K2-02(PC) K2-04 K2-06 K2-07 K2-16 K2-17 K2-18 K2-19 K3-01(화면) K3-03(실제) K3-04(실제) K3-07 K7-04 K7-06 K7-07 K7-08 K7-10 K7-12 K9-05. 회차7: K4-06 K4-07 K4-09 K4-10 K5-05 K5-06 K5-07 K5-08(화면) K5-09 K5-10 K7-09 K8-01 K8-02 K8-03 K8-04(PC) K8-05 K8-06 K8-08 K8-09 K9-08. 회차8: K1-04(부팅 직후 접속) K1-09 K1-10. 회차9: K2-02(터치) K2-18 K3-08 K7-01 K7-02 K7-03 K7-06(터치) K7-11 K8-04(작은 화면). 회차10: K2-05(지연) K4-08. 회차11: K9-01(둘째) K9-02. 회차12: K1-04 아님, K2-10(OneHitCount 2) K3-01(재접속) K4-01(requestSave) K5-06(재접속) K5-09(재접속 유지) K5-11 K9-06(Sessions) + G-18 G-29.
+- **기대**: 99항목(K1 12, K2 19, K3 8, K4 10, K5 12, K6 4, K7 13, K8 9, K9 12)이 모두 한 회차 이상에 있다.
+- **근거**: 이월 3장 전체
+
+### 3.4 디자인팀이 낸 맵·UI 확인 절차
+
+좌표와 기대값은 디자인 사전 점검이 Studio(Edit)에서 읽은 것이다. 이 항목들은 주로 묶음 H(회차7)와 I(회차9)가 쓴다.
+
+#### K8-01 — 점프 실측(발이 오르는 높이)과 서 있을 때 몸 중심 높이 h0
+
+- **방법**: 장터 바닥 평지 (6, 0.7, -46)에 서서 1초 뒤 HRP.Y를 읽어 h0 = HRP.Y - 0.7로 적는다. 제자리 점프 10번과 연속 점프(점프 키를 누른 채) 10번의 HRP.Y 최고를 30Hz 이상 표본으로 읽는다(캐릭터 읽기는 Server execute_luau에서 된다). rise = 최고 - 서 있을 때 HRP.Y. 같은 때 StarterPlayer 값(CharacterJumpHeight 7.2, UseJumpPower false, Workspace.Gravity 196.2)과 Humanoid.WalkSpeed도 적는다(게임은 빈 가방에 16.2772, StarterPlayer 값은 16.00).
+- **기대**: rise 약 8.8(웨이브 2d 실측. 공칭 7.2와 어느 쪽인지 적는다). h0는 약 2.25(레벨 디자인 2.3.2의 HRP 최고 19.2 = 뚜껑 8.15 + 8.8 + 2.25에서 거꾸로 계산한 값이라 실제와 다를 수 있다). 이 h0로 K8-02·K8-03을 발 높이(= HRP.Y - h0)로 적는다. rise가 8.8과 다르면 PM에게 알린다(키오스크 벽 13.2, 99_validate의 JUMP_RISE 8.8, 디딤돌 간격 ≤ 3이 모두 이 값에 기댄다).
+- **근거**: K8-01, 완-38, DZ검-2, 레벨 디자인 2.3.2, 사전 점검 DP-01
+
+#### K8-02 — 게이트 탑 오르기(VDZ-1): 받침 테두리에서 Shaft1 윗면으로 올라서는가, 올라서면 꼭대기에서 키오스크 벽을 넘는가. K8-03보다 먼저 한다
+
+- **방법**: 먼저 K8-01로 h0를 잰다. 동쪽 타워 중심 (14, -26): 받침 Tower_Base 7.0×7.0 윗면 2.3(x 10.5~17.5, z -29.5~-22.5), Shaft1 5.4 윗면 10.3(x 11.3~16.7), Shaft2 4.6 윗면 18.3(x 11.7~16.3), Shaft3 3.8 윗면 26.3(x 12.1~15.9, z -27.9~-24.1). ① 장터 바닥 (9.5, 0.7, -26)에서 동쪽을 보고 점프해 받침 윗면에 오른다(1.6 오름). ② 서쪽 테두리(x 10.5~11.3)에서 HRP를 x 10.55~10.8, z -26에 두고(벽에서 0.5 이상, 가장자리 안쪽) 동쪽(벽)을 보고 제자리 점프 10번. 북(HRP z 약 -29.1), 남(약 -22.9), 동(x 약 17.1) 테두리도 10번씩, 모서리 4곳도 10번씩. 시도마다 발 최고, 끝 Humanoid 상태·FloorMaterial, 1초 뒤 발 높이와 (x, z)를 적는다. 올라섬 = FloorMaterial이 Air가 아니고 1초 넘게 서서 발 10.3 ± 0.15. ③ 올라서면 바로 PM에게 알린 뒤 Shaft1 테두리(x 11.3~11.7)에서 Shaft2 윗면 18.3, 거기서 Shaft3 윗면 26.3까지 같은 방법으로 해 보고 막힌 칸과 최고 발 높이를 적는다. ④ Shaft3 윗면에 서면 모서리 (12.1, 26.3, -27.9)에서 키오스크 중심 (0, -38) 쪽으로 달려 뛰어 발 높이를 0.1초마다 적고 첫 안정 착지(벽 위·뚜껑 위·상인 자리·바닥) 위치를 적는다. Shaft2 윗면에서도 한 번(막혀야 한다).
+- **기대**: 계산(점프 8.8, 달리기 16.28, 중력 196.2): 층 사이 8.0이라 각 칸 여유 0.8. 올라서지 못하면(예상: 0.4 테두리에 몸이 못 선다, 확인 못 함) 최고 발 높이와 함께 적고 S 정의를 지금대로 승인해 닫는다(Q-17). 올라서면 Shaft3 윗면 모서리에서 벽 바깥 면(12.11)을 지날 때 발 15.7(벽 13.2 + 2.5)이라 넘고, Shaft2 윗면에서는 10.6(벽 2.6 아래)이라 막힌다. 넘으면 7.0 × 28.2 × 7.0 BarrierOnly 상자를 더한다(고치기 묶음, fixes FD-VDZ-1).
+- **근거**: K8-02, 결5.8-1, 완-38, DZ검-1, VDZ-1, Q-17, 사전 점검 DP-03
+
+#### K8-03 — 키오스크 벽·뚜껑 위에 서지 못하는가(Base 가장자리 8방향 + 모서리 8곳)
+
+- **방법**: 키오스크 중심 (0, -38), Base 윗면 1.2 반지름 4.2, 벽 바깥 면 3.59(팔각 꼭짓점 3.89), 카운터 윗면 3.6, 뚜껑 윗면 8.15, 벽 윗면 13.2. 서는 곳(반지름 4.1): 8방향 (4.10, -38.00)·(2.90, -35.10)·(0, -33.90)·(-2.90, -35.10)·(-4.10, -38.00)·(-2.90, -40.90)·(0, -42.10)·(2.90, -40.90), 모서리 (3.79, -36.43)·(1.57, -34.21)·(-1.57, -34.21)·(-3.79, -36.43)·(-3.79, -39.57)·(-1.57, -41.79)·(1.57, -41.79)·(3.79, -39.57). 곳마다 중심을 보고 연속 점프 10번, 0.03초 표본으로 발 높이(HRP.Y - h0)와 (x, z)를 읽는다. 판매 링(반지름 7)에서 판매해 보고 카메라가 벽에 막히는지 본다.
+- **기대**: 발 최고 ≤ 10.3(Base 1.2 + 8.8 + 오차 0.3). 벽 위(수평 3.59 이하이고 발 ≥ 13.1), 뚜껑 위(수평 3.5 이하, 발 8.1~8.3), 상인 자리 안(수평 3.14 이하, 발 3.6 아래)에 선 프레임 0. 판매 링에서 판매가 그대로 되고(거리 12) 카메라가 투명 벽(CanQuery 끔)에 막히지 않는다. HRP로 적었다면 발 + h0(약 2.25)이니 12.3쯤은 정상이다.
+- **근거**: K8-03, 결5.8-1, 완-38, DZ보-1, DZ검-3, 사전 점검 DP-01
+
+#### K8-04 — 설정 패널 크기와 줄 창(스크롤 막대)
+
+- **방법**: Edit에서 읽은 값: StarterGui.Settings.Canvas.Panel Size {0,420},{1,-16}, UISizeConstraint 최대 (420, 415), Header 44, Footer 28, Rows ScrollingFrame Size (1,0),(1,-72) 위치 y 44, 막대 두께 8, AutomaticCanvasSize Y. Play에서 788×675로 설정을 열어 Panel.AbsoluteSize.Y, Face.Rows.AbsoluteWindowSize·AbsoluteSize를 읽는다. UI 크기 0·1·2(s 0.84·0.94·1.08)와 소수 배율(0.85·1.05·1.1·1.333)에서도. 작은 화면은 에뮬레이터 844×390·640×360.
+- **기대**: 788×675: 패널 415, 줄 창 338, 내용 336, 6줄에 스크롤 막대 없음. 소수 배율에서 Rows.AbsoluteWindowSize.X = AbsoluteSize.X(막대 자리가 안 잡힌다). 844×390은 패널 374·줄 창 297, 640×360은 344·267이고 스크롤이 남는다(이월 4.2).
+- **근거**: K8-04, 결5.7-7, 결5.8-2, 완-39, DZ보-2, DZ검-4
+- **CEO 몫**: 에뮬레이터 기기 전환이 도구로 안 되면 844×390과 640×360 화면으로 바꿔 달라고 요청(PM을 거쳐, 이 묶음 직전)
+
+#### K8-05 — 상자 네 곳까지 걸어가기(닿는지, 카메라가 절벽·나무에 끼는지, 뜨거나 묻혀 보이지 않는지)
+
+- **방법**: 서는 자리는 상자 앞쪽 4.5칸이다. OakBack 상자 중심 (-74, 1.15, -22) → 서는 자리 (-69.8, 0.4, -20.5). MidWestShoulder (-58, 1.15, -186) → (-53.7, 0.4, -184.8). NorthEastLedge (78, 5.75, -100) → 턱 위 (73.7, 5.0, -98.8). SpireBack: 4a 뒤 (-2.5, 1.31, -318) → (-2.5, 0.56, -313.5)(4a 전이면 (0, 1.31, -318) → (0, 0.56, -313.5)). character_navigation은 광석 무리 안에서 막히니 무리 밖 중간 지점을 거친다. 서는 자리에서 카메라를 한 바퀴 돌려 절벽·나무에 끼는지 본다. 프롬프트는 Z5a 전이라 없다(예정 자리는 상자 바닥 + 3.4: OakBack·MidWestShoulder y 3.80, NorthEastLedge 8.40, SpireBack 3.96).
+- **기대**: 네 곳 모두 걸어서 닿는다. 상자가 공중에 뜨거나 땅에 묻혀 보이지 않는다(SpireBack 뒤쪽 모서리 둘이 광장 바깥 판 밖으로 0.2~0.8 나가 슬랩보다 0.16 위에 뜨는 것은 절벽 쪽이라 가려진다, 받아들인다). SpireBack은 절벽 콜라이더 앞면(z -322)까지 상자에서 4.0, 서는 자리에서 8.5. 상자는 보이지만 반응이 없다.
+- **근거**: K8-05, 결5.8-3, 완-39, DZ보-3, DZ검-5, W3-76
+
+#### K8-06 — SpireBack이 절벽 면 장식에 묻히지 않는지(VDZ-2)
+
+- **방법**: 동쪽 (7, 5, -311)에서 상자를 본다(카메라 잠금을 잡고 찍는다). 4a 뒤 상자 중심 (-2.5, 1.31, -318), 반짝이 (-2.5, 5.46, -318)·(-2.0, 6.26, -318). 절벽 면 장식 F_13_4_1의 앞 왼쪽 모서리 (0.82, -317.93), F_13_3_1의 앞 오른쪽 모서리 (-9.75, -320.07).
+- **기대**: 4a 전(옮기기 전)이면 뒤 오른쪽이 F_13_4_1에 묻히고 반짝이 하나가 벽에 걸린다(알려진 것, 분리축 겹침 1.08). 4a 뒤면 묻히지 않고 가장 가까운 절벽 면 장식까지 1.3 이상이며, 상자 앞 (-2.5, 0.56, -313.5)과 (-3.0, -313.5)에 서도 바위 안이 아니다.
+- **근거**: K8-06, 완-39, DZ보-4, DZ검-6, VDZ-2, W3-76, 사전 점검 DP-02·DP-07
+
+#### K8-07 — NorthEastLedge 턱·디딤돌 오르기와 스트리밍(K8-07·K8-08)
+
+- **방법**: 바닥 윗면 0.40. Step1 중심 (59, 0.8, -100) 윗면 1.3, Step2 (63, 1.3, -100) 2.3, Step3 (67, 1.8, -100) 3.3, Step4 (71, 2.25, -100) 4.2, 3×3, 간격 1.0(Step4와 턱 서쪽 끝 x 73 사이 0.5). Ledge (78, 2.7, -100) 10×4.6×8 윗면 5.0, 상자 (78, 5.75, -100). 걸어서: (54, 0.4, -100)에서 동쪽으로 Step1 → Step4 → 턱(서는 자리 (73.7, 5.0, -98.8)). 점프 한 번: 턱 남쪽 바닥 (78, 0.4, -94.5)에서 북쪽을 보고 점프(0.4 → 5.0, 4.6 오름). 턱 위에서 killPlayer. 스트리밍: (0, 0.4, -100)에서 동쪽으로 걸어 다가가 (14, 0.4, -100)쯤에서 디딤돌·턱이 늦게 생겨 허공을 밟지 않는지 본다(StreamingMinRadius 64, Cache 모델은 Atomic이라 통째로, 턱·디딤돌은 Folder 아래 파트라 따로 들어온다).
+- **기대**: 한 칸 오름 0.8~1.0이라 모두 걸어 오른다. 지면에서 점프 한 번으로도 턱에 오른다. 오르내릴 때 MOVE_* 0. 턱 위에서 죽은 뒤 사망 지점 부활이 스폰 (0, 0.5, 0)으로 빠지지 않고 턱 위(Ground 태그)다. 턱·디딤돌이 허공으로 보이는 순간이 없다.
+- **근거**: K8-07, K8-08, 결5.8-4, 완-39, DZ보-5·8, DZ검-7·10
+
+#### 가판 카메라 — 가판 앞 카메라 가림의 원인 찾기(이월 7.1 관찰 1)
+
+- **방법**: Play, Client. 서는 자리 A (9.5, 0.7, -38)(가판 앞), B (12.2, 0.7, -38)(카운터 앞), C (15.5, 0.7, -38)(가판 한가운데, 키퍼 몸 안), D (13, 0.7, -35)(남쪽 옆). 곳마다 카메라를 yaw 30도씩 12방향으로 돌리며(피치는 기본) Client execute_luau로 cam.CFrame.Position과 cam.Focus.Position의 거리를 읽는다(기본 줌 12.5~16). 원래보다 1 넘게 줄면 가려진 것이다. 그 선분에 workspace:Raycast(focus → 카메라, 기본 인자)를 쏴 맞은 Instance 이름을 적는다(CanQuery가 꺼진 가판 부품은 안 맞는다). 맞은 것이 없는데 거리가 줄었으면 가판 부품도 가림으로 센다는 뜻이니, Workspace.Zone1.TempPhase1.Stall 33부품의 경계 상자와 그 선분의 교차를 계산해 어느 부품인지 적는다. 같은 자리의 카메라 거리 표와 StarterPlayer.DevCameraOcclusionMode도 적는다. 화면은 카메라 잠금을 잡고 찍는다.
+- **기대**: 알려진 규칙(불투명·충돌·질의가 켜진 파트만 가림)대로면 맞는 것은 Gate 동쪽 타워 Shaft1·Shaft2뿐이고(레이 시험 300/4,176), 가판 안(C)에서도 카메라는 당겨지지 않는다. 가판 부품이 가림으로 세어진다면 예상 범인은 키퍼 CapBrim·CapCrown·Head(가판 한가운데), 처마 Awning1~6(밑면 6.55~7.9, 윗면 7.0~8.25), Valance(x 10.65, y 6.25~7.15), BackWall(x 19.3, 윗면 6.3), 기둥 Post1~4(윗면 7.1)다. 가판 경계는 x 10.42~19.78, y 0.70~8.25, z -42.15~-33.85.
+- **근거**: 이월 7.1 관찰 1, 사전 점검 DP-04
+
+#### K7-01 — 폰 크기 화면 배치(G-14)와 'UI 크기 크게'(K7-03)
+
+- **방법**: 에뮬레이터 844×390(캔버스 750×333)·640×360(캔버스 693×351)·설계 최소 680×320에서 버튼 크기 보통·크게로 Client에서 HitArea·DepthChip·SideMenu와 PlayerGui 재귀 검색의 JumpButton의 AbsolutePosition·AbsoluteSize를 읽고 Scale.Scale로 나눠 dp로 적는다. 'UI 크기 크게'(1.15)를 켠 화면을 찍어 PM에게 준다(P9 판단 자료). StarterPlayer.AutoJumpEnabled는 true다.
+- **기대**: 기대값은 이월 3.7 K7-01 표 그대로(750×333 보통 중심 (591,255)·히트 128, 크게 중심 (581,245)·시각 124·히트 148 등). 겹침 0, 크게일 때 히트 오른쪽 끝이 점프 버튼 왼쪽을 넘지 않는다. K7-03은 기대 없음: 844×390 약 9.9dp, 640×360 28.5dp, 680×320 36.1dp 겹침 계산값을 화면과 대조.
+- **근거**: K7-01, K7-03, 결5.7-1, 완-35, P8, P9
+- **CEO 몫**: 에뮬레이터 기기 전환이 도구로 안 되면 844×390과 640×360 화면으로 바꿔 달라고 요청(PM을 거쳐)
+
+#### K7-11 — 상점 Fit과 화면 점검
+
+- **방법**: 에뮬레이터 844×390·640×360·750×333에서 상점을 열고 Client에서 Shop.Canvas.AbsoluteSize ÷ Shop.Canvas.Scale.Scale(캔버스 dp)과 Shop.Canvas.Panel.Fit.Scale을 같이 읽는다. 패널은 640×320(Studio에서 읽음, 현재 Fit 1). 식: min(1, (폭 - 16) ÷ 640, (높이 - 16) ÷ 320)(ShopController._fit).
+- **기대**: 기기 844×390(캔버스 750×333) → 0.99062, 기기 640×360(캔버스 693×351) → 1, 설계 최소 캔버스 680×320 → 0.95다. 0.975는 캔버스가 640×360일 때의 값이다(기기 값이 아니다). 패널이 화면 밖으로 안 나가고 첫 프레임에 크기가 안 튄다. 카드 Halo·'다음!' 리본·선택 테두리가 스크롤러 8dp 안에서 안 잘린다.
+- **근거**: K7-11, 결5.7-1, 결5.7-7, 완-35, T17보-9, T17검-10, Q-05, 사전 점검 DP-08
+- **CEO 몫**: 에뮬레이터 기기 전환이 도구로 안 되면 화면 전환 요청(PM을 거쳐)
+
+#### 지문 — 시작 때 맵 지문과 99_validate(선택)
+
+- **방법**: T18 시작 때 Workspace의 BasePart 수와 위치 합을 한 번 훑어 센다. double로 더하면 (X, Y, Z), Vector3로 더하면 float32 누적이라 Z가 0.03~0.07 다르다. 4a 디자인 작업 뒤 99_validate 기본 실행과 snapshot 해시 12곳을 직접 다시 돌리려면 4a 검수가 쓴 조각 모듈(ServerStorage.__Stage_*)을 쓴다.
+- **기대**: 4a 전: BasePart 1,449, 합 (-6641.59, 12177.3, -173080.3)(±0.1). 4a 뒤: BasePart 1,449, X -6669.09, Y·Z 그대로. snapshot은 Secrets만 바뀌고 나머지 열한 곳은 README 웨이브 3 값 그대로. 99_validate RESULT PASS 53 / FAIL 0 / WARN 0 / SKIP 0, UI 점검 PASS 24 / FAIL 0.
+- **근거**: 이월 4.3 시작 값, 7.3, 사전 점검 DP-09
+
+### 3.5 사전 점검이 낸 T18 문장
+
+**개발(T18 절차)**
+
+- T18은 Studio를 고치지 않는다. 계획 A-T18의 '통합 결함 최소 수정'은 이 워크플로에서는 4a와 고치기 묶음이 맡는다. 결함은 원인·담당·계획으로 보고하고, 부팅이 안 돼 계속할 수 없을 때만 멈추고 PM에게 알린다.
+- 구성: R0 Edit 사전 + 13회차(Play 14번). 회차 순서·항목 배정·시간은 첨부한 사전 점검의 procedure(P-00, M-1)를 따른다. 정직한 15분(회차3·11)에는 QA 쓰기 명령과 적대 시험(TOOL_STRAY·BUY_*·REMOTE_*를 만드는 시험)을 섞지 않는다. Stop 출력은 다음 Play를 시작하기 전에 읽는다.
+- QA 명령 보정(코드에서 확인): state는 인자를 조각에 넘긴다(state {ids={...}}로 nodes 행, {userId}·{all=true}로 nodeStats). nodeStats 반환은 { ok, nodeStats = { [계정번호] = ... } }, setRewardMode는 { ok, mode, previous }, setTier 성공은 { ok = true, code = 'OK' }, forceHit은 거리·사거리를 안 본다(데미지는 대상 플레이어의 계산값). args.target은 숫자 UserId이고 서버에 없으면 Denied다. 호출은 Server execute_luau의 ServerStorage.DebugBridge:Invoke(cmd, args)다.
+- K4-01·K4-02 보정: 판정 순서는 범위 → Owned → Order → Locked → NoCoins다. 곡괭이 3단계 Locked는 곡괭이가 2단계일 때만 나오고, BUY_INVALID는 17~64단계에서만(99는 REMOTE_BADARGS)이다. 동시 10개 구매는 성공 1, Owned 최대 4, 나머지 RateLimited(속도 제한)이고 Tool 1개, 코인 차감 1번분이다. 이 시험과 K3-04의 Sell 연타, K5-09의 범위 밖 SettingsSet이 만드는 REMOTE_RATELIMITED·BUY_ORDER·BUY_INVALID·REMOTE_BADARGS·SELL_RANGE는 시험분으로 따로 세고(시험 사이 setStrikes {score=0}) 정직한 15분의 숫자에 섞지 않는다.
+- 신호를 읽는 곳: state.sec.totals는 대상 한 계정의 값이다. 서버 단위 경보(UNREGISTERED_REMOTE, LOG_DROP)는 uid 0이라 '[SEC][SUM] ... scope=server' 줄(60초마다, Stop 때)과 [SEC] 줄에서만 보인다. 정직한 15분의 끝에는 Stop 출력의 scope=player·scope=server 줄을 판정에 쓴다.
+- testLogDump의 nodeStats·session·sec·wouldAct는 퇴장·종료(TestLog.capture) 뒤에만 채워지고 Studio는 DataStore에 쓰지 않으므로 1인 Play에서는 볼 수 없다. 살아 있는 칸(beats·trips·counts·nodeWait·firstSwingS·fullToSellS)과 state.nodeStats·state.sessionMetrics로 보고, SessionMetrics 여섯 칸은 회차12의 readStored(Security.Sessions)로, dump의 닫힌 뒤 칸은 T18M(G-30)으로 넘긴다.
+- G-19a를 회차1에서 잰다(Workspace 아래 Transparency < 1인 BasePart를 Zone1 / Nodes / 나머지로 나눠 합 <= 2,300). G-18은 Mock saveRoundTrip(회차1), Dev saveRoundTrip·deadSessionProbe·자동 저장 60초(회차12)로 본다. 계획의 '중복 저장 0'은 로그가 없어 판정하지 않는다.
+- PlayerGui.Loading을 손으로 켜거나 끄지 않는다(MiningInput·ModalManager가 Enabled를 읽는다). 화면은 로딩이 스스로 닫힌 뒤에 찍고 로딩 화면 자체는 회차8에서만 찍는다. 화면 카메라를 Scriptable로 바꿨으면 반드시 Custom으로 되돌린다.
+- Studio 속성은 한 번에 하나만 둔다: QA_BOOT_DELAY(12)는 회차8, QA_PERSIST는 회차12(Edit에서 켜고 회차 뒤 지운다), QA_FORCE_LIVE는 회차13에서만이다. 끝날 때마다 ServerStorage·ReplicatedStorage의 GetAttributes()가 비었는지 확인하고, PM은 이 확인 전에 저장하지 않는다. K2-13(advanceNodeIds)은 그 Play의 맨 마지막 시험이고 끝나면 바로 Stop한다.
+- freeze+jump(회차11)는 자기 Client HRP에만 한다(로컬 Anchored). 먼저 서버 10Hz 기록기로 서버가 정체를 실제로 보는지 확인하고(안 보이면 BLOCKED로 PM에게), S는 [0.5, 1.0, 2.0, 3.0]을 15분에 15번 고르게 쓴다(3.5 이상은 되돌림이 기대값이라 쓰지 않는다). S가 3.0 이하일 때 되돌림 0, 신호 점수 합 2 이하(3.0초에서 소프트 신호 한 번까지)가 정상이다. 이벤트 직후 3초는 판매·채굴 시작을 하지 않는다.
+- 네트워크 모사 판정: 서버가 보는 위치의 지연은 Server·Client에 같은 기록기를 켜고 DateTime.now() 벽시계로 z=-80을 지나는 시각의 차를 재서 지연 0 기준선(회차1 끝)과 비교한다(0.5 x 설정값 이상 늘면 늦춘다). 클라이언트로 오는 지연은 ShopBuy('Bag', 1) 왕복(Owned 응답)으로 잰다. 에이전트는 Studio 설정을 바꾸지 않고 PM을 거쳐 CEO에게 요청한다.
+- 매 회차 시작에 state.server.dtP95를 적는다(Studio 창 포커스가 없으면 15fps라 값이 흔들린다. 30ms를 넘으면 PM에게 알린다). 터치·에뮬레이터는 도구로 기기 전환이 안 되므로 CEO 요청이고, user_mouse_input이 터치 입력으로 들어오는지는 첫 시도로 가린다.
+- BLOCKED·이월로 적을 것과 넘길 곳: K1-12의 C-18(T20), K9-12와 K2-05의 실제 2인(T19 G-25), K9-06의 퇴장 뒤 칸(T18M G-30), 에뮬레이터에서 터치 입력이 안 되는 항목(T18M), K1-09의 P6 '첫 스폰 30초 지연'과 K4-08의 3초 제한(Edit 근거 인용), K3-02의 비대칭 Lv(T19), K9-11(T20). 각각 사유와 넘길 곳을 보고에 적는다.
+
+**개발(서버)**
+
+- QA 표 정정(이월 문서 4.1을 이렇게 읽는다. 코드에서 읽은 값이다). DebugBridge로 받는 반환은 명령 모듈의 것이다. (1) forceRespawn { id = 노드 id 또는 'all' }(nodeId도 받는다): { ok = true, count, ids = 새 id 배열 }. 'all'은 지금 죽어서 리스폰을 기다리는 노드만 대상이고, 숫자 id는 살아 있어도 그 자리를 다시 굴린다. 새 노드를 못 만들면 count = 0. 코드 BadArgs, Denied. (2) setNodeHp { id, hp }: { ok = true, hp }. 죽었거나 없는 노드, hp가 0 이하이거나 MaxHp 초과는 BadArgs. (3) advanceNodeIds { n }: { ok = true, nextId }. n은 0 이상 정수만이고 첫 칸 별칭이 없다. 다음 id를 n만큼 올리되 2147483646에서 멈추고 줄일 수 없다. (4) forceHit { nodeId, times, userId }: 요약에 ok = true를 붙인 표 { ok, hits, broke, oneShot, paid, count, hpAfter?, recipientUid?, stopped? }. stopped는 NodeGone·NoDamage·TooHeavy·BagFull·Error. times는 1~50으로 잘리고 잘못된 값은 1이다. 코드 BadArgs(nodeId가 숫자 아님, userId가 -100 이하 정수 아님. 4a 고친 뒤), NoProfile, Denied, Unavailable. (5) setRewardMode { mode }: { ok = true, mode, previous }, 값이 둘 밖이면 BadArgs. (6) nodes { ids }는 { ok = true, nodes = { ['<id>'] = { hp, maxHp, dead, respawnIn, position } } }(없는 id는 빠짐), nodeStats { userId 또는 all = true }는 { ok = true, nodeStats = { ['<uid>'] = {...} } }. (7) 결과 코드: grantCoins는 OK·BadArgs·NotLoaded·Denied, setTier는 OK·BadArgs·NotLoaded·Denied·Unavailable, Tutorial 셋은 Denied·Unavailable·NoProfile에 tutorialSet·tutorialSwitch의 NotLoaded·BadArgs·Unavailable. triggerSell은 { ok = true, times, codes }이고 codes는 OK·Empty·TooFar·Busy·Unreachable·NoProfile(서비스가 오류를 던지면 Error)이며 Empty·TooFar 뒤에도 0.4초는 Busy다.
+- K2-11(4a 뒤): 부팅 로그는 'nodes ready nodes=<만든 수> slots=<슬롯 수>'이고 기대값은 192와 192다. 노드 수는 지금처럼 Workspace.Nodes 자식 수와 OreNode 태그 수로도 센다. K2-12에 V12-01 사례를 더한다: 살아 있는 노드에 forceHit { nodeId, times = 1, userId = 77 }, { userId = -99 }, { userId = -100.5 }는 { ok = false, code = 'BadArgs' }이고 nodes의 hp·가방·nodeStats가 그대로다. { userId = -100 }과 { userId = -101 }은 ok = true다.
+- K2-13을 이렇게 고쳐 읽는다: advanceNodeIds { n = 2147483646 }은 nextId를 2147483646으로 올린다(반환 nextId). 노드 셋을 깨 리스폰을 기다리면 처음 두 리스폰은 id 2147483646·2147483647로 노드가 생기고(그 id로 MineStart가 REMOTE_BADARGS 없이 통과하는지도 본다) 세 번째 리스폰부터 새 노드가 안 생기고 'node id exhausted' 오류가 1줄이다. 이 상태에서 살아 있는 노드에 forceRespawn { id }를 부르면(V12-02 4a 뒤) { ok = true, count = 0, ids = {} }이고 그 노드는 dead = false에 hp가 그대로다. nextId는 줄일 수 없으니 이 시험은 그 Play의 맨 끝에 하고 Stop한다.
+- setCapacity는 단 용량 훅이 지워지지 않고, kg가 그 단계의 기본 용량보다 크면 setTier·구매로 단계가 바뀌어도 같은 kg 용량이 남는다. K9-03이나 setCapacity {kg = 11}을 쓴 시험이 끝나면 그 시점 가방 단계의 기본 용량(1단계 10, 2단계 13)을 setCapacity로 다시 넣어 되돌리고 state.bag.capacity로 확인한다. VT14-3 고침은 라이브에 TestLog가 있어 보이는 변화가 없어야 한다: K3-06·K5-11의 [SMT][Beat]·[SMT][Trip] 줄과 testLogDump의 beats·trips가 4a 전과 같은 모양으로 나오는지 본다.
+
+**개발(클라이언트)**
+
+- [4a 뒤 기대값(이월 문서 3장 '지금 코드의 예상'을 이렇게 바꿔 읽는다)] K2-02: 터치 화면 회차에서 `PlayerGui.Hud.Canvas.TouchHint.Pin`의 자식 UIScale `Pulse`의 `Scale`을 0.25초 간격으로 읽는다. 힌트가 뜬 뒤 3초 동안 1.0~1.06 사이를 오가고 그 뒤 1.0이다. 이펙트 줄이기에서는 늘 1.0. 언어를 바꿔도 맥동이 처음부터 다시 시작하지 않는다. K2-05: 연출 수 − 서버 타격 수 ≤ 1(시뮬: 왕복 0.26~0.35초는 한 번, 왕복 0.25초 근처 ± 지터에서는 일부 두 번이 남을 수 있다). 2인에서 타격음 한 번. K2-06: 깨진 뒤 '퉁'과 '-숫자'가 한 번 더 나지 않고, 한 방 풀 연출 글자는 순서가 뒤집혀도 하나('-8' + '한 방!')다. K2-07: 빈 HP 바가 0.15초 안에 꺼진다(시뮬 0.15초). K4-08: 대기 중 탭을 바꿔도 다른 탭 카드에 '구매 중…'과 스탬프가 뜨지 않는다(토스트와 소리만). K4-09: 패드로 열면 처음 선택이 닫기 단추가 아니라 첫 카드(설정은 첫 줄)이고, 열린 뒤 패드로 바꿔도 선택이 잡힌다. A로 구매할 때 점프가 없는지 적는다. K4-10: 이펙트 줄이기에서 모달을 열면 딤이 0.1초 페이드로 켜지고 패널은 바로 선다. K5-05: 첫 판매로 3단계를 끝내도 `goal_done`은 한 번(토스트가 낼 때. 첫 판매는 영수증 때문에 0.6초 뒤)이고 카드 축하(흰 띠)는 즉시다. K7-07: 상인을 등진 채 판매할 때 코인 비행의 폴백 출발점이 레이어 크기의 (0.5, 0.6)을 배율로 나눈 자리다(PC 1080p 배율 1.5에서 (640, 432)dp). 인셋 때문에 어긋나면 그것은 N2와 별개로 고치기 묶음에 적는다.
+- [관찰 1·2는 기록만, 고치지 않는다] 가판 앞 카메라: 캐릭터가 선 자리, 머리와 카메라 사이 거리(`(workspace.CurrentCamera.CFrame.Position - 머리).Magnitude`), 머리에서 기본 카메라 위치 쪽으로 쏜 `workspace:Raycast`(캐릭터 제외)의 맞은 부품 경로·CanCollide·CanQuery·Transparency와 화면 한 장을 보고한다. 우리 코드는 카메라를 안 건드리므로 원인은 맵 부품으로 읽는다. PC 가판 앞 E: 상인 12스터드 밖(가판 앞)에서 E가 아무 일도 안 하고 KeyHint가 안 보이는 것을 확인하고, 상점이 어디 있는지 헷갈리는지(사이드 메뉴 금색 상점 버튼, 목표 카드 '상점 열기' 칩이 보이는지 포함)를 판단 자료로 적는다. K4-09의 `ButtonY` 입력이 입력 방식을 Gamepad로 바꾸지 않으면 BLOCKED로 적고 T18M(실제 패드)·T19로 넘긴다.
+
+**디자인**
+
+- [발 높이] 점프·벽 판정은 발 높이로 적는다. 발 = HRP.Y - h0(h0 = K8-01에서 평지에 서서 잰 HRP.Y - 바닥 윗면). 이월 3.8 K8-03의 'HRP 최고 약 10~11'은 발 기준(Base 1.2 + 8.8 = 10.0)이니 HRP 값을 그대로 견주지 않는다. 몸 중심은 발보다 약 2.25 높다(레벨 디자인 2.3.2에서 거꾸로 계산한 값, 실측으로 바로잡는다). K8-01의 rise가 8.8과 다르면 PM에게 알린다.
+- [게이트 탑] K8-02를 K8-03보다 먼저 한다. 올라섬 = FloorMaterial이 Air가 아니고 1초 넘게 서서 발 높이 10.3 ± 0.15. 받침 테두리 0.8, Shaft1·Shaft2 윗면 테두리 0.4다. 한 번이라도 올라서면 즉시 PM에게 알린다(W3-75). 한 번도 못 올라서면 '테두리 0.4에 서지 못했다'와 최고 발 높이를 적는다. 절차 K8-02.
+- [SpireBack 좌표] 4a를 거쳤으면 SpireBack은 (-2.5, -318)이다(상자 중심 (-2.5, 1.31, -318), 프롬프트 자리 y 3.96, 서는 자리 (-2.5, 0.56, -313.5), 절벽 콜라이더 앞면까지 4.0 그대로). 이월 3.8 K8-05·K8-06과 4.2의 9번의 (0, -318)은 이 값으로 읽는다. K8-06 기대: 겹침 0, 가장 가까운 절벽 면 장식까지 1.3 이상.
+- [가판 카메라] 이월 7.1 관찰 1을 procedure '가판 카메라'로 잰다. 원인을 못 정하면 거리·맞은 파트 표만 남기고 맵은 건드리지 않는다. 화면은 카메라 잠금(shared.__CamLock)을 잡고 찍은 뒤 푼다.
+- [Fit] 상점 Fit은 캔버스 dp(Shop.Canvas.AbsoluteSize ÷ Scale.Scale)의 함수다: min(1, (폭 - 16) ÷ 640, (높이 - 16) ÷ 320). 기기 844×390(캔버스 750×333) → 0.99062, 기기 640×360(캔버스 693×351) → 1이 기대다. 이월 K7-11의 0.975·0.95는 캔버스가 640×360·680×320일 때의 값이다. 캔버스 dp와 Fit을 같이 읽어 식과 대조한다.
+- [지문] 시작할 때 Workspace BasePart 수와 위치 합을 잰다. 4a 전 기대 BasePart 1,449, 합 (-6641.59, 12177.3, -173080.3)(오차 ±0.1, Vector3로 더하면 float32 오차). 4a 뒤 기대 X -6669.09(Y·Z 그대로).
+
+**정보보안**
+
+- T18-1 판정표: 정직한 15분 2회는 검토 문서 departments/security/reviews/2026-11-21-wave4-prereview.md 6.1의 표로 판정한다. sec.score 최대 ≤ 10, WOULD_ACT 0, 되돌림(MOVE_REVERT) 0, hard 신호(REMOTE_BADARGS·BUY_INVALID·REMOTE_FLOOD·MOVE_INVALID·MOVE_FLING)와 MOVE_REVERT_IGNORED·UNREGISTERED_REMOTE·PROMPT_*·BUY_ORDER·TOOL_STRAY·REMOTE_RATELIMITED 드롭 0, MINE_NONODE ≤ 5, MINE_FAR ≤ 2, SELL_RANGE는 기대 0·상한 ≤ 2(원인), MOVE_REACH ≤ 2, MOVE_* 소프트 합(건수 × 가중치) ≤ 4, MOVE_ZONE·MOVE_OUTSIDE 0, MOVE_DEFERRED·MOVE_FLUNG는 건수만 적는다, HANDLER_ERROR·GUARD_ERROR·ECON_INVARIANT·DATA_SANITIZED·MAP_RAY_MISS 증가 0, hook yielded·boot step failed 0. 값은 state.sec.totals·state.remote·testLogDump로 읽고 신호 이름과 건수만 보고한다.
+- T18-2 허용 목록: 비교는 허용 목록 v0.4로 한다. 예상 SUMMARY는 unlisted=0 disabled=69(Workspace.Zone1.Secrets 폴더 1 + 자손 68, FAIL로 세지 않음) forbidden=0 missing=0 studioOnly=1(노드 SpawnKey 한 줄) studioEngine=36이다. 'PlayerGui.World_* UNLISTED는 예상값'이라는 앞 문장은 v0.3.2 기준이라 쓰지 않는다. World_*가 UNLISTED로 나오면 이름이나 구조가 바뀐 것이니 줄을 고치지 말고 PM에게 알린다. 비교는 새 Play 직후와 첫 판매·안내·상인 이름표가 생긴 뒤 두 번 하고 둘 다 unlisted=0이어야 한다. World_FloatText 8개의 이름을 덤프로 적는다. ClientFx 파트·toolanim·Pop은 기존 줄이 덮어 UNLISTED로 나올 수 없다.
+- T18-3 sec.score 최대: state.sec.score는 지금 값이라 최대가 아니다. Stop 직전과 약 60초마다 읽어 적고 state.sec.signals(점수가 반영된 횟수) × 가중치 합이 10 이하이면 최대 ≤ 10이 참이다. 합이 10을 넘으면 [SEC] 줄의 점수 칸 최댓값으로 판정하고 LOG_DROP과 [SEC][SUM]을 같이 본다. 가중치와 임계값(SecurityConfig, state.move의 cap·hard·allowed·jitter)은 보고·로그 발췌·노션에 옮기지 않는다.
+- T18-4 freeze+jump 회차(네트워크 모사가 서버 위치를 늦추지 않을 때): 걷는 도중 자기 Client HRP를 로컬 Anchored = true로 S초 고정했다 풀며 WalkSpeed × S스터드 앞으로 대입한다. S ∈ {0.5, 1.0, 2.0, 3.0}을 15분 동안 고르게 약 1분에 1회 하고 3.5초 이상은 쓰지 않는다. 기대는 되돌림 0, WOULD_ACT 0, MOVE_* 신호는 모두 소프트이고 15분 합계 ≤ 4다(S ≤ 2.0은 신호 0이 정상, 3.0초에서 소프트 한 번까지 허용, 판정은 합계로). 정체가 풀린 뒤 2초 안에는 MineStart·Sell·ShopBuy를 누르지 않는다. MOVE_DEFERRED 건수를 적는다. 되돌림이 1건이라도 나오면 testLogDump.reverts의 정체 길이를 적는다(3.4초 이하면 구현 결함, 더 길면 조정 안건). 에이전트는 Studio 설정을 바꾸지 않고 모사를 켜고 끄는 일은 PM을 거쳐 CEO가 한다.
+- T18-5 섞지 않기와 범위: 정직한 회차와 QA·적대 시험(grantCoins 잘못된 값, 먼 곳의 triggerSell, 구매 Order·BadArgs, 범위 밖 SettingsSet, unequip 이탈, promptProbe, setMode·setStrikes)은 다른 Play에서 하고 정직한 회차는 Enforce.MODE·setMode를 건드리지 않는다(부팅 줄 enforce=revert 그대로). 통합 결함 수정은 Server/Security, Net/RemoteDefs, Tables, Data를 건드리지 않고 필요해 보이면 멈추고 PM에게 보안 재검토를 요청한다. 새 리모트·신호·QA 명령도 만들지 않는다. 정직한 회차는 Studio 창에 포커스가 있는 상태(60fps)에서 하고 포커스 없이 난 MOVE_*는 원인에 적는다.
+- T18-6 프롬프트 덤프와 다인 사례: ProximityPrompts 하위 덤프(ENGINE 기준값)는 적대 시험 Play에서 promptProbe create로 임시 프롬프트를 만들고 12스터드 안에서 띄운 뒤 MODE = dump로 뽑고 promptProbe destroy로 지운다(웨이브 3 코드에는 프롬프트가 없다). dump에 Workspace.PromptProbe가 나오는 것은 정상이고 compare는 probe 전에 끝낸다. K9-12(남의 Backpack으로 Tool 옮기기)는 2인 Test가 없으면 BLOCKED로 적고 1인 Play에서 흉내 내지 않는다. 4a 뒤 forceHit의 userId는 -100 이하 정수만 쓴다. RT-57은 4a 뒤 서버·클라이언트 뿌리 전체를 돌려 FAIL 0과 목록 36줄의 사유를 보고한다. 첫 Play(11-15: 점수 0, 신호 0, 드롭 0, 오류 0)보다 나쁘면 4a에서 건드린 파일과 대조한다.
+
+**교차 감사**
+
+- 판정 기준: G 행의 판정은 계획 9.1 원문 전체로 한다. 이월 문서 3장의 K 항목은 '어떻게 보는지와 더 볼 것'이다. G-16은 K9-01 목록에 더해 `sec.score` 최대 10 이하(1분마다 `state.sec.score`를 읽어 최대값을 적는다), `WOULD_ACT` 0, 되돌림 0, `REMOTE_FLOOD`·`MOVE_INVALID`·`MOVE_FLING`·`MOVE_REVERT_IGNORED`·`UNREGISTERED_REMOTE`·`PROMPT_*` 0건, `MOVE_*` 소프트 합 4 이하를 본다. G-17은 K9-02에 `MAP_RAY_MISS` 증가 0을 더한다. 줄 수가 아니라 합계(`state.sec.totals`, `[SEC][SUM]`)와 `LOG_DROP`으로 판정한다.
+- 더 볼 것 X1(G-01): BootCheck `RemoteDefs` 행의 글자(리모트 11개 = Names.Remote, C2S 5·S2C 6)와 부팅 줄 `[SMT][Boot] mode=Mock … qa=present`를 적는다. X2(G-14, 에뮬레이터 묶음): 채굴 버튼을 누른 채 포인터를 버튼 밖으로 끌어도 홀드가 유지되는지 본다(도구로 끌기가 안 되면 CEO에게 한 번 부탁하거나 T18M 항목으로 넘긴다). PlayerGui에서 보이는 글자의 크기가 12dp 미만인 라벨이 0개인지 Client에서 훑는다(TextScaled 라벨은 TextBounds.Y를 그 화면의 Scale로 나눈 값).
+- 더 볼 것 X3(G-18): Mock에서 `saveRoundTrip`이 `ok = true, code = 'OK'`. `_Dev` 회차에서 `deadSessionProbe {}`는 백그라운드로 시작한다. 10초마다 같은 명령을 다시 불러 `state = 'done'`, `takenOver = true`, `tookSeconds` 45~55, `withinLimit = true`를 읽는다(한 번의 호출로 기다리지 않는다. `{ wait = true }`를 쓰지 않는다). 킥 0. 자동 저장은 `fillBag { fraction = 0.1 }` 뒤 `readStored`를 10초마다 읽어 저장된 가방이 바뀌는 시각을 두 주기 잰다(기대 간격 60 ± 10초). 저장 횟수는 Play에서 셀 수 없다. '중복 저장 0'은 T03 Edit 근거를 인용하고 서버 출력의 DataStore 경고 0줄로 갈음한다.
+- 더 볼 것 X4(G-19a): 노드가 모두 살아 있는 부팅 직후 광장에서 Client로 Workspace 아래 `Transparency < 1`인 BasePart 수를 센다(캐릭터와 `ClientFx` 포함). 기대 약 2,200, 상한 2,300. X5(G-20): 스폰에 서서 심층 구리가 목표일 때 Client에 그 노드 인스턴스가 있는지 먼저 적는다. 존 길이 374가 목표 반경 1024보다 짧아 '안 불러진 상태'는 못 만들 수 있다(T10 이월 C-37). 있으면 '재현 불가'로 적고 `GuideTarget`이 서버 좌표와 같은지만 본다.
+- 더 볼 것 X6(T10 이월 C-67): 중층 패치 M05 옆 `Pine_16`과 M01 옆 `Tree_27` 가까이의 광석을 캐며 눈높이에서 잎이 HP 바와 숫자를 가리는지 화면을 한 장씩 남긴다. X7(C-50, W2-39): 화면에 보이는 아이콘(Pin이 아래를 가리키는지, Chevron 방향)과 테두리 두께, 문 간판 글자 크기, 수정 문 간판의 대비, 횃불 불꽃, 첨탑 앞 원판, 돌 색을 캡처로 남긴다(판정 없음. 다듬기 자료). X8(K1-12 뒤 절): 정직한 이동 60초 동안 Server에서 0.1초마다 HRP 수평 속도를 재서 최대값과 40스터드/초를 넘는 표본 수를 적는다(기대: 넘는 표본 0, 서버 신호 0. 넘는 표본이 있으면 그때 `character_navigation`이 위치를 보정했는지 적는다).
+- 더 볼 것 X9(QA 없는 부팅, 마지막 묶음): Edit에서 `ServerStorage:SetAttribute('QA_FORCE_LIVE', true)` → Play → 부팅 줄 `qa=absent`, BootCheck `fail=0`, 서비스 14개 → 입력 도구만으로 채굴 → 가득 → 판매 한 바퀴(속성 `Coins`·`BagKg`로 확인. DebugBridge는 없다) → 서버·클라이언트 오류 0 → Stop → 속성을 지운다. T18M 게시본과 같은 'QA 없는' 상태의 첫 확인이다(G-28). X10(K9-08): 프롬프트는 `promptProbe { action = 'create' }`로 띄우고 덤프 뒤 `{ action = 'destroy' }`로 지운다. 이 Play는 정직한 15분과 섞지 않는다.
+- `_Dev` 회차(한 묶음에서 이어서): Edit에서 `QA_PERSIST = true` → Play 1(부팅 줄이 `mode=Dev`인지. Mock으로 나오면 BLOCKED로 적고 멈춘다. 새 프로필이 아니면 `resetProfile` 뒤 다시 접속) → 구매, 목표 완료, 설정 변경, `setTier { kind = 'Pickaxe', tier = 2 }` 뒤 돌 한 방 정확히 2번 → Stop → Play 2: 복원(K5-11), 접속 직후 `OneHitCount` 2 → 한 방 5번(풀 연출 1번, Q-18), `readStored`의 `Security.Sessions`(G-29), `deadSessionProbe`, 자동 저장 측정 → 끝에 `resetProfile`로 `_Dev` 프로필을 새 템플릿으로 돌려놓고 Stop → 속성을 지우고 `ServerStorage:GetAttributes()`가 빈 것을 확인한다.
+- 묶음을 시작할 때 먼저 본다: Edit 상태인지, `ServerStorage:GetAttributes()`가 비었는지(앞 묶음이 끊겨 `QA_PERSIST`·`QA_FORCE_LIVE`·`QA_BOOT_DELAY`가 남았으면 지우고 보고에 적는다), 스크립트 요약이 시작 값과 같은지.
+- 포커스: Studio 창이 포커스를 잃는 순간 채굴 홀드가 풀린다(MiningInput의 WindowFocusReleased, 226줄). 홀드 시험에서 타격 수가 모자라면 `state.remote.handled`의 MineStop이 내가 손을 떼지 않았는데 늘었는지 보고, 늘었으면 그 회차를 버리고 다시 한다. 묶음마다 Client에서 1초 동안의 프레임 수를 한 번 재서 20 미만이면 '포커스 없음(15fps)'으로 적는다. 시간에 민감한 판정(K2-03~K2-07, K1-04의 dtP95, 연출 수 비교)은 포커스가 있을 때의 값만 쓴다.
+- 정직한 15분의 유효 조건: 그 Play에서 값을 바꾸는 QA 명령 0(읽기 `state`·`ping`·`testLogDump`만), 15분 동안 `sessionMetrics.nodesBroken` 30 이상·판매 3회 이상·구매 1회 이상. 모자라면 20분까지 늘린다. 1회차는 새 Mock 프로필로 시작해 목표 9단계의 실제 진행(K5-01)과 같이 본다.
+- QA 호출: 모든 명령의 인자는 표 한 개다. 계획의 `tutorialSwitch('Ladder14')`는 줄임 표기이고 그대로 부르면 `BadArgs`가 난다. `Invoke('tutorialSwitch', { ladderId = 'Ladder14' })`로 부른다. K2-15의 '속도 20/6·10/8'은 SecurityConfig의 버킷이다(값은 SecurityConfig에서 읽는다). G-02의 `Denied`는 다시 만들지 않는다(QAOwners를 건드리지 않는다. T10 증거를 인용하고 QABootstrap이 그때와 같은지만 적는다).
+- 부팅 지연 회차는 한 번으로 합친다: `QA_BOOT_DELAY = 12`(상한 60초). G-03(앵커된 채 기다렸다 같은 순서로 로드), K1-09(10초를 넘으면 SlowLabel, 팁은 3초마다), K1-10(`MOVE_ZONE` 0)을 같이 본다.
+- 못 보는 것의 적는 법: 2인이 필요한 것(K2-05의 2인, K9-12)은 '범위 밖(T19 G-25)'. CEO 설정을 못 받은 것(G-14 에뮬레이터, G-16 2회차, K2-05, K4-08)은 BLOCKED와 넘길 곳(T18M·T19). K4-08의 '응답이 없으면 3초 뒤 풀림', K5-12의 지급 실패, K1-09의 '첫 스폰 30초 지연', K1-12의 C-18은 Play로 만들 수 없으니 Edit 근거를 인용하고 '넘김'으로 적는다. K7-13·K9-11은 '넘김', K1-11은 규칙이다.
+- CEO 묶음(따로 실행): 네트워크 값과 에뮬레이터 기기는 CEO가 바꾸고 에이전트는 바꾸지 않는다. 지연 묶음은 시작할 때 걷는 동안 같은 시각의 Server·Client HRP 위치를 표본으로 비교해 지연이 실제로 걸렸는지 먼저 적는다. 안 걸렸으면 그 묶음을 멈추고 ceoRequests에 '모사를 꺼 달라'를 적는다(2회차는 freeze+jump 회차로 바꾼다. S는 0.5·1.0·2.0·3.0초만, 약 1분에 한 번).
+- 워크플로 스크립트(smt-wave4b-t18-smoke.js)에 더한다: 인자 `prior`(앞 실행의 묶음 요약 배열)와 `priorFile`(앞 실행의 전체 보고 JSON 경로). 묶음마다 전체 보고를 `outDir`의 `T18-<묶음>-report.json`으로도 남긴다(계정 번호 가림). 끝 검수는 이번 실행의 보고와 `priorFile`을 같이 읽고, '빠진 항목'은 판정 대상 96개 + 추가 항목 X1~X10으로 센다.
+
+### 3.6 사전 점검이 찾은 T18 쪽 문제 (처리는 위 절차에 들어 있다)
+
+- **D02**(개발(T18 절차), major) G-19a(렌더 부품 최악 ≤ 2,300)와 '서버 프레임 이상 없음'을 재는 항목이 3장 99항목에 없다(K1-04는 dtP95를 말하지만 기준이 없다). 승인 기준 1이 G-01~G-20 전부의 증거를 요구하므로 증거 없이 남는다. 어림: Zone1 정적 렌더 1,227(디자인 README) + 노드 렌더 부품(입구 80개 x 4, 중층·심층은 구역 비율로 돌 4·석탄 5·구리 7) 약 780~1,010 + 캐릭터·ClientFx 약 50 = 약 2,100~2,290이라 통과할 것으로 보이지만 최악(심층이 구리로 몰린 경우)은 한도에 붙는다. → 회차1(P1-3)에 단계를 더한다: 노드가 다 생긴 뒤 Server에서 Workspace 아래 Transparency < 1인 BasePart를 Zone1 / Workspace.Nodes / 나머지로 나눠 센다(os.clock 5초 상한 반복, 반환은 숫자만). 합 ≤ 2,300이 판정이고 회차3 끝(리스폰 뒤)에 한 번 더 센다. dtP95는 Studio 창에 포커스가 있을 때 25ms 이하(제안값)로 적는다.
+- **D03**(개발(T18 절차), minor) 기대값과 순서가 코드와 어긋난다. (1) K4-02 '성공 1·나머지 Owned'는 틀리다. 10개를 한꺼번에 부르면 속도 제한 때문에 성공 1 + Owned 최대 4 + 나머지 5개쯤이 RateLimited다(REMOTE_RATELIMITED가 오르고 remote.dropped.ShopBuy가 생긴다). (2) 판정 순서는 범위 → Owned → Order → Locked → NoCoins라 곡괭이 3단계 Locked는 현재 곡괭이가 2단계일 때만 나오고 1단계에서는 Order(+BUY_ORDER)다. (3) BUY_INVALID는 단계가 목록 길이(곡괭이 16·가방 14)를 넘고 64 이하일 때만 나온다. 99처럼 64를 넘으면 RemoteGuard 검증에서 REMOTE_BADARGS(hard)로 걸리고 BUY_INVALID가 아니다. → K4-01 순서를 이렇게 고친다: 코인 0에서 Bag 2 → NoCoins, grantCoins 15 뒤 Bag 2 → OK, 다시 → Owned, Bag 4 → Order(BUY_ORDER 1, cur=2), 코인 25에서 Pickaxe 2 → OK(oneShot), 이어서 Pickaxe 3 → Locked, Pickaxe 20 → BadArgs + BUY_INVALID 1, Pickaxe 99 → BadArgs + REMOTE_BADARGS 1. K4-02 기대값은 '성공 1, Owned ≤ 4, 나머지 RateLimited, Tool 1개, 코인 차감 1번분'이다. 이 시험분 신호는 정직한 15분 숫자에서 뺀다(4.2의 7에 한 줄).
+- **D04**(개발(T18 절차), minor) state.sec.totals는 대상 한 계정(totalsFor)의 값이다. 서버 단위 시스템 경보(UNREGISTERED_REMOTE, LOG_DROP)는 uid 0으로 세어져 이 칸에 없다. 3장대로 state만 읽으면 UNREGISTERED_REMOTE 0을 잘못 통과시킬 수 있다. → 정직한 15분의 판정에 서버 단위 값은 '[SEC][SUM] ... scope=server' 줄(60초마다, Stop 때)과 [SEC] 줄에서 읽는다고 T18 프롬프트에 적는다. 계정 단위는 Stop 직후 scope=player 줄이 최종값이다.
+- **D05**(개발(T18 절차), minor) testLogDump의 nodeStats·session·sec·wouldAct 칸은 TestLog.capture(퇴장·종료) 뒤에만 채워지고, Stop 뒤에는 QA를 못 부른다. Studio는 isEnabled()가 늘 false라 DataStore에도 안 쓴다. 1인 Play로는 K9-06의 '퇴장·Stop 뒤 testLogDump'를 만들 수 없다. → 살아 있는 동안 testLogDump의 beats·trips·counts·nodeWait·firstSwingS·fullToSellS와 state.nodeStats·state.sessionMetrics·state.sec로 같은 값을 본다. SessionMetrics 여섯 칸은 회차12 D2의 readStored(data.Security.Sessions)로, dump의 닫힌 뒤 칸은 T18M(G-30, DataStore 키)으로 넘긴다.
+- **D06**(개발(T18 절차), major) 클라이언트가 자기 HRP를 로컬 Anchored로 고정하는 것이 서버에 위치 갱신 중단으로 보이는지는 계획 스스로 '불확실'이라 적었는데(레드팀 3장), 그 확인(RT-01 E7)은 T20 앞 하네스 점검에 있고 T18에는 없다. 안 보이면 2회차는 아무것도 시험하지 못한다. → 회차11 맨 앞에 확인 단계(FJ-1)를 넣는다. 서버 10Hz 기록기로 S=2.0 정체 동안 서버 HRP 이동이 1스터드 미만이고 풀린 뒤 한 표본 안에 도착하는지 본다. 안 보이면 2회차를 BLOCKED로 PM에게 보고하고 T19에서 모사 회차를 다시 한다.
+- **D07**(개발(T18 절차), minor) G-04의 '스폰 뒤 20초 안 첫 스윙'은 입력 도구를 쓰는 에이전트의 호출 왕복(수 초)이 섞여 사람의 시간이 아니다. firstSwingS는 스폰부터 서버의 첫 성공 타격까지라 첫 MineStart보다 0.15초 늦다. → 둘로 가른다. 장치 점검(입력 힌트가 뜨고 안내 핀이 가장 가까운 입구 돌에 서고 firstSwingS가 기록됨)은 T18이 PASS/FAIL, 20초는 firstSwingS <= 20이면 PASS, 넘으면 '봇 지연 N초'를 적어 PM이 본다. 스폰 직후 character_navigation과 R2 홀드를 이어 보내 호출 사이 지연을 줄인다. 사람 시간은 T18M·T21의 TestLog로 넘긴다.
+- **D08**(개발(T18 절차), minor) K4-08의 '응답이 없으면 3초 뒤 toast.buy_fail로 풀린다'는 Incoming Replication Lag 0.2~0.3초로는 일어나지 않는다(응답이 0.3초 늦을 뿐 3초를 못 넘긴다). Play로 보려면 지연을 3.5초쯤으로 올려야 하고, 그러면 서버는 구매를 끝냈는데 클라이언트는 실패로 풀리는 모양이 같이 나온다. → 기본값: 3초 제한 자체는 T17 Edit 사례를 인용하고 0.25초 회차에서는 '구매 중' 잠금·표시와 탭 바꾸기(VT17-4)만 본다. PM이 원하면 회차10 끝에 CEO가 지연 3.5초를 2분 켜는 선택 시험을 더한다(carryLater: T19).
+- **D09**(개발(T18 절차), minor) advanceNodeIds를 2147483646까지 올리면 그 Play는 새 노드가 안 생겨 이어서 할 수 없다. 문서는 리스폰 대기와 forceRespawn 금지만 적었다. → 그 Play의 맨 마지막 시험으로 하고 끝나면 바로 Stop한다(회차5의 끝). 4a에서 V12-02를 고쳤으면 살아 있는 노드에 forceRespawn을 불러도 노드가 죽은 채 남지 않는지 먼저 한 번 본다.
+- **D10**(개발(T18 절차), minor) 클라이언트는 부팅 중 print를 하나도 하지 않고(오류만 task.spawn(error)로 올린다) 컨트롤러 Init 순서·Start 5초 안은 관찰할 수단이 없다. → K1-06은 '오류·경고 0 + 화면 요소 존재(Hud·HudFx·Toasts·ModalDim·Shop·Settings·Loading, Workspace.ClientFx 1개)'로 판정하고 Init 순서·5초는 코드 근거(Main.client.luau 머리 주석, 컨트롤러 Order 표)를 인용한다.
+- **D11**(개발(T18 절차), minor) '첫 스폰이 30초 넘게 늦어도 닫힌다'와 'Loading 화면이 늦게 생김'은 QA_BOOT_DELAY로 만들 수 없다. 지연은 DataLoaded를 늦출 뿐이고(60초로 잘림), P6는 DataLoaded는 왔는데 HRP가 없거나 화면이 늦은 경우다. → Edit 사례(LoadingController._decide 순수 판정, 늦은 화면 재탐색)를 인용하고 BLOCKED(Edit 근거)로 적는다. 일반 지연 시험은 QA_BOOT_DELAY = 12로 한다(SlowLabel 10초를 넘겨 본다).
+- **D12**(개발(T18 절차), minor) G-18의 Mock saveRoundTrip, Dev saveRoundTrip, deadSessionProbe, 자동 저장 60초·중복 저장 0은 3장 99항목에 없고(K5-11만 있다) 재는 방법도 안 적혀 있다. DataService는 저장마다 로그를 남기지 않는다. → Mock saveRoundTrip은 회차1(P1-5), Dev saveRoundTrip·deadSessionProbe(약 45~55초, 90초 안, 킥 0)는 D1, 자동 저장 60초는 D2 끝에 resetProfile(저장 요청 없이 메모리만 바뀜) → 65초 → readStored가 새 값이면 PASS로 본다. '중복 저장 0'은 로그가 없어 판정하지 않고 T19 G-29로 넘긴다.
+- **D13**(개발(T18 절차), minor) 표에 없는 실제 동작: state는 인자를 조각에 넘긴다(state {ids={...}}로 nodes 행, {userId}·{all=true}로 nodeStats). nodeStats 반환은 { ok, nodeStats = { [계정번호] = {...} } }, setRewardMode는 { ok, mode, previous }, setTier 성공은 { ok = true, code = 'OK' }, forceHit은 사거리·거리를 보지 않는다(어디서나 부술 수 있고 데미지는 대상 플레이어의 계산값). args.target은 숫자 UserId이고 서버에 없으면 Denied다. → promptAdditions의 QA 보정 단락으로 T18 프롬프트에 넣는다.
+- **D14**(개발(T18 절차), minor) Studio 창에 포커스가 없으면 15fps로 그려 서버 dtP95(K1-04)와 박자·지연 점검(K2-03, K2-05, K9-01)이 흔들리고, 최소화하면 screen_capture가 하얀 화면이다. 이월 문서는 최소화만 적었다. → CEO 요청 1번으로 올린다. 에이전트는 매 회차 시작에 state.server.dtP95를 적고 30ms를 넘으면 창 포커스를 의심해 PM에게 알린다.
+- **D15**(개발(T18 절차), minor) C-18(핸들러 오류 로그 한도)을 T18에서 만들 방법이 없다. 이유 둘: Play의 execute_luau가 require한 모듈은 다른 사본이고(W2-53), 같은 사본이라 해도 C2S 다섯 이름 모두에 이미 핸들러가 있어 Remotes.on이 'Remotes.on: 이미 핸들러가 있다' 오류(K1-02의 금지 줄)를 낸다. 레드팀 RT-96은 '공격 뒤 HANDLER_ERROR 0'이지 로그 한도 시험이 아니다. → questions의 Q-06 기본값(T20 이월)을 따른다.
+- **S2**(개발(서버), minor) K2-13은 advanceNodeIds로 올린 뒤 '리스폰을 두 번 기다리면 새 노드가 안 생기고 node id exhausted 로그가 1줄'이라고 적었다. 코드는 올린 뒤 nextId가 2147483646이고 상한 판정이 nextId > 2147483647이라, 첫 두 리스폰은 id 2147483646·2147483647로 노드가 생기고 세 번째 리스폰부터 실패한다(MineStart 검사기 int(1, 2147483647) 안). 문장대로 하면 T18이 정상 동작을 실패로 적는다. → K2-13을 '세 번째 리스폰부터 안 생기고 로그 1줄, 처음 두 노드는 id 2147483646·2147483647이고 그 id로 MineStart가 REMOTE_BADARGS 없이 통과'로 고친다. nextId는 줄일 수 없으므로 이 시험은 그 Play의 맨 끝에 하고 Stop한다. V12-02를 4a에서 고치면 '살아 있는 노드에 forceRespawn을 부르지 않는다' 경고는 지우고 '불러도 노드가 살아 있다'를 확인 항목으로 바꾼다(promptAdditions T18).
+- **S3**(개발(서버), minor) 4.1 표의 반환 칸 가운데 forceRespawn·setNodeHp·advanceNodeIds·forceHit은 서비스 함수의 반환(새 id 목록, 숫자, 요약, 닫히면 nil)이고 DebugBridge로 받는 명령의 반환이 아니다. 명령은 { ok = true, count, ids }, { ok = true, hp }, { ok = true, nextId }, 요약에 ok = true를 붙인 표를 돌려주고 닫히면 nil이 아니라 Denied(forceRespawn·forceHit) 또는 BadArgs(setNodeHp·advanceNodeIds)다. setRewardMode는 '자료에 없음'이지만 { ok, mode, previous }다. 결과 코드 줄에 NotLoaded(grantCoins는 EconomyService.add에서, setTier는 qaSetTier에서)와 NoProfile(forceHit)이 빠졌다. forceRespawn의 'all'은 지금 죽어서 기다리는 노드만 대상이라는 설명도 없다. → T18 프롬프트의 QA 표는 이월 문서 4.1을 이 정정으로 읽게 한다(promptAdditions T18의 정정 표 문장을 그대로 쓴다).
+- **S4**(개발(서버), minor) setCapacity가 다는 용량 훅('QA')은 지워지지 않는다. 훅은 받은 kg를 현재 가방 단계의 기본 용량 비율로 바꾸므로 kg가 기본 용량보다 크면 setTier·구매로 단계가 바뀌어도 같은 kg 용량이 남는다(예: kg 20을 준 뒤 천 가방을 사도 용량 20). 4.1에는 '기본 용량보다 작게 못 만든다'만 있어서, K9-03(0·-5·NaN·inf)이나 K3의 setCapacity {kg = 11} 뒤에 되돌리지 않으면 뒤 시험의 용량·걷기 속도 기대값이 어긋난다. → T18에 'setCapacity 시험이 끝나면 그 시점 가방 단계의 기본 용량(1단계 10, 2단계 13)을 setCapacity로 다시 넣어 되돌린다'를 적는다. 코드는 그대로 둔다(QA 전용).
+- **DP-01**(디자인, major) K8-03의 'HRP 최고는 약 10~11(Base 1.2 + 8.8 = 10.0, Tower_Base 2.3 + 8.8 = 11.1)'은 발이 오르는 높이다. 몸 중심(HRP)은 서 있을 때 발보다 약 2.25 높다(레벨 디자인 2.3.2: 뚜껑 윗면 8.15 + 점프 8.8 + 2.25 = HRP 최고 19.2에서 거꾸로 계산). T18이 HRP 최고를 그대로 10~11과 견주면 Base 가장자리(HRP 최고 약 12.3)가 기대를 넘어 거짓 FAIL이 된다. K8-01의 '발이 오르는 높이'(HRP 최고 − 서 있을 때 HRP)와도 말이 다르다. → T18에는 발 높이로 적게 한다. 발 = HRP.Y − h0(h0 = 그 자리에 서 있을 때 HRP.Y − 바닥 윗면, K8-01에서 한 번 잰다). 기대는 발 최고 ≤ 10.3(Base 1.2 + 8.8 + 오차 0.3), 벽 위 판정은 발 ≥ 13.1, 뚜껑 위는 발 ≈ 8.15다. 아래 procedure K8-01·K8-03과 promptAdditions(T18)를 그대로 쓴다.
+- **DP-03**(디자인, minor) 층 사이 높이만 보고 층 윗면 테두리 폭을 안 봤다. 받침 윗면 테두리 0.8, Shaft1 윗면 0.4, Shaft2 윗면 0.4다. 캐릭터가 벽을 보고 서면 몸 중심이 벽에서 약 0.5 떨어진다고 알고 있어(R15 몸통 두께 1. Edit에는 캐릭터가 없어 못 읽음) 0.4 테두리에는 못 설 수 있다. 맞다면 첫 칸(받침 → Shaft1 윗면 10.3)을 뛰어 넘어도 설 곳이 없다. 틀리면 세 칸 모두 같은 조건이라 꼭대기(26.3)까지 오른다. K8-02는 '올라선다'가 무엇인지 정하지 않았다. → K8-02에 '올라섬 = FloorMaterial이 Air가 아니고 1초 넘게 서서 발 높이 10.3 ± 0.15'를 적고, 시도마다 발 최고·끝 상태·선 자리(x, z)를 적게 한다. 0.4 테두리에 서는지가 핵심이다. 절차는 procedure K8-02.
+- **DP-04**(디자인, minor) 가판 33부품(기둥 4·처마 6·앞 처마천·카운터·뒷벽·키퍼 10 등)은 모두 CanCollide false·CanQuery false다. 기본 카메라(Classic, 가림 처리 Zoom)는 내가 아는 규칙으로 '불투명(Transparency < 0.25)이고 충돌이 켜진 파트'만 가림으로 센다(확인 못 함). 이 규칙이면 가판은 카메라를 못 당긴다. 같은 규칙을 흉내 낸 레이 4,176개(가판 둘레 29곳 × 방향 144)에서 맞은 것은 Gate 동쪽 타워 Shaft1 261, Shaft2 39뿐이다(가판 남쪽 끝에서 타워 받침 북쪽 끝까지 4.35). 그런데 '머리 안쪽까지 당겨진다'는 관찰은 가판 부품이 가림으로 셀 때의 모습과 맞는다((14, -38)·(15.5, -38)은 144방향 모두 키퍼 모자 0.0~0.2, 카운터 앞 (9.5, -38)은 46방향이 처마·앞 처마천·기둥에 걸리고 최소 1.70). 어느 쪽인지 Edit에서는 못 가린다. → T18이 가판 앞 4곳에서 카메라를 돌리며 실제 줌 거리와 Raycast가 맞춘 파트를 적는다(procedure '가판 카메라'). 맵 수정은 그 결과를 보고 정한다(questions).
+- **DP-08**(디자인, minor) Fit 기대 다섯 값은 모두 캔버스 dp의 함수다. 식 min(1, (폭 - 16) ÷ 640, (높이 - 16) ÷ 320)이고 패널 640 × 320은 Studio에서 읽었다. '기기 844×390 → 1', '기기 640×360 → 0.975' 같은 짝은 틀리다. 기기 844×390의 캔버스는 750×333이라 0.99062, 기기 640×360의 캔버스는 693×351이라 1이다. 0.975는 캔버스가 640×360일 때, 1은 캔버스가 844×390일 때의 값이다. → T18은 캔버스 dp(Shop.Canvas.AbsoluteSize ÷ Scale.Scale)와 Panel.Fit을 같이 읽어 식과 대조한다. 기기별 기대: 844×390 → 0.99062, 640×360 → 1, 설계 최소 680×320 → 0.95.
+- **DP-09**(디자인, minor) 지금 Studio에서 double로 더하면 BasePart 1,449, 합 (-6641.59, 12177.31, -173080.35)이고 Vector3로 더하면 (-6641.59, 12177.32, -173080.31)이다. 7.3의 Z -173080.28과 0.03~0.07 다른데 float32 누적 오차 범위다(바뀐 것이 아니다). SpireBack을 옮기면 X 합이 11부품 × (-2.5) = -27.5 줄어든다. → 지문 비교는 오차 ±0.1을 허용하고, 4a 뒤 기대는 BasePart 1,449, X 합 -6669.09(Y·Z 그대로)로 4a 검수가 새 기준을 잰다.
+- **S-02**(정보보안, major) '허용 목록 비교에서 PlayerGui.World_* UNLISTED는 예상값'은 허용 목록 v0.3.2 기준이다. v0.4를 커밋한 뒤에는 0이 예상값이다. T18이 낡은 문장을 따르면 정상 결과를 어긋남으로 보고하거나 줄 추가를 다시 요청한다. 또 W3-77은 ClientFx 파트·toolanim·Pop을 목록에 넣으라 했지만 기존 줄(Workspace.ClientFx.**, Workspace.LocalPlayer.**, Backpack.Pickaxe.**)이 이미 덮어 줄을 더하지 않았다. → T18 프롬프트의 해당 문장을 promptAdditions T18-2로 바꾼다. 예상 SUMMARY는 unlisted=0 disabled=69 forbidden=0 missing=0 studioOnly=1 studioEngine=36이고 World_*가 UNLISTED로 나오면 이름이나 구조가 바뀐 것이니 PM에게 알린다.
+- **S-04**(정보보안, minor) 서버의 state.sec.score는 지금 시각의 감쇠 반영 값이라 15분 중 최대를 읽는 길이 없다. 끝에서 한 번 읽으면 최대가 아닌 값으로 통과를 선언하게 된다. → Stop 직전과 약 60초마다 score를 읽어 적고, state.sec.signals(점수가 반영된 횟수)에 가중치를 곱한 합이 10 이하이면 최대 ≤ 10이 참이다(감쇠 무시 상한). 합이 10을 넘으면 [SEC] 줄의 점수 칸 최댓값으로 판정하고 LOG_DROP과 [SEC][SUM]을 같이 본다. 서버에 최대값 기록을 새로 만들지 않는다.
+- **S-05**(정보보안, minor) K9-01·K9-02에는 sec.score ≤ 10, WOULD_ACT 0, 되돌림 0, REMOTE_FLOOD·MOVE_INVALID·MOVE_FLING·MOVE_REVERT_IGNORED 0, UNREGISTERED_REMOTE·PROMPT_* 0, MAP_RAY_MISS 증가 0, MOVE_* 소프트 합 ≤ 4가 빠져 있다. → 검토 문서 6.1의 판정표(계획 G-16·G-17·A-T18을 합친 한 장)를 T18 프롬프트에 그대로 쓴다. 표에 없는 상한을 새로 짓지 않는다.
+- **S-06**(정보보안, minor) freeze+jump 한도가 정체당 점수 합 ≤ 2(RT-40·RT-89)와 15분 합계 ≤ 4(G-16·RT-66)로 갈려 있다. 3.0초 정체에서 소프트 신호가 한 번 나오는 것을 허용하면 약 4번 × 2점이 합계를 넘을 수 있다. 정체 묶음도 V-40(0.3·1.0·2.0)과 G-16(0.5·1.0·2.0·3.0)이 다르다. → 판정은 합계 ≤ 4(G-16)로 하고 정체별 값은 원인 기록에 쓴다. 이 회차는 G-16 묶음을 쓰고 3.5초 이상은 쓰지 않는다. 3.0초 정체에서 소프트가 2건을 넘으면 정체 길이·걷기 속도·직전 MineStart·Sell 여부를 적어 PM이 판정한다. 정체가 풀린 뒤 2초 안에는 MineStart·Sell·ShopBuy를 누르지 않는다.
+- **S-07**(정보보안, minor) '프롬프트를 띄운 뒤 MODE = dump로 ProximityPrompts 하위를 뽑는다'를 웨이브 3 코드만으로는 할 수 없다(ProximityPrompt가 없다). QA promptProbe로만 만들 수 있고 그 임시 파트 Workspace.PromptProbe는 compare에 UNLISTED로 나온다. → compare는 새 Play 직후와 첫 판매·안내·상인 이름표가 생긴 뒤 두 번 한다. ENGINE 기준값용 덤프는 적대 시험 Play에서 promptProbe create로 임시 프롬프트를 만들고 12스터드 안에서 띄운 뒤 MODE = dump로 뽑고 destroy한다. dump에 PromptProbe가 나오는 것은 정상이고 compare를 probe 전에 끝낸다.
+- **XA-01**(교차 감사, major) 3장은 웨이브 3 이월(결정 문서 5장 59항목 + 작업·검수·완결성 점검의 t18Carry)만 합친 표다. 59항목은 모두 출처 칸에 있다. 그러나 계획 G 행의 기준 가운데 3장·4장 어디에도 없는 것이 있다. (1) G-16과 승인 기준 2: `sec.score` 최대 10 이하, `WOULD_ACT` 0, 되돌림 0, hard 신호(`REMOTE_FLOOD`, `MOVE_INVALID`, `MOVE_FLING`, `MOVE_REVERT_IGNORED`)와 `UNREGISTERED_REMOTE`·`PROMPT_*` 0건, `MOVE_*` 소프트 합 4 이하, 모사 회차 전의 'Server·Client HRP 표본 비교', freeze+jump 대체 회차. (2) G-17과 승인 기준 3의 `MAP_RAY_MISS`. (3) G-18의 Mock `saveRoundTrip` ok, `deadSessionProbe`, 자동 저장 60초·중복 저장 0(A-T03 승인 기준의 '(T18 확인)', T10 이월 C-60). (4) G-19a 렌더 부품 최악 2,300 이하. (5) G-14의 '손가락이 벗어나도 홀드 유지'와 '글자 12dp 이상'. (6) G-01의 '리모트 11개'와 부팅 줄 `mode=Mock … qa=present`. (7) A-T18의 '같은 [SEC] error 줄이 되풀이되면 멈춘다'와 '합계와 LOG_DROP으로 판단한다'(이 둘은 PM의 T18 초안 규칙에 이미 있다). 묶음과 검수가 3장만 점검표로 삼으면 이 기준이 판정에서 빠진다. → 기준 문서 3장의 판정표를 '계획 9.1 G 행 원문 + A-T18 승인 기준 4개'로 만들고, K 항목은 '보는 방법과 더 볼 것'으로 둔다. 빠진 것은 번호를 붙인 추가 항목(X1~X10. promptAdditions의 T18 문장)으로 넣어 검수의 '빠진 항목' 세기에 들어가게 한다.
+- **XA-02**(교차 감사, major) 웨이브 1·2가 T18로 넘긴 것 가운데 3장에 없는 것이 있다. (1) C-60 자동 저장과 `deadSessionProbe`(XA-01의 (3)과 같다). (2) C-67·W2-35 '눈높이에서 나무 잎이 HP 바를 가리는지'(가장 가까운 잎은 중층 패치 M05 옆 `Pine_16` 3.08, M01 옆 `Tree_27` 4.39). (3) C-50 아이콘 13종 모양(Pin 180도, Chevron ±90도)과 테두리 두께의 화면 확인. (4) W2-39 보류한 보기 문제 다섯(간판 글자 크기, 수정 문 간판 대비, 횃불 불꽃, 첨탑 앞 원판, 돌 색)을 T18 화면으로 남기기. (5) C-37의 한계('존 길이 374가 목표 반경 1024보다 짧아 안 불러진 상태를 Studio에서 못 만든다')가 K5-08과 G-20 줄에 적혀 있지 않다. (6) K1-12의 '같은 표집기'는 정의가 커밋된 문서에 없다(웨이브 2b 결과 원본은 이 PC 임시 폴더에만 있다). T10 이월 13장·13.1의 항목(C-18, 키오스크 지붕, Play 규칙 둘)은 3장에 들어 있다. C-49의 iPad는 G-14(폰 가로 2종) 밖이다. → (2)~(6)을 T18 추가 항목으로 넣는다(promptAdditions의 X5~X8). (6)은 '정직한 이동 60초 동안 Server에서 0.1초마다 HRP 수평 속도를 재서 최대값과 40스터드/초를 넘는 표본 수를 적는다'로 다시 정의한다(웨이브 2b 검수가 쓴 기준과 같다). iPad는 T18M 뒤로 넘긴다고 한 줄 적는다.
+- **XA-04**(교차 감사, major) (1) 초안은 한 번의 실행 안에서만 묶음 요약(`before`)과 보고(`reports`)를 넘긴다. README대로 CEO 묶음을 `parts`만 바꿔 따로 돌리면, CEO 묶음은 앞 실행의 결함과 넘긴 것을 모르고, 끝 검수는 앞 실행의 보고를 못 봐서 G-01~G-20 판정과 '빠진 항목' 세기를 할 수 없다. (2) 묶음이 보고 없이 끊기면 다음 묶음으로 넘어가는데, 묶음을 시작할 때 Edit의 ServerStorage 속성을 보는 문장이 없다. `QA_PERSIST`·`QA_FORCE_LIVE`·`QA_BOOT_DELAY`가 남으면 다음 묶음의 부팅이 조용히 바뀐다(Dev 스토어, QA 없음, 지연). → 인자 둘을 더한다: `prior`(앞 실행의 요약 배열. `before`의 시작 값)와 `priorFile`(앞 실행의 전체 보고 JSON 경로. 검수가 읽는다). 묶음마다 전체 보고를 `outDir`에 JSON으로도 남긴다(계정 번호 가림). 묶음 프롬프트 맨 앞에 '시작 확인: Edit 상태, ServerStorage 속성 0(남았으면 지우고 보고에 적는다), 스크립트 요약 값'을 넣는다.
+- **XA-06**(교차 감사, minor) 브리지는 인자가 표가 아니면 빈 표로 바꾼다. 그래서 계획 표기 그대로 `Invoke('tutorialSwitch', 'Ladder14')`로 부르면 `Unavailable`이 아니라 `BadArgs`가 나온다. 이월 문서 K5-04와 4.1의 `{ ladderId = 'Ladder14' }`가 맞다. 계획 4.9 표의 다른 명령도 같은 줄임 표기다(이월 문서 5.2에 이미 적혀 있다). → 기준 문서의 QA 표 머리에 '모든 명령의 인자는 표 한 개다. 계획의 f(x) 표기는 줄임이다'를 적는다.
+- **XA-07**(교차 감사, minor) 근거(출처)가 아예 없는 항목은 없다. 다만 방법이나 기대값이 없어 그대로는 '확인'으로 닫을 수 없는 항목이 있다: K1-12 앞 절(C-18. 만드는 방법 없음), K2-05의 2인 부분과 K9-12(1인 Play로는 불가), K2-10 둘째 회차(OneHitCount가 2인 계정), K4-08의 '응답이 없으면 3초 뒤 풀림'(지연 모사로는 응답이 사라지지 않는다), K5-12의 지급 실패, K1-09의 '첫 스폰 30초 지연', K9-08의 '프롬프트를 띄운 뒤'(무엇으로 띄우는지 없음). K2-15의 '속도 20/6·10/8'은 뜻이 적혀 있지 않다(SecurityConfig의 버킷이다: MineStart burst 20·초당 6, MineStop burst 10·초당 8). K7-13과 K9-11은 'T18은 보지 않는다' 행이고 K1-11은 운영 규칙이라 판정 대상은 99개가 아니라 96개다. → 기준 문서에 항목별 처리를 적는다: C-18은 Q-06, 2인은 Q-03, OneHitCount는 Q-18, 3초 제한·지급 실패·스폰 지연은 'Edit 근거를 인용하고 판정은 넘김', K9-08은 QA `promptProbe { action = 'create' }` → 덤프 → `{ action = 'destroy' }`. 검수의 '빠진 항목' 세기는 96개 + 추가 항목으로 한다.
+
+### 3.7 T18M과 고치기 묶음에 넘기는 문장
+
+- [개발(T18 절차), T18M] T18이 BLOCKED로 남긴 것(에뮬레이터 터치, 지연 3.5초 구매 시험, testLogDump의 닫힌 뒤 칸 nodeStats·session·sec)과 이월 문서 K7-13 목록을 T18M 점검표에 넣는다. 게시 직후 G-30에서 nodeStats·session·sec 칸이 DataStore 키에 있는지 본다.
+- [개발(T18 절차), 고치기 묶음] T18 보고의 FAIL과 원인 불명 항목만 고친다. 정직한 15분의 hard 신호나 되돌림은 원인 분석(직전 행동·state.move·[SEC] d 값) 뒤에만 고치고, 고친 뒤에는 그 회차(정직한 15분이면 15분 전체)를 새 프로필로 처음부터 다시 돌린다.
+- [개발(서버), 고치기 묶음] T18이 ToolService._makeTool의 tool.CanBeDropped = false(196줄)에서 오류 줄을 보고하면(Q-12, K4-04) 그 한 줄만 pcall로 감싼다. T13-V7(남의 Backpack으로 Tool 옮기기)이 서버에 복제되는 것으로 확인된 경우에만 ToolService.checkPlayer를 PM 결정대로 고친다(W3-75, 6장 Q-03). T18 결과가 없으면 둘 다 건드리지 않는다.
+- [개발(클라이언트), 고치기 묶음] [T18 뒤 후보(기본은 하지 않는다)] ① C-OBS2: 가판 앞 PC·패드 안내가 필요하다고 PM이 정하면 ActionController `renderHints` 비터치 가지의 `elseif hint == 'intro' then ... end` 끝에 `elseif S.mode == 'Shop' then capText = if gamepad then 'Y' else T('key.shop'); labelText = T('hud.shop') end`(기존 문구 재사용, intro 뒤 순서). ② 패드 A가 상점 카드 선택에서 점프로도 가면: ModalManager가 모달이 열린 동안 `ButtonA`를 ContextActionService로 Sink하는 바인딩을 패드 B(`BACK_ACTION`)와 같은 방식으로 더한다(`onPadButton`은 UserInputService라 구매 입력은 그대로 온다). ③ K4-09가 '다음!' 카드 선택이 낫다고 보이면 VT17-3b(ShopController `applyOpen` 끝에서 강조 카드를 직접 선택). ④ K7-07이 인셋 어긋남을 찾으면 `HudController.worldToLayer`와 `GuideController.step`에서 `WorldToScreenPoint` 또는 `GuiService:GetGuiInset()`으로 보정한다.
+- [개발(클라이언트), T18M] [실폰에서 눈으로 볼 것(4a가 더한 것)] 첫 스윙 전 `TouchHint`의 아래 가리키는 Pin이 1.06배로 3번 맥동한 뒤 멈추는지, 이펙트 줄이기에서는 정지인지. 이펙트 줄이기에서 상점·설정을 열 때 딤이 0.1초 페이드로 켜지는지. 첫 판매로 3단계를 끝낼 때 목표 소리가 한 번인지.
+- [디자인, 고치기 묶음] [VDZ-1: K8-02에서 올라선 경우에만] departments/design/build/30_plaza.luau의 Gate 절에 투명 벽 하나를 더한다: P(gate, 'Barrier_Tower', V(7, 28.2, 7), rel(gateFr, 14, 15.7, 0), 'White', barrierOpts())(월드 중심 (14, 16.4, -26), y 2.3~30.5, 받침 7.0×7.0 자리). barrierOpts()는 151줄에 있어 Gate 절보다 뒤이니 앞으로 옮기거나 같은 표를 쓴다. 99_validate의 BarrierOnly 위치 규칙: 기대 개수 11 → 12(+ 9 → + 10)와 허용 자리에 Plaza.Gate, 레벨 디자인 2.3.2·2.8 BarrierOnly 행(509줄), 계획 3장 태그 표(287줄), 이월 4.2의 9번을 같이 고친다. 기대: Plaza 해시 e59fbfea/132 → 새 값/133(TempPhase1 5930bf4c/116 그대로), 99_validate 53/0/0/0, K8-02 재시도에서 세 곳 모두 올라서지 못함.
+- [디자인, 고치기 묶음] [가판 앞 PC 키 안내와 P9] ActionController의 KeyHint는 Shop 모드에서 아무것도 안 보인다(441~459줄). T18 화면을 본 뒤 기본값대로 PC `[B] 상점`·패드 `[Y] 상점`을 KeyHint로 보이게 하고(문구 hud.shop), UI 스펙 5.3.2를 고친다. P9는 UIScaler.compute의 터치 배율에 상한 min(s × userScale, 안전 영역 폭 ÷ 680, 안전 영역 높이 ÷ 320)을 둔다(순수 함수 시험 포함).
+- [디자인, T18M] [폰 확인 세 가지] ① 가판 앞 (9.5, 0.7, -38)에서 카메라를 한 바퀴 돌려 당겨지는지. ② 게이트 탑 받침 테두리 (10.7, 2.3, -26)에서 자동 점프(AutoJumpEnabled true)로 탑에 오르는지 한 번. ③ SpireBack 상자 화면 한 장(동쪽).
+- [교차 감사, T18M] 게시본 부팅 요약의 기대값은 `fail=0`만 둔다. MaxPlayers 행이 게시본에서는 5로 읽혀 PASS가 되어 `pass=14 warn=1`로 나올 수 있다(Studio는 `pass=13 warn=2`). 부팅 줄 기대값은 `mode=Live env=Test round=0 enforce=revert qa=absent testlog=on ver=<PlaceVersion>`이다. `DEV_STORE_ALLOWED`는 true여도 된다(라이브는 읽지 않는다). Edit의 ServerStorage에 `QA_*` 속성이 없어야 한다.
+- [교차 감사, T18M] 실폰 목록에 더한다(이월 문서 4.5): 이동 스틱과 목표 카드의 Chevron·ActionChip 히트 영역이 겹치는지, 설정 패널 스크롤 막대가 눈에 띄는지, 언어를 영어로 바꿔 1분 동안 문구가 잘리는지, 효과음이 나는지. CEO에게 미리 알린다: 숨은 상자 네 곳은 보이기만 하고 아직 열리지 않는다(결함이 아니다). PM은 TestLog에서 `MOVE_DEFERRED`·`MOVE_REACH`·되돌림 수를 읽어 Q19(보안 모드) 판단 자료로 적는다.
+- [교차 감사, 고치기 묶음] 틀은 웨이브 2d다: 정보보안 검토(문서)와 디자인 고치기를 같이 → 개발 고치기(서버와 클라이언트는 파일이 겹치지 않으면 같이) → PM 검수 Play(T18에서 실패한 항목 다시 + 부팅 + 코어 루프 5분 + QA 없는 부팅 한 번) → 재고치기 1회. 통과하면 PM이 저장·커밋하고 T18M 게시 전 점검(G-28)으로 간다. 게이트 탑을 올랐으면 `BarrierOnly` 상자와 함께 계획 4.2의 `BarrierOnly` 자리, `99_validate`의 기대 개수 11 → 12, 레벨 디자인 2.3.2를 같이 고친다. 허용 목록의 `World_FloatText` 이름과 ENGINE 기준값은 T18 덤프로 정보보안팀이 확정한다.
+
+### 3.8 사전 점검이 잰 값 (T18 참고)
+
+- 범위: 이월 3장 99항목(K1 12·K2 19·K3 8·K4 10·K5 12·K6 4·K7 13·K8 9·K9 12) 모두 배정. 회차 13(R0 Edit 1번 + Play 14번: 회차1~11 각 1번, 회차12 D1·D2, 회차13 1번). 한 에이전트 약 610분(10시간) = 1부 407분(6.8시간) + 2부 203분(3.4시간). 3분할이면 R0~회차3 약 190분, 회차4~8 약 217분, 회차9~13 약 203분.
+- 네트워크 모사: 지연 L초이면 서버가 보는 위치가 16.28 x L스터드 뒤처진다(L=0.25 -> 4.1, 0.3 -> 4.9). 판정 문턱은 교차 시각 차 증가 0.5 x L(0.125초, 약 2.0스터드). 시계는 DateTime.now() 벽시계.
+- 거리(걷기 16.28/초): 상인 (0,-38)에서 입구 패치 중심까지 E05·E04 34.9, E08·E09 41.6, E01·E02 45.2, E03·E06 57.3, E11·E12 65.8스터드(2.1~4.0초). 중층 M02 (-22,-148) 112(6.9초), 심층 D02 (-28,-248) 212(13.0초, 가득 8.30이면 편도 약 25초). 상인 앞 판매 위치 (0,1,-47)은 피벗에서 3D 약 9, (0,1,-49.6)은 수평 11.6.
+- 채광 시간: 곡괭이 1(피해 4, 간격 0.5초): 돌(HP 8) 2타 = 1.0초 + 재조준 0.2, 석탄(HP 28) 7타 3.5초, 구리(HP 80) 20타 10초. 곡괭이 2(피해 8, 0.48초): 돌 한 방 0.48초, 석탄 4타 1.9초, 구리 10타 4.8초. 패치는 노드 8개(중심 1 + 고리 7, 반지름 7)라 돌 10개 가방은 8개 + 15초 리스폰 노드 2개가 필요하고(돌 15초·석탄 30초·구리 60초, 자리 점유 연기 1초씩 최대 10초) 서는 점은 중심에서 3~4스터드 떨어진 틈이다.
+- 구역 광석 비율: 입구 80개 돌 100%, 중층 48개 돌 60%·석탄 40%, 심층 64개 돌 40%·석탄 35%·구리 25%. 노드 렌더 부품: 돌 4·석탄 5·구리 7. 노드 렌더 합 약 860(780~1,010) + Zone1 정적 1,227 + 캐릭터·ClientFx 약 50 = G-19a 약 2,100~2,290(한도 2,300).
+- 정직한 15분 어림: 한 바퀴 50~65초, 14~18바퀴, 트립 12~18, nodesBroken 130~200, MineStart handled 150~250, Sell 12~18. 첫 Play 기준선(21분): MineStart 51·MineStop 3·Sell 4·ShopBuy 2·nodesBroken 50·trips 4·신호 0.
+- 로그 창: [SEC]는 (uid, sig)당 5초에 1줄(HANDLER_ERROR만 (sig,d)당 300초), [SEC][SUM]·[SMT][SUM]은 60초마다(키당 60초에 2줄 한도), Log 전역 버킷 초당 20줄(F5 줄 [SMT][Trip]·[SMT][Beat]는 5초 억제만 면제). TestLog 한도: beats 200·trips 100·reverts 50·counts 키 32.
+- 저장: AUTO_SAVE 60초, requestSave는 플레이어당 15초에 1번으로 합침, 로드 제한 90초, deadSessionProbe 약 45~55초. 부활: RespawnTime 3초, 사망 지점 + 3 위, 끼임 반경 5·60초, 구조 지점 검색 반경 30, SKIP_TELEPORT 1.5초(이동 직후 판매·채굴이 거절될 수 있어 teleport 뒤 2초 대기).
+- 입력 도구: user_keyboard_input의 wait는 한 칸 최대 10,000ms(칸을 이어 붙여 더 길게), 채굴 홀드는 [keyDown ButtonR2, wait 10000, wait 6000, keyUp] 한 호출. character_navigation speed_multiplier는 1.0 고정(0.1~10 가능하나 올리면 MOVE_SPEED 위험). user_mouse_input의 moveTo는 instance_path를 받는다.
+- G-16 상한표(승인 기준 2·3 포함): hard 6종·UNREGISTERED_REMOTE·REMOTE_RATELIMITED 드롭·BUY_ORDER·TOOL_STRAY·PROMPT_* = 0, MINE_NONODE <= 5, MINE_FAR·SELL_RANGE·MOVE_REACH <= 2(SELL_RANGE 기대 0), MOVE_* 소프트 합 <= 4, MOVE_ZONE·MOVE_OUTSIDE 0, sec.score <= 10, WOULD_ACT 0, 되돌림 0, HANDLER_ERROR·GUARD_ERROR·ECON_INVARIANT·DATA_SANITIZED·MAP_RAY_MISS 증가 0, hook yielded 0.
+- 서명 요약 시작 값(4a 전): count=98 digest=59519009 bytes=7691(4a 뒤에는 PM이 새 값을 줄 것). BootCheck 15행 pass 13·warn 2(HomePlots·MaxPlayers)·skip 0. 태그 Ground 14·Cache 4. Studio 스크립트 98개, 서비스 14개, 컨트롤러 17개.
+- [디자인] SpireBack 후보 (x, z -318): 상자 10부품과 가까운 절벽 면 장식 6개의 분리축 간격 / 길 중심선 / 노드 / 소품 반경(상자 중심 3차원) = (0) -1.08(겹침) / 13.00 / 40.2 / 8.15, (-2.0) +0.89 / 13.15 / 39.1 / 8.43, (-2.5) +1.38 / 13.24 / 38.8 / 8.51, (-3.0) +1.87 / 13.34 / 38.5 / 8.60, (-3.5) +2.37 / 13.46 / 38.2 / 8.62, (-4.0) +2.86 / 13.60 / 38.0 / 8.43, (-4.5) +3.35(양쪽 면 균형) / 13.76 / 37.7 / 8.26, (-5.0) +3.05(왼쪽 F_13_3_1이 제한). 길은 길 끝점 (0, -305)까지.
+- [디자인] 부품 전체 기준 소품·랜드마크와의 분리(15축): (-2.5) 6.65(Glint2~CrystalSpire/Shard5), (-3.5) 6.66, (-4.5) 6.53. 상자 밑면 모서리가 광장 판(반지름 15, 중심 (0, -304)) 밖으로 나가는 최대: (0) 0.29, (-2.5) 0.77, (-3.5) 1.06, (-4.5) 1.42. (-2.5)에서 상자 중심은 판 안쪽 0.78.
+- [디자인] 절벽 면 장식: F_13_4_1 중심 (6.53, 7.0, -323) 13×11×8 yaw 10도 앞 왼쪽 모서리 (0.82, -317.93). F_13_3_1 중심 (-16.80, 7.0, -323) 13×11×8 yaw 9도 앞 오른쪽 모서리 (-9.75, -320.07). 두 면 사이 빈틈 x -9.75 ~ 0.82. 콜라이더 C_13_3·C_13_4 앞면 z -322(상자 뒷면 -319.2에서 2.8, 중심에서 4.0). F_13_x_2는 높이 30 이상이라 무관.
+- [디자인] Rock1(-4.5, -314.5, 3.6×2.4×3.0, yaw 20): 상자와 간격 1.55 → 상자만 (-2.5)로 옮기면 0.22. 같이 옮기면(-7.0) 절벽 면 4.66, CrystalSpire/Rock3 2.48(옮기기 전 2.69). 옮기지 않은 바위는 (-3.0, -313.5)·(-3.5, -313.5)·(-3.0, -315.0)을 안에 둔다.
+- [디자인] 게이트 탑(중심 (14, -26)): 받침 7.0 윗면 2.3 / Shaft1 5.4 윗면 10.3 / Shaft2 4.6 윗면 18.3 / Shaft3 3.8 윗면 26.3(Lantern부터 충돌 없음). 층 사이 8.0, 윗면 테두리 0.8·0.4·0.4. 꼭짓점에서 키오스크 벽 바깥 면(45도 면, 바깥 반지름 3.59)까지: 받침 9.85, Shaft1 10.98, Shaft2 11.54, Shaft3 12.11. Zone1 안 충돌 파트 가운데 키오스크 수평 40 안·윗면 1.0 위는 Booth 9 + Gate 6뿐이다.
+- [디자인] 벽 윗면 13.2를 지날 때 발 높이(점프 8.8, 달리기 16.28, 중력 196.2): Shaft3 윗면 15.73(+2.53), Shaft2 10.64(-2.56), Shaft1 5.32, 받침 1.95. 걷기 16.00이면 Shaft3 14.57(+1.37). 공칭 7.2면 Shaft3 11.56(-1.64)이라 못 넘고 첫 칸(8.0)도 못 오른다.
+- [디자인] StarterPlayer: CharacterJumpHeight 7.2, UseJumpPower false(JumpPower 50 표시), WalkSpeed 16.00(게임은 빈 가방 16.2772), AutoJumpEnabled true, CameraMode Classic, DevCameraOcclusionMode Zoom, 줌 0.5~128. Workspace.Gravity 196.2.
+- [디자인] 가판 Stall: 피벗 (15.5, 0.7, -38), 경계 x 10.42~19.78, y 0.70~8.25, z -42.15~-33.85, 33부품 모두 CanCollide·CanQuery false. 기둥 4개 0.5×6.4×0.5(윗면 7.1, x 11.6·19.4, z -41.9·-34.1), 처마 6장 9.4×0.4×1.35(y 6.55~8.25, 서쪽(앞)이 8도 낮음), 앞 처마천 Valance 0.3×0.9×8.1(x 10.65, y 6.25~7.15), 뒷벽 x 19.3 윗면 6.3, 카운터 윗면 3.6. 타워 받침 북쪽 끝 z -29.5와 가판 남쪽 끝 -33.85 사이 4.35.
+- [디자인] 카메라 레이 시험(가판 둘레 29곳 × 방향 144 × 피치 3 × 줌 2 = 4,176, 알려진 규칙): 맞은 것 300 = Shaft1 261 + Shaft2 39. 가판 부품이 가림으로 센다고 가정하면: (9.5, -38) 46/144(2 미만 8, 최소 1.70 Valance), (9.5, -35) 36, (9.5, -41) 36, (11.2, -38) 62, (14, -38) 144(모두 키퍼 CapBrim 0.0), (15.5, -38) 144(CapCrown 116, 최소 0.20), (18, -38) 104, (17, -35.5) 78.
+- [디자인] 상자 서는 자리(앞 4.5칸): OakBack 중심 (-74, 1.15, -22) 앞 (0.94, 0.34) → (-69.8, -20.5). NorthEastLedge (78, 5.75, -100) 앞 (-0.97, 0.26) → (73.7, -98.8). MidWestShoulder (-58, 1.15, -186) 앞 (0.97, 0.26) → (-53.7, -184.8). SpireBack(4a 뒤) (-2.5, 1.31, -318) 앞 (0, 1) → (-2.5, -313.5). 프롬프트 자리 y: OakBack 3.80, NorthEastLedge 8.40, MidWestShoulder 3.80, SpireBack 3.96.
+- [디자인] NorthEastLedge: Ledge (78, 2.7, -100) 10×4.6×8 윗면 5.0, Step1~4 중심 x 59·63·67·71(윗면 1.3·2.3·3.3·4.2, 3×3, 간격 1.0, Step4와 턱 서쪽 끝 0.5).
+- [디자인] Studio 상태: Edit, placeId 95514498463321, 태그 BarrierOnly 11(Cliffs.Barriers 2 + Booth 9), Cache 4, Structure 22, Cliff 86, Ground 14, ShopStall 1, Merchant 1, OreSpawn 192, Portal 1(이월 4.2의 9번과 같다). 스트리밍 켜짐, MinRadius 64, Target 1024, MinimumRadiusPause. Gate·Booth Atomic, Merchant·Stall Persistent, Secrets·Steps는 Folder.
+- [디자인] 맵 지문: BasePart 1,449, double 합 (-6641.59, 12177.31, -173080.35), Vector3 합 (-6641.59, 12177.32, -173080.31).
+- [디자인] 설정 패널(Edit): Panel Size {0,420},{1,-16}, 최대 (420, 415), Header 44, Footer 28, Rows (1,0),(1,-72) 위치 y 44, 막대 8. 상점 패널 Size {0,640},{0,320}, Fit 1.
+- [디자인] 레벨 디자인 지금 줄: 649·737·753·1193(HalfHeight 문장), 336(2.3.2 Shaft1), 509(2.8 BarrierOnly 행), 6.3 키트 표 1052~1064줄 부근. UI 스펙 지금 줄: 5.4 771~791, 5.5.2 833, 5.6.3 891, 5.10.1 1200~1205, 6.2 1297, 낡은 문장 6.4 1384·1387, 5.10.3 1213·1214, 5.6.1 884, 2.3 170~188, 3.7 441~455, 5.8.3 1089~1101, 8.7 1689~1710.
 
 ## 4. 정보보안 조건
 
