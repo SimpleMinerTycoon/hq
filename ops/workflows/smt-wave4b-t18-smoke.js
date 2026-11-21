@@ -102,7 +102,7 @@ ${FIX_POLICY}
 
 [이 묶음이 할 일]
 ${p.scope}
-${p.ceoBefore ? `\n[CEO가 이 묶음 앞에 해 둔 것(PM이 확인함)]\n${p.ceoBefore}` : ''}
+${A.common ? `\n[모든 묶음 공통(PM이 이번 실행에 붙인 지시)]\n${A.common}\n` : ''}${p.ceoBefore ? `\n[CEO가 이 묶음 앞에 해 둔 것(PM이 확인함)]\n${p.ceoBefore}` : ''}
 ${before && before.length ? `\n[앞 묶음들의 요약(JSON. 같은 결함을 다시 적지 않는다. 앞 묶음이 넘긴 것(forNextPart)은 여기서 본다)]\n${J(before)}` : ''}
 
 [끝낼 때]
