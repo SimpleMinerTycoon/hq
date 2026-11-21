@@ -145,7 +145,7 @@ ${RULES('VT18', false)}
 5. look: 확인 Play에서 본 화면 판정(HUD, 채굴 연출, 영수증, 상점 카드, 목표 카드). 묶음 보고의 캡처 가운데 판정이 갈릴 만한 것은 파일을 직접 열어 보고 내 판정을 적는다(보고의 screenshots에 적힌 capture_id와 세션 tool-results 폴더의 jpg).
 
 [판정] pass = 승인 기준 4개가 근거와 함께 충족되고(또는 실패마다 원인·담당·계획이 있고), 끝 상태가 깨끗하고, T18이 다시 해야 할 시험이 없다. 제품 결함(dev·design·security 몫)이 있어도 시험 자체가 제대로 됐으면 pass일 수 있다. 그 결함은 problems에 severity와 owner를 달아 적는다(PM이 고치기 묶음을 따로 정한다). Request timeout 뒤 get_studio_state도 시간 초과면 studioUnresponsive = true로 바로 끝낸다. pmTodo에 PM이 저장·커밋 전후에 할 일(고치기 묶음에 넣을 것, T18M 전에 CEO에게 부탁할 것, T19로 넘길 것)을 적는다.
-
+${A.verifyExtra ? `\n[PM이 이번 검수에 붙인 지시]\n${A.verifyExtra}\n` : ''}
 이번 실행의 T18 묶음 보고(JSON):
 ${J(reports)}
 ${priorFiles && priorFiles.length ? `\n앞 실행의 묶음 보고 파일(읽는다. 이번 실행의 보고와 합쳐서 판정한다): ${priorFiles.join(', ')}` : ''}`
