@@ -250,5 +250,5 @@ const probe = out[0]
 const row19 = out[1]
 const recon = {}
 Object.keys(RECONS).forEach((key, i) => { recon[key] = out[2 + i] || null })
-log('보완: 탐침 ' + (probe ? probe.status + ' (홀드 중 걷기: ' + probe.walkWhileHold.blocked + ')' : '없음') + ' / C4-19 ' + (row19 && row19.integ ? (row19.integ.go ? 'go' : '보류') : '통합 없음') + ' / 대조 ' + Object.keys(RECONS).map((k) => k + '=' + (recon[k] ? recon[k].status : '없음')).join(', '))
+log('보완: 탐침 ' + (probe ? probe.status + ' (홀드 중 걷기: ' + (probe.walkWhileHold ? probe.walkWhileHold.blocked : '?') + ')' : '없음') + ' / C4-19 ' + (row19 && row19.integ ? (row19.integ.go ? 'go' : '보류') : '통합 없음') + ' / 대조 ' + Object.keys(RECONS).map((k) => k + '=' + (recon[k] ? recon[k].status : '없음')).join(', '))
 return { probe, row19, recon }
