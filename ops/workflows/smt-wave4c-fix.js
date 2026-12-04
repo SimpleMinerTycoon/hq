@@ -27,9 +27,10 @@ const OUT = A.outDir
 const T18 = A.t18Dir
 const PLANDIR = A.planDir
 const J = (o) => JSON.stringify(o == null ? null : o, null, 1)
+const MODEL = A.model || 'opus'
 
 // 작업 표. rows는 기준 문서 10장의 행 id(C4-xx). PM이 사전 검토 뒤 args.rows로 덮어쓸 수 있다.
-const T = {
+const T_DEFAULT = {
   CA: {
     kind: 'client', dept: '개발팀(클라이언트 채광·입력)', title: '채광 연출·입력 쪽 고치기',
     owns: 'StarterPlayer.StarterPlayerScripts.Client.Controllers.{ActionController, MiningFeedback}, 기준 문서 10장이 적어 준 경우에만 StarterPlayer.StarterPlayerScripts.Client.Core.Sfx',
@@ -56,6 +57,7 @@ const T = {
     rows: ['C4-15', 'C4-16', 'C4-17', 'C4-18'],
   },
 }
+const T = A.table || T_DEFAULT
 const ROWS = A.rows || {}
 for (const id of Object.keys(T)) if (ROWS[id]) T[id].rows = ROWS[id]
 const IDS = (A.tasks || Object.keys(T)).filter((id) => T[id] && T[id].rows.length > 0)
@@ -111,7 +113,7 @@ const READ = (id) => {
 const END = (id) => {
   const k = T[id].kind
   if (k === 'design') return `[끝낼 때]
-승인 기준(기준 문서 10장 ${id} 절의 요구 하나하나)을 어떻게 확인했는지 selfCheck에 적는다. 99_validate 기본 실행의 마지막 줄(기대 줄은 10장에 있다), 바뀐 폴더(Plaza)의 snapshot 해시와 인스턴스 수, 바뀌지 않아야 하는 나머지 곳의 해시가 그대로인지, UI 검증(build/ui/99_validate.luau)의 마지막 줄, 바꾼 템플릿 요소의 앞 값과 뒤 값을 numbers에 적는다. 맵 키트는 다시 돌려도 같은 결과여야 한다(끝에 한 번 다시 돌려 해시가 같은지 확인). signatures에는 고친 레포 파일마다 '경로 | 길이 | 줄바꿈 수 | crc32'와 Studio에 올려 실행한 조각의 서명이 같은지를 적는다. screenshots에는 capture_id와 눈으로 본 판정 문장을 적는다(이름표가 보이는 캡처는 쓰지 않는다). 검수가 다시 돌릴 수 있게 조각 모듈을 ServerStorage.__Stage_${id} 에 남기고 forVerifier에 쓰는 법을 적는다(이 폴더만 남기는 것이 허락된다. 검수가 지운다). 다른 임시 인스턴스와 shared 키는 지우고 cleanup에 적는다. Play로만 볼 수 있는 것(올라서기 시험, 실제 카드와 배너 화면)은 playCarry에 '무엇을, 어떻게, 기대값'으로 적는다. Studio를 바꿨으면 summary에 '저장 필요: 예'를 적는다.`
+승인 기준(기준 문서 10장 ${id} 절의 요구 하나하나)을 어떻게 확인했는지 selfCheck에 적는다. 이 작업의 절에 없는 쪽(맵 또는 UI 템플릿)의 확인은 '해당 없음'으로 적는다. 99_validate 기본 실행의 마지막 줄(기대 줄은 10장에 있다), 바뀐 폴더(Plaza)의 snapshot 해시와 인스턴스 수, 바뀌지 않아야 하는 나머지 곳의 해시가 그대로인지, UI 검증(build/ui/99_validate.luau)의 마지막 줄, 바꾼 템플릿 요소의 앞 값과 뒤 값을 numbers에 적는다. 맵 키트는 다시 돌려도 같은 결과여야 한다(끝에 한 번 다시 돌려 해시가 같은지 확인). signatures에는 고친 레포 파일마다 '경로 | 길이 | 줄바꿈 수 | crc32'와 Studio에 올려 실행한 조각의 서명이 같은지를 적는다. screenshots에는 capture_id와 눈으로 본 판정 문장을 적는다(이름표가 보이는 캡처는 쓰지 않는다). 검수가 다시 돌릴 수 있게 조각 모듈을 ServerStorage.__Stage_${id} 에 남기고 forVerifier에 쓰는 법을 적는다(이 폴더만 남기는 것이 허락된다. 검수가 지운다). 다른 임시 인스턴스와 shared 키는 지우고 cleanup에 적는다. Play로만 볼 수 있는 것(올라서기 시험, 실제 카드와 배너 화면)은 playCarry에 '무엇을, 어떻게, 기대값'으로 적는다. Studio를 바꿨으면 summary에 '저장 필요: 예'를 적는다.`
   return `[끝낼 때]
 행마다 selfCheck에 적는다: 행 id, 고친 함수, 바꾼 내용(앞 문장 → 뒤 문장을 짧게), Edit 확인 사례의 입력과 나온 값, 그 함수의 기존 사례(주 경로)가 여전히 통과하는지. signatures에는 고친 스크립트마다 'Studio 경로 | 클래스 | 길이 | 줄바꿈 수 | crc32 | 미러 일치 여부'를 적는다. interfaces에는 '공개 함수·리모트·속성의 이름과 모양은 바뀌지 않았다'를 고친 모듈마다 확인해 적는다(바뀐 것이 있으면 무엇이 어떻게). diffStat에는 git -C ${DEV} diff --stat 의 내 파일 줄을 적는다(내 파일 밖의 변경이 없어야 한다. 다른 작업의 파일은 그 작업 몫이다). RT-57 스캔 결과(FAIL 수와 목록 수)를 numbers에 적는다. 확인 Play로 넘길 확인은 playCarry에 적는다. 내 임시 인스턴스와 shared 키가 남지 않았음을 다시 찾아 확인하고 cleanup에 적는다. Studio를 바꿨으므로 summary에 '저장 필요: 예'를 적는다(저장은 PM이 한다).`
 }
@@ -133,6 +135,7 @@ ${END(id)}
 [보고(StructuredOutput)] task("${id}"), status(done·partial·blocked), blockedReason, summary(10문장 안), studioPaths(고친 Studio 경로), repoFiles(고친 레포 파일), selfCheck, signatures, interfaces, diffStat, numbers, screenshots(디자인만), forVerifier(검수가 다시 돌려 볼 것과 방법), playCarry, ceoRequests, questionsForPM, cleanup.`
 
 function k_note(id) {
+  if (T[id].note) return T[id].note
   if (id === 'CA') return `주의: MiningFeedback은 세 행(C4-01, C4-02, C4-03)이, ActionController는 세 행(C4-04, C4-05, C4-06)이 고친다. 합친 모습과 순서는 기준 문서 10장에 있다. 연출과 입력 잠금만 바꾸고 서버로 보내는 것(리모트와 인자, 간격)은 늘리지 않는다. 소리 에셋(C4-03)은 정보보안 조건이 정한 확인 절차를 가장 먼저 하고, 통과 기준에 못 미치면 그 행만 멈추고 questionsForPM에 적는다(다른 행은 계속한다).`
   if (id === 'CB') return `주의: HudController는 두 행(C4-07, C4-08)이 고친다. UIScaler(C4-10)는 여러 컨트롤러가 같이 쓰는 공유 모듈이다. 공개 함수의 이름·인자·반환을 바꾸지 않는다. 내 경로 밖의 약한 키 표는 읽기만 한다.`
   if (id === 'CC') return `주의: ShopController의 코인 덮어쓰기는 4a에서 고친 구매 대기 표시와 같은 함수 근처다. 구매 잠금(pending)과 전송 조건은 그대로 두고 표시만 고친다.`
@@ -184,7 +187,7 @@ const VERDICT = {
 
 const VERIFY_HOW = (id) => {
   const k = T[id].kind
-  if (k === 'design') return `- 기준 문서 10장 ${id} 절의 요구 하나하나를 rows에 적는다(고쳐졌는지와 근거).
+  if (k === 'design') return `- 기준 문서 10장 ${id} 절의 요구 하나하나를 rows에 적는다(고쳐졌는지와 근거). 이 작업의 절에 없는 쪽(맵 또는 UI 템플릿)은 아래에서 건너뛴다.
 - 조각 모듈(ServerStorage.__Stage_${id})의 서명이 레포 파일과 같은지 본 뒤 99_validate 기본 실행을 내가 다시 돌린다. 마지막 줄을 그대로 적는다(기대 줄은 10장에 있다).
 - snapshot 해시를 다시 잰다. Plaza만 바뀌고 나머지는 README의 앞 값 그대로여야 한다. 키트를 한 번 다시 돌려도 Plaza 해시가 같은지 본다(달라지면 major로 적고 더 손대지 않는다).
 - 막이 상자: 규칙 값(BarrierOnly 태그 하나만, Anchored, CanCollide, CanQuery·CanTouch·CastShadow 끔, 투명 1), 치수와 자리가 10장과 같은지, 기둥을 다 덮는지, 문 사이 길을 막지 않는지(통로 폭을 부품 좌표로 내가 다시 계산한다), 받침 윗면과 상자 윗면에 설 길이 없는지(점프 높이: 제자리 7.31, 연속 첫 점프 8.72)를 치수로 본다. 올라서기 시험 자체는 Play라 playCarry에 적는다.
@@ -253,11 +256,20 @@ const CRITIC = {
   required: ['allPass', 'studioUnresponsive', 'digestStudio', 'digestMirror', 'gaps', 'rowsDone', 'studioSummary', 'repoSummary', 'pmTodo', 'notes'],
 }
 
-const criticPrompt = (results, round, prev) => `${CTX}
+const AREAS = {
+  A: '1번과 2번(미러 = Studio, 행 대조)',
+  B: '3번(작업 사이 계약과 맞물림)',
+  C: '4번·4b·4c(스캐너, 4c에서 정한 값, 정보보안 조건)',
+  D: '5번(맵·UI)',
+  E: '6번·7번·8번(남은 것, 레포, 질문과 확인 Play 목록 정리)',
+}
+const criticPrompt = (results, round, prev, area) => `${CTX}
 
 역할: PM 완결성 점검(읽기 위주, ${round}회차). 4c 고치기가 끝났다. PM이 커밋하고 Studio를 저장한 뒤 확인 Play로 넘어가기 전에, 작업 하나하나가 아니라 "전체가 여전히 맞물리는지"와 "남은 것이 없는지"를 본다. 파일과 Studio 원본은 고치지 않는다.
 
-${RULES('C4')}
+${RULES('C4' + area)}
+
+[이번에 네가 볼 것] 아래 번호 가운데 **${AREAS[area]}** 만 본다. 나머지 번호는 다른 점검 에이전트가 같은 시간에 본다(다섯 갈래: ${Object.keys(AREAS).map((k) => k + ' = ' + AREAS[k]).join(' / ')}). 네 번호가 아닌 보고 칸은 '해당 없음'이라고 적는다. 다른 점검 에이전트의 임시 인스턴스(ServerStorage.__SelfCheck_C4*, __Stage_C4*)와 shared.__RT57_C4* 는 같은 시간에 있을 수 있으니 건드리지 않고 '남은 것'으로 치지 않는다(6번을 맡은 에이전트는 끝에 한 번 더 본다). gaps의 owner는 고칠 작업 id(${IDS.join(', ')}) 가운데 하나이거나 pm이다.
 
 [볼 것]
 1. 미러 = Studio: ${DIGEST} (머리 주석에 쓰는 법)와 그 짝 ${DIGEST_LUAU} (execute_luau(Edit)에 그대로 붙여 돌린다)의 요약 한 줄이 같은지. 다르면 SHOW로 줄 목록을 받아 어느 스크립트가 다른지 찾는다. 스크립트 수는 98 그대로여야 한다(새 스크립트 0). 시작 요약(${A.digest})에서 달라진 스크립트가 작업 보고의 studioPaths 합과 같은지(git -C ${DEV} diff --stat ${C.dev} 와도 대조).
@@ -295,20 +307,20 @@ const unresponsive = (r) => !!r && ((r.status === 'blocked' && /무응답/.test(
 
 const runTask = async (id) => {
   if (stopped) return { task: id, final: 'skipped', report: null, verdicts: [] }
-  let report = await agent(fixTaskPrompt(id), { label: 'fix:' + id, phase: 'Fix', model: 'sonnet', effort: effortOf(id), schema: REPORT })
+  let report = await agent(fixTaskPrompt(id), { label: 'fix:' + id, phase: 'Fix', model: MODEL, effort: effortOf(id), schema: REPORT })
   const verdicts = []
   if (!report) return { task: id, final: 'no-report', report, verdicts }
   if (unresponsive(report)) { stopped = 'Studio 무응답(' + id + ' 고치기)'; return { task: id, final: 'stopped', report, verdicts } }
   for (let round = 1; round <= 2; round++) {
     if (stopped) break
-    const v = await agent(verifyPrompt(id, report, round, verdicts[verdicts.length - 1]), { label: 'verify:' + id + '#' + round, phase: 'Verify', effort: 'max', schema: VERDICT })
+    const v = await agent(verifyPrompt(id, report, round, verdicts[verdicts.length - 1]), { label: 'verify:' + id + '#' + round, phase: 'Verify', model: MODEL, effort: 'max', schema: VERDICT })
     verdicts.push(v)
     if (!v) break
     if (v.studioUnresponsive) { stopped = 'Studio 무응답(' + id + ' 검수)'; break }
     if (v.pass || round === 2) break
     const mine = (v.problems || []).filter((p) => p.owner === id && (p.severity === 'blocker' || p.severity === 'major'))
     if (mine.length === 0) break
-    const fixed = await agent(refixPrompt(id, report, v), { label: 'refix:' + id + '#' + round, phase: 'Refix', model: 'sonnet', effort: effortOf(id), schema: REPORT })
+    const fixed = await agent(refixPrompt(id, report, v), { label: 'refix:' + id + '#' + round, phase: 'Refix', model: MODEL, effort: effortOf(id), schema: REPORT })
     if (fixed) report = fixed
     if (unresponsive(fixed)) { stopped = 'Studio 무응답(' + id + ' 다시 고치기)'; break }
   }
@@ -340,22 +352,31 @@ for (const id of IDS) {
   }
 }
 
+const flat = (rs, key) => rs.filter(Boolean).flatMap((c) => c[key] || [])
+const runCritics = async (round, prev) => {
+  const keys = Object.keys(AREAS)
+  const rs = await parallel(keys.map((k) => () => agent(criticPrompt(brief, round, prev, k), { label: 'critic:' + k + '#' + round, phase: 'Check', model: MODEL, effort: 'max', schema: CRITIC })))
+  const ok = rs.filter(Boolean)
+  const byArea = {}
+  keys.forEach((k, i) => { byArea[k] = rs[i] || null })
+  return { allPass: ok.length === rs.length && ok.every((c) => c.allPass), studioUnresponsive: ok.some((c) => c.studioUnresponsive), gaps: flat(rs, 'gaps'), rowsDone: flat(rs, 'rowsDone'), playCarry: flat(rs, 'playCarry'), pmTodo: flat(rs, 'pmTodo'), digestStudio: byArea.A ? byArea.A.digestStudio : null, digestMirror: byArea.A ? byArea.A.digestMirror : null, scanner: byArea.C ? byArea.C.scanner : null, validateResultLine: byArea.D ? byArea.D.validateResultLine : null, snapshotLine: byArea.D ? byArea.D.snapshotLine : null, byArea }
+}
 let critic = null
 let critic2 = null
 const gapFixes = {}
 if (!stopped) {
-  critic = await agent(criticPrompt(brief, 1, null), { label: 'critic:wave4c#1', phase: 'Check', effort: 'max', schema: CRITIC })
+  critic = await runCritics(1, null)
   if (critic && critic.studioUnresponsive) stopped = 'Studio 무응답(완결성 점검)'
   const serious = critic && critic.gaps ? critic.gaps.filter((g) => g.severity === 'blocker' || g.severity === 'major') : []
   const owners = IDS.filter((id) => serious.some((g) => g.owner === id) && results[id] && results[id].report)
   if (!stopped && owners.length > 0) {
     log('완결성 점검이 틈 ' + serious.length + '건을 찾았다. 고칠 작업: ' + owners.join(', '))
-    const fixed = await parallel(owners.map((id) => () => agent(gapFixPrompt(id, results[id].report, serious.filter((g) => g.owner === id)), { label: 'gapfix:' + id, phase: 'Refix', model: 'sonnet', effort: effortOf(id), schema: REPORT })))
+    const fixed = await parallel(owners.map((id) => () => agent(gapFixPrompt(id, results[id].report, serious.filter((g) => g.owner === id)), { label: 'gapfix:' + id, phase: 'Refix', model: MODEL, effort: effortOf(id), schema: REPORT })))
     owners.forEach((id, k) => { gapFixes[id] = fixed[k] })
     if (fixed.some((x) => unresponsive(x))) stopped = 'Studio 무응답(틈 고치기)'
     if (!stopped) {
       const prev = { gaps: serious, fixes: Object.fromEntries(owners.map((id) => [id, gapFixes[id] ? { status: gapFixes[id].status, summary: gapFixes[id].summary, signatures: gapFixes[id].signatures, questionsForPM: gapFixes[id].questionsForPM } : null])) }
-      critic2 = await agent(criticPrompt(brief, 2, prev), { label: 'critic:wave4c#2', phase: 'Check', effort: 'max', schema: CRITIC })
+      critic2 = await runCritics(2, prev)
     }
   }
 } else {
