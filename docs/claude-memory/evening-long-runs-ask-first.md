@@ -1,11 +1,11 @@
 ---
 name: evening-long-runs-ask-first
-description: "Before starting a multi-hour Studio-modifying workflow in the evening or overnight, ask the CEO first, and hold it if there is no answer. Answers so far: \"내일 아침에\" (2026-11-14), \"오늘 계속 작업해\" (2026-11-21 evening), stop and back up (2026-11-22 01:45), stopped again after about two hours (2026-12-05 02:11). Night sessions last about two hours: plan in resumable chunks."
+description: "Before starting a multi-hour Studio-modifying workflow in the evening or overnight, ask the CEO first, and hold it if there is no answer. Answers so far: \"내일 아침에\" (2026-11-14), \"오늘 계속 작업해\" (2026-11-21 evening), stop and back up (2026-11-22 01:45), stopped again after about two hours (2026-12-05 02:11), \"자정까지 계속\" when asked at 13:05 with a concrete end time (2026-12-05). Night sessions last about two hours: plan in resumable chunks."
 metadata:
   node_type: memory
   type: feedback
   originSessionId: cf993e27-f72d-4a60-9045-d8c348e96f9b
-  modified: 2026-11-21T07:50:26.687Z
+  modified: 2026-12-05T04:14:08.564Z
 ---
 
 On 2026-11-14 around 19:40, I offered to start the wave 3 build that night (4 to 6 hours, needs the PC and Studio left on) and said I would start when ready unless told otherwise. The CEO answered "내일 아침에" (tomorrow morning).
@@ -28,5 +28,9 @@ Fourth data point: on 2026-11-22 (the same working night as the third) the CEO c
 Fifth data point: on 2026-12-05 the CEO started the session at 00:03 with "이어서 진행해", asked at 00:05 for as many sub-agents as possible (Opus 5.5 max effort, fast mode), and when I asked about running the Studio-modifying fix bundle that night replied "걔도 동시에 작업 못해?" (wanting it to run at once). At 02:11 they wrote "꺼야하니까 작업 마무리해". The fix bundle had not started yet; two read-only planning workflows were stopped one or two stages before the end, but their per-agent result files survived and were usable.
 
 **How to apply (added 2026-12-05):** Late-night sessions have lasted about two hours before the PC goes off (2026-11-22: checked at 01:00, stopped at 01:45; 2026-12-05: 00:03 to 02:11), even when the CEO pushes for speed. My reading: at night, plan in chunks that finish within about an hour or that leave result files behind if cut off, and do not start a multi-hour Studio-modifying run after midnight even with a go-ahead; say plainly how long each chunk needs. Have every workflow agent write its result to a file as it finishes, so a stop loses only the unfinished stage.
+
+Sixth data point: on 2026-12-05 (Saturday) at about 13:05, while a fix bundle was still running, I asked how far to run the roughly 12 hours of confirmation Plays that day. The buttons were "자정까지 계속" (my pick) and "저녁 7시까지만". The CEO chose "자정까지 계속" within about ten minutes. I had said that the first launch (afternoon) would start without waiting and that the evening launches would follow the answer.
+
+**How to apply (added 2026-12-05 afternoon):** Ask in the early afternoon, before the evening work is due, and offer a concrete end time instead of "tonight or tomorrow". An approval like this covers runs up to the stated time only: do not start a launch that would end after it, and do the wrap-up (Studio back to Edit, commit, push, HANDOFF) at that time without being asked. Steps that need the CEO at the PC (switching the device simulator, eye and ear checks) still need their own time agreed.
 
 Related: [[ceo-wrapup-means-stop-now]], [[ceo-delegates-decisions]]
