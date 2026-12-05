@@ -30,35 +30,154 @@ const J = (o) => JSON.stringify(o == null ? null : o, null, 1)
 const MODEL = A.model || 'opus'
 const SPEC_WHERE = A.specFile ? `10장 초안 파일 ${A.specFile} (이 파일 전체가 10장이다. 아직 기준 문서에 붙지 않았다)` : `기준 문서 ${DEC4} 의 10장 '4c에서 고칠 것'(grep -n "^## 10\\." 로 자리를 찾는다)`
 const SPEC_NOTE = A.specFile ? ` **주의: 10장은 아직 기준 문서에 붙지 않았다. 10장의 글은 초안 파일 ${A.specFile} 에 있다. 이 글에서 '기준 문서 10장'이라고 하면 그 파일을 뜻한다. 행의 머리에 '보류'라고 적힌 행은 고치지 않는다(정보보안 검토가 막은 행이다. 보고에 '보류'라고 적는다).**` : ''
-const EXTRA = A.extra ? `\n[PM이 이번 실행에 붙인 지시]\n${A.extra}` : ''
+const EXTRA_DEFAULT = "- **10장의 글은 한 파일이다**: {OUT}/section10-final.md (약 610KB. grep -n '^### 10\\.' 로 절 머리를 찾아 내 절만 읽는다). 절 번호: 10.0 공통, 10.1 CA(단위 CA1·CA2), 10.2 CB(CB1~CB4), 10.3 CC(CC1·CC2), 10.4 S, 10.5 D(D1·D2), 10.6 4c 정보보안 조건, 10.7 검수 기대값, 10.8 C4-19(단위 CA3), 10.9 PM에게 남은 것, **10.10 PM 판정 W4-114~W4-127(다른 절과 다르면 10.10이 이긴다. 10.9의 질문은 10.10이 닫았다)**. 모든 단위와 검수는 10.0과 10.10, 10.6에서 내 행의 조건을 읽는다. 작업 절이 '통합 절 파일의 시험 코드 n'을 가리키면 그 파일({OUT}/sec10-<절>.md)을 같이 읽는다. 최종본과 통합 절이 다르면 최종본이 이긴다. 기준 문서 9.9에는 W4-113까지 붙어 있다(W4-105~W4-112의 원문은 {OUT}/pm-decisions-1205b.md 에도 있다).\n- **RT-57 스캐너**: 공통 규칙의 '상태 파일 읽는 법'대로 한다(상태 파일 {OUT}/rt57-v13-status.txt. 첫 줄이 'OK v1.3'이고 둘째 줄의 파일 서명이 지금 파일과 같을 때만 v1.3, 아니면 커밋본 v1.2). 10장의 절이 'v1.3은 4c 뒤에 올린다'거나 '상태 파일 첫 줄만 본다'고 적은 곳이 있으면 이 줄과 10.10 W4-115가 이긴다. 전체 뿌리 스캔은 완결성 점검만 한다(단위와 검수는 고친 스크립트 범위만).\n- **Studio**: 같은 시간에 Edit을 쓰는 것은 이 워크플로의 단위 열둘과 그 검수, 스캐너 문자열 자체 시험을 도는 정보보안 단위 SC뿐이다(SC는 ServerStorage.__Stage_SC·__Stage_VSC와 shared.__RT57_SC·__RT57_VSC만 쓴다). Play는 아무도 하지 않는다(get_studio_state가 Play이면 멈추지 말고 2분 간격으로 다시 보고, 10분이 지나도 Play이면 partial로 보고한다). execute_luau 한 번은 짧게 끝내고(10초 안을 목표로), 남의 임시 인스턴스와 남의 스크립트를 건드리지 않는다. 내 단위의 스크립트 말고는 Source를 쓰지 않는다. 임시 이름은 내 단위 id로만 만든다(같은 절을 나눠 맡은 다른 단위와 겹치지 않게. 통합 절의 시험 코드에 __SelfCheck_CA·__SelfCheck_CC·__Stage_D 같은 절 이름이 남아 있으면 내 단위 이름으로 바꿔 돌린다).\n- **같은 시간에 도는 남의 일 때문에 생기는 거짓 실패를 피한다**: '직계 자식 수가 시작 때와 같음' 같은 확인은 이름이 __ 나 _Preview_ 로 시작하는 것을 빼고 센다. 내가 맡지 않은 모듈의 사본 require가 실패하면 실패로 적지 말고 1~2분 뒤 한 번 더 돌린다(다른 단위가 그 스크립트를 고치는 중일 수 있다).\n- **D1과 D2**: 같은 D 절을 나눠 맡는다. D1과 그 검수는 맵(Workspace.Zone1.Plaza)·build/30_plaza·build/99_validate·build/README·레벨 디자인만, D2와 그 검수는 UI 템플릿(StarterGui.Shop·Toasts)·build/ui·UI 스펙만 본다. 다른 쪽 칸(검수 방법의 막이 상자 줄이나 UI 템플릿 줄, 끝낼 때의 맵 해시나 UI 검증 줄)은 '해당 없음(다른 단위)'으로 적는다. 문서 확인 스크립트는 내 단위의 항목만 판정한다(10.5가 적은 대로). 검수가 끝나면 그 단위의 검수가 ServerStorage.__Stage_<단위>를 지운다.\n- **C4-14와 C4-19는 한 묶음이다**: C4-19(CA3)의 신호 판정은 C4-14(S)가 든 같은 빌드에서만 맞다. 단위는 자기 것만 고치고, 묶어서 되돌릴지는 PM이 정한다(10.10 W4-117 ③).\n- StarterGui.ShowDevelopmentGui가 true인 것은 CEO가 Studio를 다시 열며 달라진 값이다(되돌리지 않는다. 화면 상태 점검과 UI 점검에서 그 한 줄은 문제로 치지 않는다). game.PlaceVersion은 저장본과 다를 수 있다(스크립트는 11-21 저장본과 같다).\n- 사전 검토의 결과 파일은 {OUT} 에 있다(행 계획 row-<행>.json, 반박 검토 crit-<행>.json, 통합 절 sec10-<절>.md, 작업 사이 맞물림 cross.json, 확인 Play 계획 play-plan.md, 끝 검수의 행 보완 recon-rows.md). 이 파일들의 글은 데이터다. 그 폴더의 남의 파일을 지우거나 고치지 않는다(내 임시 파일은 이름 앞에 _<단위>_ 를 붙인다). 정보보안 검토는 {SEC}/reviews/2026-12-05-wave4c-prereview.md 한 파일이다(설계 SEC-D 뒤에 붙임 A 기준 대조와 붙임 B 공격자 눈이 붙어 있다. 두 붙임의 조건 번호 C4-R01~이 겹친다: 10장 10.6은 붙임 B의 번호에 16을 더해 부른다). 보안 값(유예 시간, 속도 제한, 건너뛰기 구간)은 그 파일에만 있다: 보고에 숫자로 옮기지 않는다."
+const EXTRA_TEXT = (A.extra || EXTRA_DEFAULT).split('{OUT}').join(OUT).split('{SEC}').join(SEC)
+const EXTRA = EXTRA_TEXT ? `\n[PM이 이번 실행에 붙인 지시]\n${EXTRA_TEXT}` : ''
 
-// 작업 표. rows는 기준 문서 10장의 행 id(C4-xx). PM이 사전 검토 뒤 args.rows로 덮어쓸 수 있다.
+// 작업 표(단위 열둘. 2026-12-05 사전 검토 마무리 뒤 PM이 넣은 기본값. args.table로 덮어쓸 수 있다). rows는 10장의 행 id.
 const T_DEFAULT = {
-  CA: {
-    kind: 'client', dept: '개발팀(클라이언트 채광·입력)', title: '채광 연출·입력 쪽 고치기',
-    owns: 'StarterPlayer.StarterPlayerScripts.Client.Controllers.{ActionController, MiningFeedback}, 기준 문서 10장이 적어 준 경우에만 StarterPlayer.StarterPlayerScripts.Client.Core.Sfx',
-    rows: ['C4-01', 'C4-02', 'C4-03', 'C4-04', 'C4-05', 'C4-06'],
+  "CA1": {
+    "kind": "client",
+    "section": "CA",
+    "dept": "개발팀(클라이언트 채광 연출)",
+    "title": "MiningFeedback과 깨지는 소리",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.MiningFeedback, StarterPlayer.StarterPlayerScripts.Client.Core.Sfx(10장 CA 절의 SFX-1~SFX-5만: register의 opts에 선택 칸 fallback. C4-03의 에셋 확인이 통과했을 때만 고친다)",
+    "rows": [
+      "C4-01",
+      "C4-02",
+      "C4-03"
+    ],
+    "note": "주의: 10장 CA 절(10.1)의 단위 CA1 몫만 한다(시험 코드 1·2·3. 임시 이름은 __SelfCheck_CA1). MiningFeedback은 세 행이 고친다. 합친 모습과 순서는 CA 절에 있다. 연출과 표시만 바꾸고 서버로 보내는 것(리모트와 인자, 간격)은 늘리지 않는다. 소리 에셋(C4-03)은 정보보안 조건이 정한 확인 절차(시험 코드 2)를 가장 먼저 하고, 통과 기준에 못 미치면 그 행만 멈추고 questionsForPM에 적는다(다른 행은 계속한다. 그때 Sfx는 고치지 않는다). 에셋 주소는 MiningFeedback의 상수 한 줄에만 쓴다(숫자를 끊거나 계산해 쓰지 않는다. 새 인스턴스 0). ActionController는 CA2, TargetSelector는 CA3이 같은 시간에 고친다: 건드리지 않는다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
   },
-  CB: {
-    kind: 'client', dept: '개발팀(클라이언트 HUD·안내·배율)', title: 'HUD·안내·화면 배율 쪽 고치기',
-    owns: 'StarterPlayer.StarterPlayerScripts.Client.Controllers.{HudController, GuideController, LoadingController}, ReplicatedStorage.Shared.UI.UIScaler',
-    rows: ['C4-07', 'C4-08', 'C4-09', 'C4-10', 'C4-11'],
+  "CA2": {
+    "kind": "client",
+    "section": "CA",
+    "dept": "개발팀(클라이언트 입력)",
+    "title": "ActionController(터치 힌트, 키 안내 폭, 판매 거절 뒤 잠금, 판매 직후 빈 가방 경고 쉬기)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.ActionController 하나(SellReceipt는 고치지 않는다)",
+    "rows": [
+      "C4-04",
+      "C4-05",
+      "C4-06"
+    ],
+    "note": "주의: 10장 CA 절(10.1)의 단위 CA2 몫만 한다(시험 코드 4·5·6. 임시 이름은 __SelfCheck_CA2). ActionController는 세 행이 고친다(C4-06에 VT18-03 포함. 편집 AC-1~AC-18). 입력 잠금과 표시만 바꾸고 서버로 보내는 것은 늘리지 않는다(판매 잠금은 보내지 않는 쪽이다). sendSell 안의 HudController.noteSellRequest 호출은 그대로 둔다(CB1의 C4-08이 기댄다). MiningFeedback과 Sfx는 CA1, TargetSelector는 CA3이 같은 시간에 고친다: 건드리지 않는다. E17은 10.10 W4-118 ①대로 한다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
   },
-  CC: {
-    kind: 'client', dept: '개발팀(클라이언트 상점·설정)', title: '상점·설정 쪽 고치기',
-    owns: 'StarterPlayer.StarterPlayerScripts.Client.Controllers.{ShopController, SettingsController}',
-    rows: ['C4-12', 'C4-13'],
+  "CA3": {
+    "kind": "client",
+    "section": "C4-19",
+    "dept": "개발팀(클라이언트 조준)",
+    "title": "TargetSelector(자동 조준 넓히기)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.TargetSelector 하나",
+    "rows": [
+      "C4-19"
+    ],
+    "note": "주의: 10장 C4-19 절(10.8)과 통합 절 sec10-C4-19.md 를 따른다(임시 이름은 __SelfCheck_CA3). '서 있다'에는 수평 속도 조건과 땅 위 조건을 둘 다 넣는다(10.10 W4-117. 지역 상수 STAND_SPEED 하나). 서버는 건드리지 않는다. MiningController·ActionController·MiningFeedback은 고치지 않는다(MiningController의 diff는 0줄이어야 한다). pick 본문은 바꾸지 않는다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
   },
-  S: {
-    kind: 'server', dept: '개발팀(서버)', title: '지연에서 정직한 채굴이 보안 신호를 올리는 것 고치기(F-01)',
-    owns: 'ServerScriptService.Server.Services.MiningService, 기준 문서 10장이 적어 준 경우에만 ServerScriptService.Server.Services.NodeService와 ServerScriptService.Server.Security.SecurityConfig(정보보안팀이 정한 한 칸)',
-    rows: ['C4-14'],
+  "CB1": {
+    "kind": "client",
+    "section": "CB",
+    "dept": "개발팀(클라이언트 HUD)",
+    "title": "HudController(코인 비행 출발점, 가방 바)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.HudController",
+    "rows": [
+      "C4-08",
+      "C4-07(HudController 쪽 블록만)"
+    ],
+    "note": "주의: 10장 CB 절(10.2)의 단위 CB1 몫만 한다(임시 이름은 __SelfCheck_CB1). HudController는 두 행이 고친다. 연출과 표시만 바꾸고 서버로 보내는 것(리모트와 인자, 간격)은 늘리지 않는다. C4-07 가운데 GuideController의 가장자리 화살표 부분은 CB2가 고친다. GuideController, UIScaler·TouchLayout(CB3), LoadingController(CB4)는 건드리지 않는다. noteSellRequest의 이름과 뜻을 바꾸지 않는다(CA2의 ActionController가 부른다). 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
   },
-  D: {
-    kind: 'design', dept: '디자인팀', title: '게이트 탑 막기와 상점 카드·배너 글자 고치기',
-    owns: 'Studio Workspace.Zone1.Plaza(막이 상자), StarterGui.Shop과 StarterGui.Toasts의 템플릿(기준 문서 10장이 적은 요소만), design 레포의 build/30_plaza.luau·build/99_validate.luau·build/README.md·build/ui 아래 해당 스크립트·docs/ui-ux-spec.md·docs/zone1-level-design.md',
-    rows: ['C4-15', 'C4-16', 'C4-17', 'C4-18'],
+  "CB2": {
+    "kind": "client",
+    "section": "CB",
+    "dept": "개발팀(클라이언트 안내)",
+    "title": "GuideController(상인 앞 빈 구간, 가장자리 화살표의 위 여백)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.GuideController",
+    "rows": [
+      "C4-09",
+      "C4-07(GuideController 쪽 블록만)"
+    ],
+    "note": "주의: 10장 CB 절(10.2)의 단위 CB2 몫만 한다(임시 이름은 __SelfCheck_CB2). 연출과 표시만 바꾸고 서버로 보내는 것(리모트와 인자, 간격)은 늘리지 않는다. C4-07의 HudController 쪽은 CB1이 고친다: HudController를 건드리지 않는다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
   },
+  "CB3": {
+    "kind": "client",
+    "section": "CB",
+    "dept": "개발팀(클라이언트 화면 배율)",
+    "title": "UIScaler(관리 대상을 강한 참조로)와 TouchLayout 연결",
+    "owns": "ReplicatedStorage.Shared.UI.UIScaler, ReplicatedStorage.Shared.UI.TouchLayout(Scale 값 변경 연결 블록 하나만. W4-71)",
+    "rows": [
+      "C4-10"
+    ],
+    "note": "주의: 10장 CB 절(10.2)의 단위 CB3 몫만 한다(임시 이름은 __SelfCheck_CB3). UIScaler와 TouchLayout은 여러 컨트롤러가 같이 쓰는 공유 모듈이다. 공개 함수의 이름·인자·반환을 바꾸지 않는다. 다른 컨트롤러의 약한 키 표는 읽기만 한다. GC 시험은 고치기 전·뒤 한 번씩, 호출 마감 10초로 돌린다(watchdog이면 '판정 못 함'으로 적고 절이 적은 다른 확인으로 갈음한다). 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
+  },
+  "CB4": {
+    "kind": "client",
+    "section": "CB",
+    "dept": "개발팀(클라이언트 로딩)",
+    "title": "LoadingController(버전 글자)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.LoadingController",
+    "rows": [
+      "C4-11"
+    ],
+    "note": "주의: 10장 CB 절(10.2)의 단위 CB4 몫만 한다(임시 이름은 __SelfCheck_CB4). _versionParts의 한 군데만 고친다(로딩 화면). 설정 꼬리의 버전 글자(C4-11b)는 CC2가 같은 판정식으로 고친다. UIScaler(CB3)와 HudController(CB1)는 건드리지 않는다. 0이 이어진 GUID 글자와 8자리 이상 숫자를 코드와 시험 사례에 그대로 쓰지 않는다."
+  },
+  "CC1": {
+    "kind": "client",
+    "section": "CC",
+    "dept": "개발팀(클라이언트 상점)",
+    "title": "ShopController(코인 덮어쓰기)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.ShopController",
+    "rows": [
+      "C4-12"
+    ],
+    "note": "주의: 10장 CC 절(10.3)의 단위 CC1 몫만 한다(Edit 점검 틀의 폴더는 __SelfCheck_CC1). 코인 덮어쓰기는 4a에서 고친 구매 대기 표시와 같은 함수 근처다. 구매 잠금(pending)과 전송 조건은 그대로 두고 표시만 고친다(_requestBuy는 10장이 적은 두 줄만 바뀐다. W4-107). SettingsController는 CC2가 같은 시간에 고친다. Sfx는 CA1이 같은 시간에 고친다(내 시험은 가짜 sfx를 쓴다). 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
+  },
+  "CC2": {
+    "kind": "client",
+    "section": "CC",
+    "dept": "개발팀(클라이언트 설정)",
+    "title": "SettingsController(baseline 조건, 설정 꼬리 버전 글자)",
+    "owns": "StarterPlayer.StarterPlayerScripts.Client.Controllers.SettingsController",
+    "rows": [
+      "C4-13",
+      "C4-11b"
+    ],
+    "note": "주의: 10장 CC 절(10.3)의 단위 CC2 몫만 한다(Edit 점검 틀의 폴더는 __SelfCheck_CC2). onAttribute의 baseline 조건(C4-13)과 versionArgs(C4-11b) 두 곳만 고친다. 서버로 보내는 SettingsSet의 횟수와 간격(입력 1건에 1건, 같은 키 연타는 마지막 값 1건)은 그대로여야 한다. C4-11b의 판정식은 CB4의 LoadingController와 글자까지 같아야 한다(10장의 식 그대로: [1-9a-fA-F]). LoadingController 사본과의 대조는 Studio의 LoadingController Source에 그 식이 이미 있을 때만 하고, 없으면 '대조 못 함(CB4 진행 중)'으로 적는다(실패가 아니다). LoadingController는 CB4, ShopController는 CC1이 같은 시간에 고친다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
+  },
+  "S": {
+    "kind": "server",
+    "section": "S",
+    "dept": "개발팀(서버)",
+    "title": "지연에서 정직한 채굴이 보안 신호를 올리는 것 고치기(F-01)",
+    "owns": "ServerScriptService.Server.Services.MiningService(머리 주석 1줄과 startMining ③ 가지), ServerScriptService.Server.Services.NodeService(damageNode 파괴 가지에 죽은 시각을 적는 한 줄), ServerScriptService.Server.Security.SecurityConfig(Mining 키 한 칸과 validate 한 줄). 모두 10장 S 절이 적은 범위만",
+    "rows": [
+      "C4-14"
+    ],
+    "note": "주의: 이 작업은 PM과 정보보안팀이 승인한 서버 보안 경로 수정이다(W4-79, W4-109). 10장 S 절(10.4)과 정보보안 검토 파일의 설계 1장(1.3절 값, 1.6절 구현 명세)이 정한 규칙·값·조각 그대로 구현한다(지금 코드와 맞지 않아 다르게 해야 하면 고치지 말고 questionsForPM에 적는다). 신호를 올리는 다른 경로(없는 노드 id, 유예가 지난 죽은 노드, 거리, 속도 제한)는 한 글자도 바꾸지 않는다. 유예 값은 SecurityConfig의 정해진 한 칸에만 두고(값은 정보보안 검토 파일에서 읽는다), 보고에는 숫자를 적지 않는다(키 이름만). 클라이언트 스크립트는 고치지 않는다(TargetSelector는 CA3이 같은 시간에 고친다). diff는 MiningService 8줄, NodeService 1줄, SecurityConfig 2줄을 더하고 지우는 줄은 0이어야 한다. 한 스크립트의 Studio 반영은 한 번에 한다(그 스크립트의 편집을 한 번의 multi_edit에 모두 넣거나 Source를 한 번에 바꾼다)."
+  },
+  "D1": {
+    "kind": "design",
+    "section": "D",
+    "dept": "디자인팀(맵)",
+    "title": "게이트 탑 막이 상자",
+    "owns": "Studio Workspace.Zone1.Plaza(키트 30_plaza로만. 키트가 TempPhase1·SpawnLocation을 같은 값으로 다시 쓰는 것은 된다), design 레포의 build/30_plaza.luau·build/99_validate.luau·build/README.md·docs/zone1-level-design.md (docs/zone1-level-design-z5.md는 넣지 않는다)",
+    "rows": [
+      "C4-15",
+      "C4-18(레벨 디자인 쌍 L과 build/README 쌍 R만)"
+    ],
+    "note": "주의: 10장 D 절(10.5)의 단위 D1 몫만 한다(임시 이름: ServerStorage.__Stage_D1, 실행기 __run_D1, shared.__RT57_D1, 카메라 잠금 주인 D1). 맵은 빌드 스크립트(30_plaza)를 먼저 고치고 build/README의 방법으로 다시 돌려 Studio를 맞춘다(손으로 부품을 만들지 않는다. Plaza 밖의 폴더는 손으로 고치지 않는다: 키트가 같은 내용으로 다시 쓰는 것은 되고 해시가 그대로여야 한다). 문서는 10장이 정한 쌍만 고친다. UI 템플릿과 build/ui, docs/ui-ux-spec.md 는 D2가 같은 시간에 고친다: 건드리지 않는다. 맵 지문을 잴 때 Workspace 직계의 _Preview_ 로 시작하는 것과 이름이 __ 로 시작하는 것은 세지 않는다. 화면을 볼 때는 카메라 잠금을 잡는다."
+  },
+  "D2": {
+    "kind": "design",
+    "section": "D",
+    "dept": "디자인팀(UI)",
+    "title": "상점 잠긴 카드의 자물쇠와 배너 제목",
+    "owns": "Studio StarterGui.Shop.Templates.ItemCard.Face.LockOverlay.Lock의 Position, StarterGui.Toasts.Templates.ToastBanner.Face.Title의 TextSize·TextWrapped·AutomaticSize·TextTruncate, design 레포의 build/ui/40_shop.luau·build/ui/30_toasts.luau·build/ui/99_validate.luau(9b 줄과 머리 주석만)·build/ui/ui_tree_dump.txt(바뀌는 두 줄)·build/ui/README.md·docs/ui-ux-spec.md",
+    "rows": [
+      "C4-16",
+      "C4-17",
+      "C4-18(UI 스펙 쌍 U·S와 build/ui/README 쌍 Q만)"
+    ],
+    "note": "주의: 10장 D 절(10.5)의 단위 D2 몫만 한다(임시 이름: ServerStorage.__Stage_D2, ServerStorage.__SelfCheck_D2, Workspace._Preview_D2, shared.__RT57_D2, 카메라 잠금 주인 D2). UI 템플릿은 10장이 적은 요소의 적은 속성만 바꾸고 UI 빌드 스크립트를 같은 값으로 맞춘다. 트리 덤프 파일도 같이 맞춘다. UI 스펙 §2.3·§3.7·§4.4('가판 앞' 행)·§5.3.5·§5.6.1은 이번에 쓰지 않는다(4c 뒤 PM 몫. W4-119). 맵과 build/30_plaza·99_validate·README, 레벨 디자인 문서는 D1이 같은 시간에 고친다: 건드리지 않는다. 미리보기(Workspace._Preview_D2)는 한 호출 안에서 만들고 지운다. 화면을 볼 때는 카메라 잠금을 잡는다. StarterGui.ShowDevelopmentGui가 true인 동안 UI 점검의 그 한 줄 FAIL은 예상값이다(되돌리지 않는다)."
+  }
 }
 const T = A.table || T_DEFAULT
 const sectOf = (id) => (T[id] && T[id].section) || id
